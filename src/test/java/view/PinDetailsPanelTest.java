@@ -29,6 +29,7 @@ class PinDetailsPanelTest {
             assertFalse(panel.isVisible());
             controller.open(new SelectedLocation(43, -79));
             assertTrue(panel.isVisible());
+            assertEquals(2, radioCount(panel));
             JTextArea thoughts = (JTextArea) find(panel, JTextArea.class, null);
             thoughts.setText("Remember this spot");
             AbstractButton friends = (AbstractButton) find(panel, JRadioButton.class, "Friends only — you and friends");
@@ -90,7 +91,7 @@ class PinDetailsPanelTest {
             controller.open(new SelectedLocation(1, 2), selected);
             JTextArea thoughts = (JTextArea) find(panel, JTextArea.class, null);
             thoughts.setText("My own thoughts");
-            ((JRadioButton) find(panel, JRadioButton.class, "Private — only you")).doClick(0);
+            ((JRadioButton) find(panel, JRadioButton.class, "Friends only — you and friends")).doClick(0);
             assertSame(selected, model.getState().getDraft().getPassage());
             assertEquals("My own thoughts", model.getState().getDraft().getThoughts());
             controller.back();
@@ -98,6 +99,16 @@ class PinDetailsPanelTest {
             assertSame(selected, model.getState().getDraft().getPassage());
             assertEquals("My own thoughts", thoughts.getText());
         });
+    }
+
+    /** Counts the available audience choices without depending on their order. */
+    private static int radioCount(Container root) {
+        int count = 0;
+        for (Component child : root.getComponents()) {
+            if (child instanceof JRadioButton) { count++; }
+            if (child instanceof Container) { count += radioCount((Container) child); }
+        }
+        return count;
     }
 
     /**

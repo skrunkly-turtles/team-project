@@ -28,7 +28,6 @@ public class PinDetailsPanel extends JPanel {
     private final JLabel imageStatus = new JLabel("PNG/JPEG • up to 10 MB • 20 MP");
     private final ButtonGroup audience = new ButtonGroup();
     private final JRadioButton publicChoice = new JRadioButton("Public — everyone");
-    private final JRadioButton privateChoice = new JRadioButton("Private — only you");
     private final JRadioButton friendsChoice = new JRadioButton("Friends only — you and friends");
     private String imagePath;
     private int imageRequest;
@@ -84,7 +83,7 @@ public class PinDetailsPanel extends JPanel {
         form.add(imageStatus);
         form.add(Box.createVerticalStrut(14));
         form.add(new JLabel("Who can see this pin?"));
-        for (JRadioButton choice : new JRadioButton[] {publicChoice, privateChoice, friendsChoice}) {
+        for (JRadioButton choice : new JRadioButton[] {publicChoice, friendsChoice}) {
             audience.add(choice);
             form.add(choice);
             choice.addActionListener(event -> { if (!rendering) { flushDraft(); } });
@@ -118,7 +117,6 @@ public class PinDetailsPanel extends JPanel {
     /** Copies current form entries into the unsaved draft. */
     private void flushDraft() {
         Visibility visibility = publicChoice.isSelected() ? Visibility.PUBLIC
-                : privateChoice.isSelected() ? Visibility.PRIVATE
                 : friendsChoice.isSelected() ? Visibility.FRIENDS_ONLY : null;
         controller.update(thoughts.getText(), imagePath, visibility);
     }
@@ -156,7 +154,6 @@ public class PinDetailsPanel extends JPanel {
                 if (!thoughts.getText().equals(draft.getThoughts())) { thoughts.setText(draft.getThoughts()); }
                 audience.clearSelection();
                 if (draft.getVisibility() == Visibility.PUBLIC) { publicChoice.setSelected(true); }
-                if (draft.getVisibility() == Visibility.PRIVATE) { privateChoice.setSelected(true); }
                 if (draft.getVisibility() == Visibility.FRIENDS_ONLY) { friendsChoice.setSelected(true); }
                 imagePath = draft.getImagePath();
             } finally { rendering = false; }
