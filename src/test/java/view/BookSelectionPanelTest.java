@@ -14,7 +14,7 @@ import javax.swing.*;
 import models.Book;
 import org.junit.jupiter.api.Test;
 import use_case.select_location.SelectedLocation;
-import userCase.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
 
 /** Tests the library wrapper offline, including retained and discarded sessions. */
 class BookSelectionPanelTest {
@@ -44,18 +44,18 @@ class BookSelectionPanelTest {
     awaitUi(() -> fields(panel[0], JTextArea.class).stream()
         .anyMatch(text -> text.getText().equals(book.getText())));
     SwingUtilities.invokeAndWait(() -> {
-      assertTrue(fields(panel[0], views.ReaderView.class).get(0).isVisible());
+      assertTrue(fields(panel[0], view.ReaderView.class).get(0).isVisible());
       button(panel[0], "Back to location").doClick(0);
       assertEquals(1, back.get());
       panel[0].open(new SelectedLocation(44, -80));
       assertEquals(1, sessions.get());
-      assertTrue(fields(panel[0], views.ReaderView.class).get(0).isVisible());
+      assertTrue(fields(panel[0], view.ReaderView.class).get(0).isVisible());
       assertTrue(fields(panel[0], JLabel.class).stream().anyMatch(label ->
           "Location: 44.00000, -80.00000".equals(label.getText())));
       button(panel[0], "Back to search").doClick(0);
     });
     SwingUtilities.invokeAndWait(() -> {
-      assertTrue(fields(panel[0], views.LookUpBookView.class).get(0).isVisible());
+      assertTrue(fields(panel[0], view.LookUpBookView.class).get(0).isVisible());
       assertEquals("Example", fields(panel[0], JTextField.class).get(0).getText());
       button(panel[0], "Cancel Add Pin").doClick(0);
       assertEquals(1, cancel.get());
