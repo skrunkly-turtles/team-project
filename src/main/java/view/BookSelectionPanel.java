@@ -1,8 +1,7 @@
 package view;
 
-import controller.LookUpBookController;
+import interface_adapter.lookup_book.LookUpBookController;
 import java.awt.BorderLayout;
-import java.awt.CardLayout;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Objects;
@@ -10,16 +9,17 @@ import java.util.function.Supplier;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import presenter.LookUpBookPresenter;
+import interface_adapter.lookup_book.LookUpBookPresenter;
 import use_case.select_location.SelectedLocation;
-import userCase.LookUpBookDataAccessInterface;
-import userCase.LookUpBookInteractor;
-import views.LookUpBookState;
-import views.LookUpBookView;
-import views.ReaderState;
-import views.ReaderView;
-import views.ViewModel;
-import views.ViewNames;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookInteractor;
+import interface_adapter.lookup_book.LookUpBookState;
+import view.LookUpBookView;
+import interface_adapter.lookup_book.ReaderState;
+import view.ReaderView;
+import interface_adapter.lookup_book.LookupBookViewModel;
+import interface_adapter.ViewManagerModel;
+import models.ViewNames;
 
 /** Hosts the library's search and reader while retaining an unsaved map location.
  * Library components are reused from #37.
@@ -58,19 +58,18 @@ public final class BookSelectionPanel extends JPanel {
   public void open(SelectedLocation location) {
     Objects.requireNonNull(location, "location");
     if (libraryCards == null) {
-      ViewModel<LookUpBookState> searchModel = new ViewModel<>(
+      LookupBookViewModel<LookUpBookState> searchModel = new LookupBookViewModel<>(
           new LookUpBookState(new ArrayList<>(), ""));
-      ViewModel<ReaderState> readerModel = new ViewModel<>(new ReaderState());
-      ViewModel<String> libraryNavigation = new ViewModel<>(ViewNames.LOOKUP_VIEW);
+      LookupBookViewModel<ReaderState> readerModel = new LookupBookViewModel<>(new ReaderState());
+      ViewManagerModel libraryNavigation = new ViewManagerModel();
       LookUpBookPresenter presenter = new LookUpBookPresenter(
           searchModel, readerModel, libraryNavigation);
       LookUpBookController controller = new LookUpBookController(
           new LookUpBookInteractor(libraryFactory.get(), presenter));
-      CardLayout layout = new CardLayout();
-      libraryCards = new JPanel(layout);
+      libraryCards = new ViewManager(libraryNavigation);
       libraryCards.add(new LookUpBookView(controller, searchModel), ViewNames.LOOKUP_VIEW);
       libraryCards.add(new ReaderView(readerModel, libraryNavigation), ViewNames.READER_VIEW);
-      new views.ViewManager(libraryCards, layout, libraryNavigation);
+      libraryNavigation.show(ViewNames.LOOKUP_VIEW);
       add(libraryCards, BorderLayout.CENTER);
     }
     locationLabel.setText(String.format(Locale.ROOT, "Location: %.5f, %.5f",

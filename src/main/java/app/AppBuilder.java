@@ -1,8 +1,8 @@
 package app;
 
 import data_access.JsonUserDataAccessObject;
-import dataAccess.LibraryApiDataAccessObject;
-import userCase.LookUpBookDataAccessInterface;
+import data_access.LibraryApiDataAccessObject;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
 import java.util.function.Supplier;
 import view.BookSelectionPanel;
 import data_access.InMemoryCurrentUserSession;

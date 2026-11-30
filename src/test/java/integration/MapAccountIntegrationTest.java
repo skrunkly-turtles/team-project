@@ -1,4 +1,4 @@
-package app;
+package integration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -19,6 +19,8 @@ import javax.swing.JTextArea;
 import javax.swing.JRadioButton;
 import view.PinDetailsPanel;
 import javax.swing.SwingUtilities;
+
+import app.AppBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.jxmapviewer.JXMapViewer;
@@ -128,7 +130,7 @@ class MapAccountIntegrationTest {
       assertEquals(1, java.util.Arrays.stream(screens.getComponents())
           .filter(Component::isVisible).count(), "Only the active card may remain visible");
       assertFalse(home.isVisible(), "The map must be hidden behind the book screen");
-      assertEquals(1, fields(library, views.LookUpBookView.class).size());
+      assertEquals(1, fields(library, view.LookUpBookView.class).size());
       assertEquals(1, draftMarkerCount(viewer.getOverlayPainter()));
       JTextField query = fields(library, JTextField.class).get(0);
       query.setText("Keep this search");
@@ -148,7 +150,7 @@ class MapAccountIntegrationTest {
       click(library, "Back to location");
       click(home, "Log Out");
       assertInstanceOf(LoginView.class, visibleScreen(screens));
-      assertTrue(fields(library, views.LookUpBookView.class).isEmpty());
+      assertTrue(fields(library, view.LookUpBookView.class).isEmpty());
       assertTrue(draftMarkerCount(viewer.getOverlayPainter()) == 0);
     });
   }
