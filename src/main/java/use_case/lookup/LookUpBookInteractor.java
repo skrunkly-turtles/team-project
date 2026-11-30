@@ -1,4 +1,4 @@
-package use_case.lookup_book;
+package use_case.lookup;
 
 import models.Book;
 
@@ -65,6 +65,6 @@ public class LookUpBookInteractor implements LookUpBookInputBoundary {
             return;
         }
 
-        presenter.prepareReaderView(new LookUpBookReaderData(book.getTitle(), book.getText()));
+        presenter.prepareReaderView(new LookUpBookReaderData(bookId, book.getTitle(), book.getText()));
     }
 }

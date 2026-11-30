@@ -1,4 +1,4 @@
-package use_case.lookup_book;
+package use_case.lookup;
 
 public interface LookUpBookInputBoundary {
     void execute(LookUpBookInputData lookUpBookInputData);

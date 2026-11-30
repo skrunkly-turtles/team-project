@@ -1,28 +1,27 @@
-package interface_adapter.lookup_book;
+package interface_adapter.reader;
 
-import use_case.lookup_book.LookUpBookOutputBoundary;
-import use_case.lookup_book.LookUpBookOutputData;
-import use_case.lookup_book.LookUpBookReaderData;
-import interface_adapter.ViewManagerModel;
-import models.ViewNames;
+import use_case.lookup.LookUpBookOutputBoundary;
+import use_case.lookup.LookUpBookOutputData;
+import use_case.lookup.LookUpBookReaderData;
+import interface_adapter.ViewModel;
+import view.ViewNames;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class LookUpBookPresenter implements LookUpBookOutputBoundary {
     private static final int MAX_LENGTH = 60;
-    private final LookupBookViewModel<LookUpBookState> viewModel;
-    private final LookupBookViewModel<ReaderState> readerViewModel;     // null if only searching is wired up
-    private final ViewManagerModel viewManagerModel;         // null if only searching is wired up
+    private final ViewModel<LookUpBookState> viewModel;
+    private final ViewModel<ReaderState> readerViewModel;     // null if only searching is wired up
+    private final ViewModel<String> viewManagerModel;         // null if only searching is wired up
 
-    public LookUpBookPresenter(LookupBookViewModel<LookUpBookState> viewModel) {
+    public LookUpBookPresenter(ViewModel<LookUpBookState> viewModel) {
         this(viewModel, null, null);
     }
 
     // Optional constructor: also lets the presenter show the reader screen.
-    public LookUpBookPresenter(LookupBookViewModel<LookUpBookState> viewModel,
-                               LookupBookViewModel<ReaderState> readerViewModel,
-                               ViewManagerModel viewManagerModel) {
+    public LookUpBookPresenter(ViewModel<LookUpBookState> viewModel, ViewModel<ReaderState> readerViewModel,
+                               ViewModel<String> viewManagerModel) {
         this.viewModel = viewModel;
         this.readerViewModel = readerViewModel;
         this.viewManagerModel = viewManagerModel;
@@ -50,7 +49,7 @@ public class LookUpBookPresenter implements LookUpBookOutputBoundary {
             return;   // the reader screen is not wired up
         }
         clearError();   // removes the "Opening..." message from the search screen
-        readerViewModel.setState(new ReaderState(readerData.getTitle(), readerData.getText()));
+        readerViewModel.setState(new ReaderState(readerData.getBookId(), readerData.getTitle(), readerData.getText()));
         viewManagerModel.setState(ViewNames.READER_VIEW);
     }
 
