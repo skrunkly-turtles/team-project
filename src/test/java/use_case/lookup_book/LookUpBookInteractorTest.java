@@ -1,7 +1,13 @@
 package use_case.lookup_book;
 
 import models.Book;
+import use_case.lookup.LookUpBookInputData;
+import use_case.lookup.LookUpBookOutputBoundary;
+import use_case.lookup.LookUpBookOutputData;
+import use_case.lookup.LookUpBookReaderData;
 import org.junit.jupiter.api.Test;
+import use_case.lookup.LookUpBookDataAccessInterface;
+import use_case.lookup.LookUpBookInteractor;
 
 import java.util.ArrayList;
 import java.util.List;

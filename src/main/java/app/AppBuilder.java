@@ -1,5 +1,6 @@
 package app;
 
+import data_access.InMemoryPassageDataAccessObject;
 import data_access.JsonUserDataAccessObject;
 import data_access.LocalPinImageStore;
 import interface_adapter.create_pin.CreatePinController;
@@ -7,7 +8,7 @@ import interface_adapter.create_pin.CreatePinPresenter;
 import interface_adapter.create_pin.CreatePinViewModel;
 import use_case.create_pin.CreatePinInteractor;
 import data_access.LibraryApiDataAccessObject;
-import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup.LookUpBookDataAccessInterface;
 import java.util.function.Supplier;
 import view.BookSelectionPanel;
 import data_access.JsonUserStore;
@@ -33,6 +34,7 @@ import use_case.online.OnlineSignupInteractor;
 import data_access.InMemoryCurrentUserSession;
 import data_access.Pbkdf2PasswordHasher;
 import interface_adapter.ViewManagerModel;
+import interface_adapter.ViewModel;
 import interface_adapter.change_password.ChangePasswordController;
 import interface_adapter.change_password.ChangePasswordPresenter;
 import interface_adapter.change_password.ChangePasswordViewModel;
@@ -52,11 +54,16 @@ import use_case.select_location.SelectedLocation;
 import java.util.function.Consumer;
 import interface_adapter.map.MapPresenter;
 import interface_adapter.map.MapViewModel;
+import interface_adapter.reader.*;
 import use_case.delete_pin.DeletePinInteractor;
 import interface_adapter.remove_friend.RemoveFriendController;
 import interface_adapter.remove_friend.RemoveFriendPresenter;
 import use_case.display_map.DisplayMapInteractor;
+import use_case.lookup.LookUpBookInteractor;
+import use_case.lookup.SearchInBookInteractor;
+import use_case.select_passage.SelectPassageInteractor;
 import org.jxmapviewer.viewer.DefaultTileFactory;
+import view.*;
 import use_case.edit_pin.EditPinInteractor;
 import use_case.read_pins.ReadPinsInteractor;
 import view.PinView;
@@ -91,6 +98,7 @@ import interface_adapter.read_pins.ReadPinsPresenter;
 import interface_adapter.read_pins.ReadPinsViewModel;
 import java.awt.Dimension;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Objects;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -231,6 +239,9 @@ public final class AppBuilder {
     ProfileViewModel profileModel = new ProfileViewModel();
     ChangePasswordViewModel changeModel = new ChangePasswordViewModel();
 
+    ViewModel<LookUpBookState> bookSearchViewModel = new ViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
+    ViewModel<ReaderState> bookReaderViewModel = new ViewModel<>(new ReaderState());
+
     SignupPresenter signupPresenter = new SignupPresenter(signupModel, loginModel, navigator);
     LoginPresenter loginPresenter = new LoginPresenter(loginModel, homeModel, navigator);
     ProfilePresenter profilePresenter = new ProfilePresenter(profileModel, loginModel, navigator);
@@ -238,6 +249,14 @@ public final class AppBuilder {
         profileModel, changeModel, navigator);
     ChangePasswordPresenter changePresenter = new ChangePasswordPresenter(
         changeModel, profileModel, navigator);
+
+
+    LookUpBookPresenter lookupPresenter = new LookUpBookPresenter(
+        bookSearchViewModel, bookReaderViewModel, navigator);
+    SearchInBookPresenter searchPresenter = new SearchInBookPresenter(bookReaderViewModel);
+    SelectPassagePresenter selectPresenter = new SelectPassagePresenter(bookReaderViewModel);
+    LibraryApiDataAccessObject library = new LibraryApiDataAccessObject();
+    InMemoryPassageDataAccessObject passages = new InMemoryPassageDataAccessObject(library);
 
     SignupInputBoundary signup = online
         ? new OnlineSignupInteractor(remoteAuth, signupPresenter)
@@ -260,14 +279,27 @@ public final class AppBuilder {
     LoginController loginController = new LoginController(login, navigator);
     LogoutController logoutController = new LogoutController(logout);
     ProfileController profileController = new ProfileController(profile, navigator);
+
+
     ChangePasswordController changeController = new ChangePasswordController(
         changePassword, navigator);
     AddFriendPresenter addFriendPresenter = new AddFriendPresenter(profileModel);
+
+
     AddFriendInputBoundary addFriend = online
         ? new OnlineAddFriendInteractor((SupabaseUserDataAccessObject) accounts,
             remoteSession, addFriendPresenter)
         : new AddFriendInteractor(accounts, addFriendPresenter, session);
     AddFriendController addFriendController = new AddFriendController(addFriend);
+    LookUpBookController lookUpController = new LookUpBookController(
+        new LookUpBookInteractor(library, lookupPresenter));
+    SearchInBookController searchController = new SearchInBookController(
+        new SearchInBookInteractor(searchPresenter));
+    SelectPassageController selectController = new SelectPassageController(
+        new SelectPassageInteractor(passages, selectPresenter));
+
+
+
     ReadPinsViewModel readPinsModel = new ReadPinsViewModel();
     ReadPinsController readPinsController = new ReadPinsController(
             new ReadPinsInteractor(accounts, new ReadPinsPresenter(readPinsModel), session));
@@ -420,6 +452,12 @@ public final class AppBuilder {
     viewManager.add(profileView, "profile");
     viewManager.add(new ChangePasswordView(changeController, changeModel),
         "change-password");
+
+    viewManager.add(new LookUpBookView(lookUpController, bookSearchViewModel),
+        ViewNames.LOOKUP_VIEW);
+    viewManager.add(new ReaderView(bookReaderViewModel, navigator, searchController, selectController),
+        ViewNames.READER_VIEW);
+
 
     viewManager.setPreferredSize(new Dimension(1000, 700));
     return viewManager;

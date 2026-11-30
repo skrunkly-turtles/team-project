@@ -1,6 +1,6 @@
 package view;
 
-import interface_adapter.lookup_book.LookUpBookController;
+import interface_adapter.reader.LookUpBookController;
 import java.awt.BorderLayout;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -9,17 +9,17 @@ import java.util.function.Supplier;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import interface_adapter.lookup_book.LookUpBookPresenter;
+import interface_adapter.reader.LookUpBookPresenter;
 import use_case.select_location.SelectedLocation;
-import use_case.lookup_book.LookUpBookDataAccessInterface;
-import use_case.lookup_book.LookUpBookInteractor;
-import interface_adapter.lookup_book.LookUpBookState;
+import use_case.lookup.LookUpBookDataAccessInterface;
+import use_case.lookup.LookUpBookInteractor;
+import interface_adapter.reader.LookUpBookState;
 import view.LookUpBookView;
-import interface_adapter.lookup_book.ReaderState;
+import interface_adapter.reader.ReaderState;
 import view.ReaderView;
-import interface_adapter.lookup_book.LookupBookViewModel;
+import interface_adapter.ViewModel;
 import interface_adapter.ViewManagerModel;
-import models.ViewNames;
+import view.ViewNames;
 
 /** Hosts the library's search and reader while retaining an unsaved map location.
  * Library components are reused from #37.
@@ -67,9 +67,9 @@ public final class BookSelectionPanel extends JPanel {
   public void open(SelectedLocation location) {
     Objects.requireNonNull(location, "location");
     if (libraryCards == null) {
-      LookupBookViewModel<LookUpBookState> searchModel = new LookupBookViewModel<>(
+      ViewModel<LookUpBookState> searchModel = new ViewModel<>(
           new LookUpBookState(new ArrayList<>(), ""));
-      LookupBookViewModel<ReaderState> readerModel = new LookupBookViewModel<>(new ReaderState());
+      ViewModel<ReaderState> readerModel = new ViewModel<>(new ReaderState());
       ViewManagerModel libraryNavigation = new ViewManagerModel();
       LookUpBookPresenter presenter = new LookUpBookPresenter(
           searchModel, readerModel, libraryNavigation);

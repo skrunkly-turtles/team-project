@@ -14,7 +14,7 @@ import javax.swing.*;
 import models.Book;
 import org.junit.jupiter.api.Test;
 import use_case.select_location.SelectedLocation;
-import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup.LookUpBookDataAccessInterface;
 
 /** Tests the library wrapper offline, including retained and discarded sessions. */
 class BookSelectionPanelTest {
