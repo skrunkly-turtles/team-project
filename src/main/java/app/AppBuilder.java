@@ -365,7 +365,19 @@ public final class AppBuilder {
     });
     MapPinActions pinActions = new MapPinActions(mapPanel, session::getCurrentUsername,
         editPinController, editPinModel, deletePinController, navigationStatus::setText);
-    mapPanel.enableSavedPins(readPinsModel,
+    ReadPinsViewModel filteredMapPins = new ReadPinsViewModel();
+    use_case.filter_pins.PinFilter[] selectedFilter = {use_case.filter_pins.PinFilter.ALL};
+    Runnable refreshMapFilter = () -> {
+      String username = session.getCurrentUsername();
+      models.User current = username == null ? null : accounts.get(username);
+      java.util.Set<String> friends = current == null ? java.util.Set.of()
+          : new java.util.HashSet<>(current.getFriends());
+      filteredMapPins.setState(new interface_adapter.read_pins.ReadPinsState(
+          selectedFilter[0].select(readPinsModel.getState().getPins(), username, friends),
+          readPinsModel.getState().getMessage()));
+    };
+    readPinsModel.addPropertyChangeListener(event -> refreshMapFilter.run());
+    mapPanel.enableSavedPins(filteredMapPins,
         () -> selectionModel.getState().getStage() != Stage.INACTIVE,
         pins -> pinActions.choose(mapPanel, pins));
     homeModel.addPropertyChangeListener(event -> readPinsController.execute());
@@ -384,12 +396,16 @@ public final class AppBuilder {
     });
     HomeSidebar sidebar = new HomeSidebar(selectionController::start,
         () -> {
-          if (onFilterPins == null) {
-            navigationStatus.setText("Filter Pins: Katelyn's filtering action will connect here.");
-          } else {
-            onFilterPins.run();
-          }
+          if (onFilterPins != null) { onFilterPins.run(); }
         }, profileController::execute, logoutController::execute);
+    sidebar.onPinFilterChanged(filter -> {
+      selectedFilter[0] = filter;
+      refreshMapFilter.run();
+    });
+    homeModel.addPropertyChangeListener(event -> {
+      sidebar.resetPinFilter();
+      refreshMapFilter.run();
+    });
     boolean mapUnavailable = tileFactory == null;
     sidebar.setCreationActive(mapUnavailable);
     selectionModel.addPropertyChangeListener(event -> sidebar.setCreationActive(

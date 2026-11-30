@@ -65,7 +65,9 @@ class MapAccountIntegrationTest {
       JXMapViewer viewer = fields(home, JXMapViewer.class).get(0);
       assertEquals(8, viewer.getZoom());
       assertEquals(43.6629, viewer.getAddressLocation().getLatitude(), 0.00001);
-            click(home, "Filter Pins");
+      fields(home, javax.swing.JComboBox.class).stream()
+          .filter(box -> "Pin filter".equals(box.getAccessibleContext().getAccessibleName()))
+          .findFirst().orElseThrow().setSelectedItem(use_case.filter_pins.PinFilter.OWN);
       assertEquals(1, filterRequests[0]);
       click(home, "Add Pin");
       viewer.setSize(800, 600);
@@ -183,7 +185,26 @@ class MapAccountIntegrationTest {
       assertTrue(hasSavedMarker(viewer, own.getCoordinate()));
       assertTrue(hasSavedMarker(viewer, publicPin.getCoordinate()));
       assertFalse(hasSavedMarker(viewer, restricted.getCoordinate()));
+      javax.swing.JComboBox filter = fields(home, javax.swing.JComboBox.class).stream()
+          .filter(box -> "Pin filter".equals(box.getAccessibleContext().getAccessibleName()))
+          .findFirst().orElseThrow();
+      assertTrue(filter.isVisible());
+      filter.setSelectedItem(use_case.filter_pins.PinFilter.OWN);
+      assertTrue(hasSavedMarker(viewer, own.getCoordinate()));
+      assertFalse(hasSavedMarker(viewer, publicPin.getCoordinate()));
+      filter.setSelectedItem(use_case.filter_pins.PinFilter.PUBLIC);
+      assertFalse(hasSavedMarker(viewer, own.getCoordinate()));
+      assertTrue(hasSavedMarker(viewer, publicPin.getCoordinate()));
+      assertFalse(hasSavedMarker(viewer, restricted.getCoordinate()));
+      filter.setSelectedItem(use_case.filter_pins.PinFilter.FRIENDS);
+      assertFalse(hasSavedMarker(viewer, own.getCoordinate()));
+      assertFalse(hasSavedMarker(viewer, publicPin.getCoordinate()));
+      filter.setSelectedItem(use_case.filter_pins.PinFilter.ALL);
+      assertTrue(hasSavedMarker(viewer, own.getCoordinate()));
+      assertTrue(hasSavedMarker(viewer, publicPin.getCoordinate()));
       click(home, "Log Out");
+      assertEquals(use_case.filter_pins.PinFilter.ALL, filter.getSelectedItem());
+      assertTrue(filter.isVisible());
       assertFalse(hasSavedMarker(viewer, own.getCoordinate()));
       assertFalse(hasSavedMarker(viewer, publicPin.getCoordinate()));
     });
