@@ -1,4 +1,4 @@
-package interface_adapter.lookup_book;
+package interface_adapter.reader;
 
 import java.util.ArrayList;
 import java.util.List;

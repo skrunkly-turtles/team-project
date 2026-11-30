@@ -1,20 +1,20 @@
 package integration;
 
-import interface_adapter.ViewManagerModel;
-import interface_adapter.lookup_book.LookUpBookController;
+import interface_adapter.reader.LookUpBookController;
 import models.Book;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import interface_adapter.lookup_book.LookUpBookPresenter;
-import use_case.lookup_book.LookUpBookDataAccessInterface;
-import use_case.lookup_book.LookUpBookInteractor;
-import interface_adapter.lookup_book.LookUpBookState;
+import interface_adapter.reader.LookUpBookPresenter;
+import use_case.lookup.LookUpBookDataAccessInterface;
+import use_case.lookup.LookUpBookInteractor;
+import interface_adapter.reader.LookUpBookState;
 import view.LookUpBookView;
-import interface_adapter.lookup_book.ReaderState;
+import interface_adapter.reader.ReaderState;
 import view.ReaderView;
+import interface_adapter.ViewManagerModel;
 import view.ViewManager;
-import interface_adapter.lookup_book.LookupBookViewModel;
-import models.ViewNames;
+import interface_adapter.ViewModel;
+import view.ViewNames;
 
 import javax.swing.SwingUtilities;
 import java.lang.reflect.InvocationTargetException;
@@ -61,8 +61,8 @@ class LookUpBookIntegrationTest {
     }
 
     private FakeDao dao;
-    private LookupBookViewModel<LookUpBookState> searchViewModel;
-    private LookupBookViewModel<ReaderState> readerViewModel;
+    private ViewModel<LookUpBookState> searchViewModel;
+    private ViewModel<ReaderState> readerViewModel;
     private ViewManagerModel navViewModel;
     private LookUpBookController controller;
 
@@ -76,9 +76,10 @@ class LookUpBookIntegrationTest {
         shadows.setText(PRIDE_TEXT);
         dao = new FakeDao(List.of(pride, power, shadows));
 
-        searchViewModel = new LookupBookViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
-        readerViewModel = new LookupBookViewModel<>(new ReaderState());
+        searchViewModel = new ViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
+        readerViewModel = new ViewModel<>(new ReaderState());
         navViewModel = new ViewManagerModel();
+        navViewModel.setState(ViewNames.LOOKUP_VIEW);   // the real navigation model starts on the login screen
         LookUpBookPresenter presenter = new LookUpBookPresenter(searchViewModel, readerViewModel, navViewModel);
         controller = new LookUpBookController(new LookUpBookInteractor(dao, presenter));
     }
@@ -159,7 +160,7 @@ class LookUpBookIntegrationTest {
 
         controller.openBook(PRIDE_ID);
 
-        assertNotEquals(ViewNames.READER_VIEW, navViewModel.getState());
+        assertEquals(ViewNames.LOOKUP_VIEW, navViewModel.getState());
         assertEquals("Could not load this book's text, please try again", searchViewModel.getState().getError());
         assertEquals(3, searchViewModel.getState().getResults().size());
     }
@@ -170,7 +171,7 @@ class LookUpBookIntegrationTest {
 
         controller.openBook(POWER_ID);
 
-        assertNotEquals(ViewNames.READER_VIEW, navViewModel.getState());
+        assertEquals(ViewNames.LOOKUP_VIEW, navViewModel.getState());
         assertEquals("No text is available for this book", searchViewModel.getState().getError());
     }
 
@@ -180,7 +181,7 @@ class LookUpBookIntegrationTest {
 
         controller.openBook("");
 
-        assertNotEquals(ViewNames.READER_VIEW, navViewModel.getState());
+        assertEquals(ViewNames.LOOKUP_VIEW, navViewModel.getState());
         assertEquals("Select a book first", searchViewModel.getState().getError());
     }
 
@@ -188,9 +189,9 @@ class LookUpBookIntegrationTest {
     void openThenGoBack_realScreensSwitchCards() throws Exception {
         LookUpBookView searchView = new LookUpBookView(controller, searchViewModel);
         ReaderView readerView = new ReaderView(readerViewModel, navViewModel);
-        ViewManager viewManager = new ViewManager(navViewModel);
-        viewManager.add(searchView, ViewNames.LOOKUP_VIEW);
-        viewManager.add(readerView, ViewNames.READER_VIEW);
+        ViewManager cards = new ViewManager(navViewModel);
+        cards.add(searchView, ViewNames.LOOKUP_VIEW);
+        cards.add(readerView, ViewNames.READER_VIEW);
 
         controller.execute("pride");
         controller.openBook(PRIDE_ID);

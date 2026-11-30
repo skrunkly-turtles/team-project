@@ -1,4 +1,4 @@
-package use_case.lookup_book;
+package use_case.lookup;
 
 import models.Book;
 import java.util.List;
