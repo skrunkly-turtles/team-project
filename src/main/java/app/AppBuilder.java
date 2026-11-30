@@ -256,7 +256,6 @@ public final class AppBuilder {
       tileFactory.setThreadPoolSize(4);
     }
     MapPanel mapPanel = new MapPanel(tileFactory, mapModel);
-    // Details/account integration created with AI assistance.
     PinDetailsViewModel detailsModel = new PinDetailsViewModel();
     PinDetailsController detailsController = new PinDetailsController(
         new PinDetailsInteractor(new PinDetailsPresenter(detailsModel)));
