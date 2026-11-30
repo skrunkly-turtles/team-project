@@ -35,6 +35,7 @@ import org.jxmapviewer.viewer.DefaultTileFactory;
 import use_case.edit_pin.EditPinInteractor;
 import use_case.read_pins.ReadPinsInteractor;
 import view.PinView;
+import view.MapPinActions;
 import use_case.remove_friend.RemoveFriendInteractor;
 import interface_adapter.respond_friend.RespondFriendController;
 import interface_adapter.respond_friend.RespondFriendPresenter;
@@ -290,6 +291,25 @@ public final class AppBuilder {
       }
     });
     JLabel navigationStatus = new JLabel(" ");
+    MapPinActions pinActions = new MapPinActions(mapPanel, session::getCurrentUsername,
+        editPinController, editPinModel, deletePinController, navigationStatus::setText);
+    mapPanel.enableSavedPins(readPinsModel,
+        () -> selectionModel.getState().getStage() != Stage.INACTIVE,
+        pins -> pinActions.choose(mapPanel, pins));
+    homeModel.addPropertyChangeListener(event -> readPinsController.execute());
+    navigator.addPropertyChangeListener(event -> {
+      if ("home".equals(event.getNewValue()) && session.getCurrentUsername() != null) {
+        readPinsController.execute();
+      }
+    });
+    editPinModel.addPropertyChangeListener(event -> {
+      if (editPinModel.getState().isSuccess()) { readPinsController.execute(); }
+      navigationStatus.setText(editPinModel.getState().getMessage());
+    });
+    deletePinModel.addPropertyChangeListener(event -> {
+      if (deletePinModel.getState().isSuccess()) { readPinsController.execute(); }
+      navigationStatus.setText(deletePinModel.getState().getMessage());
+    });
     HomeSidebar sidebar = new HomeSidebar(selectionController::start,
         () -> {
           if (onFilterPins == null) {
