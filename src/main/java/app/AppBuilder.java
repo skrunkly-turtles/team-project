@@ -36,6 +36,12 @@ import interface_adapter.respond_friend.RespondFriendController;
 import interface_adapter.respond_friend.RespondFriendPresenter;
 import use_case.respond_friend.RespondFriendInteractor;
 import view.MapPanel;
+import view.PinDetailsPanel;
+import interface_adapter.map.PinDetailsController;
+import interface_adapter.map.PinDetailsPresenter;
+import interface_adapter.map.PinDetailsViewModel;
+import use_case.pin_details.PinDetailsInteractor;
+import use_case.pin_details.PinDetailsOutputData;
 import view.MapboxTileFactoryInfo;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
@@ -87,7 +93,7 @@ public final class AppBuilder {
   private JComponent friendsComponent;
   private JComponent pinsComponent;
   private String mapboxToken = System.getenv("MAPBOX_ACCESS_TOKEN");
-  private Consumer<SelectedLocation> onLocationSelected = location -> { };
+  private Consumer<SelectedLocation> onLocationSelected;
   private Runnable onFilterPins;
 
   /**
@@ -229,11 +235,35 @@ public final class AppBuilder {
       tileFactory.setThreadPoolSize(4);
     }
     MapPanel mapPanel = new MapPanel(tileFactory, mapModel);
-    // Location-selection integration created with AI assistance.
+    // Details/account integration created with AI assistance.
+    PinDetailsViewModel detailsModel = new PinDetailsViewModel();
+    PinDetailsController detailsController = new PinDetailsController(
+        new PinDetailsInteractor(new PinDetailsPresenter(detailsModel)));
+    PinDetailsPanel detailsPanel = new PinDetailsPanel(detailsController, detailsModel);
     LocationSelectionViewModel selectionModel = new LocationSelectionViewModel();
     LocationSelectionController selectionController = new LocationSelectionController(
-        new SelectLocationInteractor(new LocationSelectionPresenter(selectionModel, onLocationSelected)));
+        new SelectLocationInteractor(new LocationSelectionPresenter(selectionModel, location -> {
+          if (onLocationSelected == null) {
+            // Preview until the real passage step calls into the final details screen.
+            detailsController.open(location);
+          } else {
+            onLocationSelected.accept(location);
+          }
+        })));
     mapPanel.enableLocationSelection(selectionController, selectionModel);
+    detailsModel.addPropertyChangeListener(event -> {
+      if (detailsModel.getState().getStage() == PinDetailsOutputData.Stage.BACK) {
+        selectionController.resume();
+      } else if (detailsModel.getState().getStage() == PinDetailsOutputData.Stage.CANCELLED
+          && selectionModel.getState().getStage() != Stage.INACTIVE) {
+        selectionController.cancel();
+      }
+    });
+    selectionModel.addPropertyChangeListener(event -> {
+      if (selectionModel.getState().getStage() == Stage.INACTIVE) {
+        detailsController.cancel();
+      }
+    });
     homeModel.addPropertyChangeListener(event -> {
       if (homeModel.getState().getUsername() == null) {
         selectionController.cancel();
@@ -257,6 +287,7 @@ public final class AppBuilder {
     });
     HomeView homeView = new HomeView(mapPanel, mapController, sidebar, homeModel);
     homeView.add(navigationStatus, BorderLayout.SOUTH);
+    homeView.add(detailsPanel, BorderLayout.EAST);
     viewManager.add(homeView, "home");
     viewManager.add(profileView, "profile");
     viewManager.add(new ChangePasswordView(changeController, changeModel),
