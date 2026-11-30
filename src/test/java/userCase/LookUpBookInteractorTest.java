@@ -1,11 +1,13 @@
 package userCase;
 
 import models.Book;
-import inputBoundary.LookUpBookInputData;
-import outputBoundary.LookUpBookOutputBoundary;
-import outputBoundary.LookUpBookOutputData;
-import outputBoundary.LookUpBookReaderData;
+import use_case.lookup.LookUpBookInputData;
+import use_case.lookup.LookUpBookOutputBoundary;
+import use_case.lookup.LookUpBookOutputData;
+import use_case.lookup.LookUpBookReaderData;
 import org.junit.jupiter.api.Test;
+import use_case.lookup.LookUpBookDataAccessInterface;
+import use_case.lookup.LookUpBookInteractor;
 
 import java.util.ArrayList;
 import java.util.List;

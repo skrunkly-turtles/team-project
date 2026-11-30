@@ -26,6 +26,7 @@ public class Book {
 
     public String getId() { return id; }
     public String getTitle() { return title; }
+    public String getAuthor() { return author; }
     public String getText() { return text; }
     public void setText(String text) { this.text = text; }
 }

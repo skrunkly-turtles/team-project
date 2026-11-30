@@ -1,5 +1,7 @@
 package views;
 
+import view.ViewModel;
+
 import javax.swing.*;
 import java.awt.CardLayout;
 import java.beans.PropertyChangeEvent;

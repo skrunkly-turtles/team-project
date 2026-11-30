@@ -1,7 +1,7 @@
 package controller;
 
-import inputBoundary.LookUpBookInputBoundary;
-import inputBoundary.LookUpBookInputData;
+import use_case.lookup.LookUpBookInputBoundary;
+import use_case.lookup.LookUpBookInputData;
 
 /*
     User Agent: CSC207 Library App (taysen.victory@mail.utoronto.ca)

@@ -1,7 +1,7 @@
 package controller;
 
-import inputBoundary.SearchInBookInputBoundary;
-import inputBoundary.SearchInBookInputData;
+import use_case.lookup.SearchInBookInputBoundary;
+import use_case.lookup.SearchInBookInputData;
 
 public class SearchInBookController {
     private final SearchInBookInputBoundary interactor;

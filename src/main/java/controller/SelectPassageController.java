@@ -1,7 +1,7 @@
 package controller;
 
-import inputBoundary.SelectPassageInputBoundary;
-import inputBoundary.SelectPassageInputData;
+import use_case.lookup.SelectPassageInputBoundary;
+import use_case.lookup.SelectPassageInputData;
 
 public class SelectPassageController {
     private final SelectPassageInputBoundary interactor;

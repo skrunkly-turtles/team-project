@@ -1,13 +1,14 @@
 package presenter;
 
+import interface_adapter.reader.LookUpBookPresenter;
 import models.Book;
-import outputBoundary.LookUpBookOutputData;
-import outputBoundary.LookUpBookReaderData;
+import use_case.lookup.LookUpBookOutputData;
+import use_case.lookup.LookUpBookReaderData;
 import org.junit.jupiter.api.Test;
-import views.LookUpBookState;
-import views.ReaderState;
-import views.ViewModel;
-import views.ViewNames;
+import interface_adapter.reader.LookUpBookState;
+import interface_adapter.reader.ReaderState;
+import view.ViewModel;
+import view.ViewNames;
 
 import java.util.ArrayList;
 import java.util.List;

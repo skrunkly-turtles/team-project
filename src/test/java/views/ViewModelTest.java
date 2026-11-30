@@ -1,6 +1,9 @@
 package views;
 
+import interface_adapter.reader.ReaderState;
 import org.junit.jupiter.api.Test;
+import view.ViewModel;
+import view.ViewNames;
 
 import java.util.ArrayList;
 import java.util.List;
