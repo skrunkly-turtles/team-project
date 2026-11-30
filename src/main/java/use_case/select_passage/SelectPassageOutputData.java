@@ -1,4 +1,4 @@
-package use_case.lookup;
+package use_case.select_passage;
 
 public class SelectPassageOutputData {
     private final String passageText;

@@ -2,7 +2,7 @@ package interface_adapter.reader;
 
 import use_case.lookup.SearchInBookOutputBoundary;
 import use_case.lookup.SearchInBookOutputData;
-import view.ViewModel;
+import interface_adapter.ViewModel;
 
 public class SearchInBookPresenter implements SearchInBookOutputBoundary {
     private final ViewModel<ReaderState> readerViewModel;

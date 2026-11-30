@@ -1,7 +1,7 @@
-package controller;
+package interface_adapter.reader;
 
-import use_case.lookup.SelectPassageInputBoundary;
-import use_case.lookup.SelectPassageInputData;
+import use_case.select_passage.SelectPassageInputBoundary;
+import use_case.select_passage.SelectPassageInputData;
 
 public class SelectPassageController {
     private final SelectPassageInputBoundary interactor;

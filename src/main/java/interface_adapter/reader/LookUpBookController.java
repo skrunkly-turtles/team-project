@@ -1,4 +1,4 @@
-package controller;
+package interface_adapter.reader;
 
 import use_case.lookup.LookUpBookInputBoundary;
 import use_case.lookup.LookUpBookInputData;

@@ -1,7 +1,8 @@
 package view;
 
-import controller.SearchInBookController;
-import controller.SelectPassageController;
+import interface_adapter.ViewModel;
+import interface_adapter.reader.SearchInBookController;
+import interface_adapter.reader.SelectPassageController;
 import interface_adapter.reader.ReaderState;
 
 import javax.swing.*;

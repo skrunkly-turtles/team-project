@@ -1,6 +1,6 @@
 package integration;
 
-import controller.LookUpBookController;
+import interface_adapter.reader.LookUpBookController;
 import models.Book;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,13 +11,12 @@ import interface_adapter.reader.LookUpBookState;
 import view.LookUpBookView;
 import interface_adapter.reader.ReaderState;
 import view.ReaderView;
-import views.ViewManager;
-import view.ViewModel;
+import interface_adapter.ViewManagerModel;
+import view.ViewManager;
+import interface_adapter.ViewModel;
 import view.ViewNames;
 
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import java.awt.CardLayout;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +63,7 @@ class LookUpBookIntegrationTest {
     private FakeDao dao;
     private ViewModel<LookUpBookState> searchViewModel;
     private ViewModel<ReaderState> readerViewModel;
-    private ViewModel<String> navViewModel;
+    private ViewManagerModel navViewModel;
     private LookUpBookController controller;
 
     @BeforeEach
@@ -79,7 +78,8 @@ class LookUpBookIntegrationTest {
 
         searchViewModel = new ViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
         readerViewModel = new ViewModel<>(new ReaderState());
-        navViewModel = new ViewModel<>(ViewNames.LOOKUP_VIEW);
+        navViewModel = new ViewManagerModel();
+        navViewModel.setState(ViewNames.LOOKUP_VIEW);   // the real navigation model starts on the login screen
         LookUpBookPresenter presenter = new LookUpBookPresenter(searchViewModel, readerViewModel, navViewModel);
         controller = new LookUpBookController(new LookUpBookInteractor(dao, presenter));
     }
@@ -189,11 +189,9 @@ class LookUpBookIntegrationTest {
     void openThenGoBack_realScreensSwitchCards() throws Exception {
         LookUpBookView searchView = new LookUpBookView(controller, searchViewModel);
         ReaderView readerView = new ReaderView(readerViewModel, navViewModel);
-        CardLayout cardLayout = new CardLayout();
-        JPanel cards = new JPanel(cardLayout);
+        ViewManager cards = new ViewManager(navViewModel);
         cards.add(searchView, ViewNames.LOOKUP_VIEW);
         cards.add(readerView, ViewNames.READER_VIEW);
-        new ViewManager(cards, cardLayout, navViewModel);
 
         controller.execute("pride");
         controller.openBook(PRIDE_ID);

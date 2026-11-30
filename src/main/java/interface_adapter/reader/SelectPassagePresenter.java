@@ -1,8 +1,8 @@
 package interface_adapter.reader;
 
-import use_case.lookup.SelectPassageOutputBoundary;
-import use_case.lookup.SelectPassageOutputData;
-import view.ViewModel;
+import use_case.select_passage.SelectPassageOutputBoundary;
+import use_case.select_passage.SelectPassageOutputData;
+import interface_adapter.ViewModel;
 
 public class SelectPassagePresenter implements SelectPassageOutputBoundary {
     private final ViewModel<ReaderState> readerViewModel;

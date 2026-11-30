@@ -4,6 +4,7 @@ import java.awt.CardLayout;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import interface_adapter.ViewManagerModel;
 
 /** Replaces one Swing screen with another when the view manager model changes. */
@@ -16,9 +17,14 @@ public final class ViewManager extends JPanel implements PropertyChangeListener 
         viewManager.addPropertyChangeListener(this);
     }
 
-    /** Displays the named screen when navigation changes. */
+    /** Displays the named screen when navigation changes, always on the Swing thread. */
     @Override
     public void propertyChange(PropertyChangeEvent event) {
-        cards.show(this, (String) event.getNewValue());
+        String viewName = (String) event.getNewValue();
+        if (SwingUtilities.isEventDispatchThread()) {
+            cards.show(this, viewName);
+        } else {
+            SwingUtilities.invokeLater(() -> cards.show(this, viewName));   // controllers run on background threads
+        }
     }
 }

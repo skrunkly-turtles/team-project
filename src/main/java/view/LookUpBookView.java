@@ -1,6 +1,7 @@
 package view;
 
-import controller.LookUpBookController;
+import interface_adapter.ViewModel;
+import interface_adapter.reader.LookUpBookController;
 import interface_adapter.reader.LookUpBookState;
 
 import javax.swing.*;

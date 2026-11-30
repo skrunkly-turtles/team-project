@@ -4,6 +4,7 @@ package view;
 public final class ViewNames {
     public static final String LOOKUP_VIEW = "lookup";
     public static final String READER_VIEW = "reader";
+    public static final String HOME_VIEW = "home";
 
     private ViewNames() {
     }

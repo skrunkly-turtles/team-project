@@ -7,7 +7,7 @@ import use_case.lookup.LookUpBookReaderData;
 import org.junit.jupiter.api.Test;
 import interface_adapter.reader.LookUpBookState;
 import interface_adapter.reader.ReaderState;
-import view.ViewModel;
+import interface_adapter.ViewModel;
 import view.ViewNames;
 
 import java.util.ArrayList;

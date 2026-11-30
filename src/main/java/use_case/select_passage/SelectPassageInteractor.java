@@ -2,10 +2,6 @@ package use_case.select_passage;
 
 import models.Book;
 import models.Passage;
-import use_case.lookup.SelectPassageInputBoundary;
-import use_case.lookup.SelectPassageInputData;
-import use_case.lookup.SelectPassageOutputBoundary;
-import use_case.lookup.SelectPassageOutputData;
 
 public class SelectPassageInteractor implements SelectPassageInputBoundary {
     static final int MAX_WORDS = 250;   // a passage may not be longer than this

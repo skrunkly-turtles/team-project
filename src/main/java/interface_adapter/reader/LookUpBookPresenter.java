@@ -3,7 +3,7 @@ package interface_adapter.reader;
 import use_case.lookup.LookUpBookOutputBoundary;
 import use_case.lookup.LookUpBookOutputData;
 import use_case.lookup.LookUpBookReaderData;
-import view.ViewModel;
+import interface_adapter.ViewModel;
 import view.ViewNames;
 
 import java.util.ArrayList;

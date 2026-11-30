@@ -1,9 +1,12 @@
 package app;
 
+import data_access.InMemoryPassageDataAccessObject;
 import data_access.JsonUserDataAccessObject;
+import data_access.LibraryApiDataAccessObject;
 import data_access.InMemoryCurrentUserSession;
 import data_access.Pbkdf2PasswordHasher;
 import interface_adapter.ViewManagerModel;
+import interface_adapter.ViewModel;
 import interface_adapter.change_password.ChangePasswordController;
 import interface_adapter.change_password.ChangePasswordPresenter;
 import interface_adapter.change_password.ChangePasswordViewModel;
@@ -11,10 +14,13 @@ import interface_adapter.home.HomeViewModel;
 import interface_adapter.map.MapController;
 import interface_adapter.map.MapPresenter;
 import interface_adapter.map.MapViewModel;
+import interface_adapter.reader.*;
 import use_case.display_map.DisplayMapInteractor;
+import use_case.lookup.LookUpBookInteractor;
+import use_case.lookup.SearchInBookInteractor;
+import use_case.select_passage.SelectPassageInteractor;
 import org.jxmapviewer.viewer.DefaultTileFactory;
-import view.MapPanel;
-import view.MapboxTileFactoryInfo;
+import view.*;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
@@ -30,6 +36,7 @@ import interface_adapter.add_friend.AddFriendController;
 import interface_adapter.add_friend.AddFriendPresenter;
 import java.awt.Dimension;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Objects;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -40,12 +47,6 @@ import use_case.logout.LogoutInteractor;
 import use_case.profile.ProfileInteractor;
 import use_case.signup.SignupInteractor;
 import use_case.add_friend.AddFriendInteractor;
-import view.ChangePasswordView;
-import view.HomeView;
-import view.LoginView;
-import view.ProfileView;
-import view.SignupView;
-import view.ViewManager;
 
 /**
  * Composition root: wires use cases to their concrete adapters and Swing screens.
@@ -117,6 +118,9 @@ public final class AppBuilder {
     ProfileViewModel profileModel = new ProfileViewModel();
     ChangePasswordViewModel changeModel = new ChangePasswordViewModel();
 
+    ViewModel<LookUpBookState> bookSearchViewModel = new ViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
+    ViewModel<ReaderState> bookReaderViewModel = new ViewModel<>(new ReaderState());
+
     SignupPresenter signupPresenter = new SignupPresenter(signupModel, loginModel, navigator);
     LoginPresenter loginPresenter = new LoginPresenter(loginModel, homeModel, navigator);
     ProfilePresenter profilePresenter = new ProfilePresenter(profileModel, loginModel, navigator);
@@ -124,6 +128,13 @@ public final class AppBuilder {
         profileModel, changeModel, navigator);
     ChangePasswordPresenter changePresenter = new ChangePasswordPresenter(
         changeModel, profileModel, navigator);
+
+    LookUpBookPresenter lookupPresenter = new LookUpBookPresenter(
+        bookSearchViewModel, bookReaderViewModel, navigator);
+    SearchInBookPresenter searchPresenter = new SearchInBookPresenter(bookReaderViewModel);
+    SelectPassagePresenter selectPresenter = new SelectPassagePresenter(bookReaderViewModel);
+    LibraryApiDataAccessObject library = new LibraryApiDataAccessObject();
+    InMemoryPassageDataAccessObject passages = new InMemoryPassageDataAccessObject(library);
 
     SignupController signupController = new SignupController(
         new SignupInteractor(accounts, signupPresenter, new CommonUserFactory(), hasher),
@@ -140,6 +151,13 @@ public final class AppBuilder {
     AddFriendPresenter addFriendPresenter = new AddFriendPresenter(profileModel);
     AddFriendController addFriendController = new AddFriendController(
             new AddFriendInteractor(accounts, addFriendPresenter, session));
+    LookUpBookController lookUpController = new LookUpBookController(
+        new LookUpBookInteractor(library, lookupPresenter));
+    SearchInBookController searchController = new SearchInBookController(
+        new SearchInBookInteractor(searchPresenter));
+    SelectPassageController selectController = new SelectPassageController(
+        new SelectPassageInteractor(passages, selectPresenter));
+
 
     ProfileView profileView = new ProfileView(profileController, logoutController, profileModel, addFriendController);
     if (friendsComponent != null) {
@@ -161,10 +179,16 @@ public final class AppBuilder {
     }
     MapPanel mapPanel = new MapPanel(tileFactory, mapModel);
     viewManager.add(new HomeView(mapPanel, mapController,
-        logoutController, profileController, homeModel), "home");
+        logoutController, profileController, homeModel), ViewNames.HOME_VIEW);
     viewManager.add(profileView, "profile");
     viewManager.add(new ChangePasswordView(changeController, changeModel),
         "change-password");
+
+    viewManager.add(new LookUpBookView(lookUpController, bookSearchViewModel),
+        ViewNames.LOOKUP_VIEW);
+    viewManager.add(new ReaderView(bookReaderViewModel, navigator, searchController, selectController),
+        ViewNames.READER_VIEW);
+
 
     viewManager.setPreferredSize(new Dimension(1000, 700));
     return viewManager;
