@@ -74,7 +74,7 @@ class MapAccountIntegrationTest {
       click(home, "Continue");
       assertEquals(1, handoffs.size());
       assertEquals(43.6629, handoffs.get(0).getLatitude(), 0.001);
-      assertEquals(1, ((WaypointPainter<?>) viewer.getOverlayPainter()).getWaypoints().size());
+      assertEquals(1, draftMarkerCount(viewer.getOverlayPainter()));
       click(home, "Profile");
       assertInstanceOf(ProfileView.class, visibleScreen(screens));
       click(visibleScreen(screens), "Back to map");
@@ -82,7 +82,7 @@ class MapAccountIntegrationTest {
       click(home, "Log Out");
       assertInstanceOf(LoginView.class, visibleScreen(screens));
       assertFalse(fields(home, JLabel.class).stream().anyMatch(label -> "Welcome, maptester".equals(label.getText())));
-      assertTrue(((WaypointPainter<?>) viewer.getOverlayPainter()).getWaypoints().isEmpty());
+      assertTrue(draftMarkerCount(viewer.getOverlayPainter()) == 0);
       assertTrue(fields(home, JButton.class).stream()
           .anyMatch(button -> "Add Pin".equals(button.getText()) && button.isEnabled()));
     });
@@ -129,7 +129,7 @@ class MapAccountIntegrationTest {
           .filter(Component::isVisible).count(), "Only the active card may remain visible");
       assertFalse(home.isVisible(), "The map must be hidden behind the book screen");
       assertEquals(1, fields(library, views.LookUpBookView.class).size());
-      assertEquals(1, ((WaypointPainter<?>) viewer.getOverlayPainter()).getWaypoints().size());
+      assertEquals(1, draftMarkerCount(viewer.getOverlayPainter()));
       JTextField query = fields(library, JTextField.class).get(0);
       query.setText("Keep this search");
       click(library, "Back to location");
@@ -140,7 +140,7 @@ class MapAccountIntegrationTest {
       assertEquals("Keep this search", query.getText());
       click(library, "Cancel Add Pin");
       assertSame(home, visibleScreen(screens));
-      assertTrue(((WaypointPainter<?>) viewer.getOverlayPainter()).getWaypoints().isEmpty());
+      assertTrue(draftMarkerCount(viewer.getOverlayPainter()) == 0);
       click(home, "Add Pin");
       selectMapCenter(viewer);
       click(home, "Continue");
@@ -149,8 +149,72 @@ class MapAccountIntegrationTest {
       click(home, "Log Out");
       assertInstanceOf(LoginView.class, visibleScreen(screens));
       assertTrue(fields(library, views.LookUpBookView.class).isEmpty());
-      assertTrue(((WaypointPainter<?>) viewer.getOverlayPainter()).getWaypoints().isEmpty());
+      assertTrue(draftMarkerCount(viewer.getOverlayPainter()) == 0);
     });
+  }
+
+  /** Saved markers obey shared access rules and disappear when the account signs out. */
+  @Test
+  void mapShowsOnlyAccessibleStoredPinsAndClearsThemOnLogout() throws Exception {
+    Path file = directory.resolve("saved-pins.json");
+    data_access.JsonUserDataAccessObject accounts = new data_access.JsonUserDataAccessObject(file);
+    String hash = new data_access.Pbkdf2PasswordHasher().hash("testpassword123");
+    models.Passage passage = new models.Passage(new models.Book("Title", "Author", 2020), "Passage", 1);
+    models.Pin own = new models.Pin(1, "alice", new models.Coordinate(-79.3957, 43.6629),
+        passage, "Own pin", false);
+    models.Pin publicPin = new models.Pin(2, "bob", new models.Coordinate(-79.3457, 43.6629),
+        passage, "Public pin", true);
+    models.Pin restricted = new models.Pin(3, "bob", new models.Coordinate(-79.4457, 43.6629),
+        passage, "Friends-only pin", false);
+    accounts.save(new models.User("alice", hash, new ArrayList<>(List.of(own)), new ArrayList<>(), new ArrayList<>(), false));
+    accounts.save(new models.User("bob", hash, new ArrayList<>(List.of(publicPin, restricted)),
+        new ArrayList<>(), new ArrayList<>(), false));
+    SwingUtilities.invokeAndWait(() -> {
+      ViewManager screens = new AppBuilder().accountFile(file).mapboxToken("pk.test").buildContent();
+      Container login = visibleScreen(screens);
+      fields(login, JTextField.class).get(0).setText("alice");
+      fields(login, JPasswordField.class).get(0).setText("testpassword123");
+      click(login, "Log in");
+      Container home = visibleScreen(screens);
+      JXMapViewer viewer = fields(home, JXMapViewer.class).get(0);
+      viewer.setSize(800, 600);
+      assertTrue(hasSavedMarker(viewer, own.getCoordinate()));
+      assertTrue(hasSavedMarker(viewer, publicPin.getCoordinate()));
+      assertFalse(hasSavedMarker(viewer, restricted.getCoordinate()));
+      click(home, "Log Out");
+      assertFalse(hasSavedMarker(viewer, own.getCoordinate()));
+      assertFalse(hasSavedMarker(viewer, publicPin.getCoordinate()));
+    });
+  }
+
+  /** Renders overlays alone so marker assertions never fetch external map imagery. */
+  private static boolean hasSavedMarker(JXMapViewer viewer, models.Coordinate coordinate) {
+    java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(
+        800, 600, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+    java.awt.Graphics2D graphics = image.createGraphics();
+    viewer.getOverlayPainter().paint(graphics, viewer, 800, 600);
+    graphics.dispose();
+    java.awt.geom.Point2D point = viewer.convertGeoPositionToPoint(
+        new org.jxmapviewer.viewer.GeoPosition(coordinate.getLatitude(), coordinate.getLongitude()));
+    int x = (int) Math.round(point.getX()) + 6;
+    int y = (int) Math.round(point.getY()) - 14;
+    return (image.getRGB(x, y) >>> 24) != 0;
+  }
+
+  /** Counts draft markers through the composed saved/draft map layers. */
+  private static int draftMarkerCount(org.jxmapviewer.painter.Painter<?> painter) {
+    if (painter instanceof WaypointPainter<?>) {
+      return ((WaypointPainter<?>) painter).getWaypoints().size();
+    }
+    if (painter instanceof org.jxmapviewer.painter.CompoundPainter<?>) {
+      int count = 0;
+      for (org.jxmapviewer.painter.Painter<?> child
+          : ((org.jxmapviewer.painter.CompoundPainter<?>) painter).getPainters()) {
+        count += draftMarkerCount(child);
+      }
+      return count;
+    }
+    return 0;
   }
 
   /**
