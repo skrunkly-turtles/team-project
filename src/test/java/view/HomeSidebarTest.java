@@ -23,17 +23,27 @@ class HomeSidebarTest {
             for (Component component : sidebar.getComponents()) {
                 if (component instanceof JButton) { buttons.add((JButton) component); }
             }
-            assertEquals(4, buttons.size());
+            assertEquals(3, buttons.size());
             assertEquals("Add Pin", buttons.get(0).getText());
-            assertEquals("Filter Pins", buttons.get(1).getText());
-            assertEquals("Profile", buttons.get(2).getText());
-            assertEquals("Log Out", buttons.get(3).getText());
+            assertEquals("Profile", buttons.get(1).getText());
+            assertEquals("Log Out", buttons.get(2).getText());
             sidebar.setSize(180, 600);
             sidebar.doLayout();
-            assertTrue(buttons.get(2).getY() > 450);
-            assertTrue(buttons.get(3).getY() > buttons.get(2).getY());
+            assertTrue(buttons.get(1).getY() > 450);
+            assertTrue(buttons.get(2).getY() > buttons.get(1).getY());
+            javax.swing.JComboBox<?> filter = java.util.Arrays.stream(sidebar.getComponents())
+                .filter(component -> component instanceof javax.swing.JComboBox)
+                .map(component -> (javax.swing.JComboBox<?>) component).findFirst().orElseThrow();
+            List<use_case.filter_pins.PinFilter> selections = new ArrayList<>();
+            sidebar.onPinFilterChanged(selections::add);
+            filter.setSelectedItem(use_case.filter_pins.PinFilter.FRIENDS);
+            assertEquals(List.of(use_case.filter_pins.PinFilter.FRIENDS), selections);
+            assertTrue(filter.isVisible());
             for (JButton button : buttons) { button.doClick(0); }
             assertArrayEquals(new int[] {1, 1, 1, 1}, calls);
+            sidebar.resetPinFilter();
+            assertEquals(use_case.filter_pins.PinFilter.ALL, filter.getSelectedItem());
+            assertTrue(filter.isVisible());
             sidebar.setCreationActive(true);
             buttons.get(0).doClick(0);
             assertEquals(1, calls[0]);
