@@ -55,6 +55,9 @@ class PinDetailsInteractorTest {
         List<PinDetailsOutputData> results = new ArrayList<>();
         PinDetailsInteractor input = new PinDetailsInteractor(results::add);
         input.open(new SelectedLocation(1, 2));
+        assertEquals(2, Visibility.values().length);
+        assertTrue(Visibility.PUBLIC.isPublic());
+        assertFalse(Visibility.FRIENDS_ONLY.isPublic());
         for (Visibility visibility : Visibility.values()) {
             input.update(null, "  ", visibility);
             PinCreationDraft draft = results.get(results.size() - 1).getDraft();
@@ -74,7 +77,7 @@ class PinDetailsInteractorTest {
         input.cancel();
         assertTrue(results.isEmpty());
         input.open(new SelectedLocation(1, 2));
-        input.update("discard me", "photo.jpg", Visibility.PRIVATE);
+        input.update("discard me", "photo.jpg", Visibility.FRIENDS_ONLY);
         input.cancel();
         assertEquals(Stage.CANCELLED, results.get(2).getStage());
         assertNull(results.get(2).getDraft());

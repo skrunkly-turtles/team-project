@@ -1,4 +1,4 @@
-package app;
+package integration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -19,6 +19,8 @@ import javax.swing.JTextArea;
 import javax.swing.JRadioButton;
 import view.PinDetailsPanel;
 import javax.swing.SwingUtilities;
+
+import app.AppBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.jxmapviewer.JXMapViewer;

@@ -5,7 +5,12 @@ import use_case.select_location.SelectedLocation;
 /** Immutable, unsaved pin details; never writes or mutates a Pin entity. */
 public final class PinCreationDraft {
     /** Audience choices to map to the shared pin representation when saving. */
-    public enum Visibility { PUBLIC, PRIVATE, FRIENDS_ONLY }
+    public enum Visibility {
+        PUBLIC, FRIENDS_ONLY;
+
+        /** Maps the audience to the shared Pin.visible flag: false means friends-only. */
+        public boolean isPublic() { return this == PUBLIC; }
+    }
     private final SelectedLocation location;
     private final String thoughts;
     private final String imagePath;
