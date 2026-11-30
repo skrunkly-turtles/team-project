@@ -104,4 +104,23 @@ public class MapPanel extends JPanel {
         }
     }
 
+    /** Adds saved pins above the map while preserving the unsaved location overlay.
+     * @param model shared accessible pin state, already filtered by the read use case
+     * @param creationActive prevents saved-pin actions during Add Pin
+     * @param onOpen opens one or more pins at a clicked coordinate
+     */
+    public void enableSavedPins(interface_adapter.read_pins.ReadPinsViewModel model,
+            java.util.function.BooleanSupplier creationActive,
+            java.util.function.Consumer<java.util.List<models.Pin.PinData>> onOpen) {
+        if (mapViewer == null) { return; }
+        MapPinsLayer saved = new MapPinsLayer(mapViewer, model, creationActive, onOpen);
+        // The widget accepts this painter for JXMapViewer; narrowing its target here is safe.
+        @SuppressWarnings("unchecked")
+        org.jxmapviewer.painter.Painter<JXMapViewer> selection =
+                (org.jxmapviewer.painter.Painter<JXMapViewer>) mapViewer.getOverlayPainter();
+        mapViewer.setOverlayPainter(selection == null ? saved
+                : new org.jxmapviewer.painter.CompoundPainter<JXMapViewer>(java.util.List.of(saved,
+                    selection)));
+    }
+
 }

@@ -87,7 +87,7 @@ public final class EditPinInteractor implements EditPinInputBoundary {
                 new Coordinate(longitude, latitude),
                 new Passage(new Book(trimmed(input.getBookTitle()), trimmed(input.getAuthor()), year),
                         text, wordCount),
-                trimmed(input.getDescription()), existing.isVisible());
+                trimmed(input.getDescription()), existing.isVisible(), existing.getImagePath());
         try {
             accounts.updatePin(username, updated);
             presenter.prepareSuccessView(new EditPinOutputData(username, updated.getId()),

@@ -2,7 +2,15 @@ package app;
 
 import data_access.InMemoryPassageDataAccessObject;
 import data_access.JsonUserDataAccessObject;
+import data_access.LocalPinImageStore;
+import interface_adapter.create_pin.CreatePinController;
+import interface_adapter.create_pin.CreatePinPresenter;
+import interface_adapter.create_pin.CreatePinViewModel;
+import use_case.create_pin.CreatePinInteractor;
 import data_access.LibraryApiDataAccessObject;
+import use_case.lookup.LookUpBookDataAccessInterface;
+import java.util.function.Supplier;
+import view.BookSelectionPanel;
 import data_access.JsonUserStore;
 import data_access.UserStore;
 import data_access.supabase.SupabaseAuthClient;
@@ -58,10 +66,20 @@ import org.jxmapviewer.viewer.DefaultTileFactory;
 import view.*;
 import use_case.edit_pin.EditPinInteractor;
 import use_case.read_pins.ReadPinsInteractor;
+import view.PinView;
+import view.MapPinActions;
 import use_case.remove_friend.RemoveFriendInteractor;
 import interface_adapter.respond_friend.RespondFriendController;
 import interface_adapter.respond_friend.RespondFriendPresenter;
 import use_case.respond_friend.RespondFriendInteractor;
+import view.MapPanel;
+import view.PinDetailsPanel;
+import interface_adapter.map.PinDetailsController;
+import interface_adapter.map.PinDetailsPresenter;
+import interface_adapter.map.PinDetailsViewModel;
+import use_case.pin_details.PinDetailsInteractor;
+import use_case.pin_details.PinDetailsOutputData;
+import view.MapboxTileFactoryInfo;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
@@ -91,6 +109,16 @@ import use_case.logout.LogoutInteractor;
 import use_case.profile.ProfileInteractor;
 import use_case.signup.SignupInteractor;
 import use_case.add_friend.AddFriendInteractor;
+import view.ChangePasswordView;
+import view.HomeView;
+import view.HomeSidebar;
+import javax.swing.JLabel;
+import java.awt.BorderLayout;
+import use_case.select_location.SelectLocationOutputData.Stage;
+import view.LoginView;
+import view.ProfileView;
+import view.SignupView;
+import view.ViewManager;
 
 /**
  * Composition root: wires use cases to their concrete adapters and Swing screens.
@@ -103,7 +131,28 @@ public final class AppBuilder {
   private JComponent friendsComponent;
   private JComponent pinsComponent;
   private String mapboxToken = System.getenv("MAPBOX_ACCESS_TOKEN");
-  private Consumer<SelectedLocation> onLocationSelected = location -> { };
+  private Consumer<SelectedLocation> onLocationSelected;
+  private Runnable onFilterPins;
+  private Supplier<LookUpBookDataAccessInterface> libraryFactory = LibraryApiDataAccessObject::new;
+
+  /** Supplies the library provider, allowing offline integration checks.
+   * @param factory creates an independent library session
+   * @return this builder
+   */
+  public AppBuilder libraryFactory(Supplier<LookUpBookDataAccessInterface> factory) {
+    libraryFactory = Objects.requireNonNull(factory, "factory");
+    return this;
+  }
+
+  /**
+   * Connects the shared filtering action to the sidebar.
+   * @param action callback supplied by the filtering feature
+   * @return this builder
+   */
+  public AppBuilder onFilterPins(Runnable action) {
+    onFilterPins = Objects.requireNonNull(action, "action");
+    return this;
+  }
 
   /**
    * Connects confirmed coordinates to the next creation step.
@@ -181,6 +230,7 @@ public final class AppBuilder {
       accounts = new JsonUserStore(new JsonUserDataAccessObject(accountFile));
       session = new InMemoryCurrentUserSession();
     }
+    LocalPinImageStore imageStore = new LocalPinImageStore(accountFile.toAbsolutePath().resolveSibling("pin-images"));
     Pbkdf2PasswordHasher hasher = new Pbkdf2PasswordHasher();
     ViewManagerModel navigator = new ViewManagerModel();
     SignupViewModel signupModel = new SignupViewModel();
@@ -200,7 +250,7 @@ public final class AppBuilder {
     ChangePasswordPresenter changePresenter = new ChangePasswordPresenter(
         changeModel, profileModel, navigator);
 
-    
+
     LookUpBookPresenter lookupPresenter = new LookUpBookPresenter(
         bookSearchViewModel, bookReaderViewModel, navigator);
     SearchInBookPresenter searchPresenter = new SearchInBookPresenter(bookReaderViewModel);
@@ -229,13 +279,13 @@ public final class AppBuilder {
     LoginController loginController = new LoginController(login, navigator);
     LogoutController logoutController = new LogoutController(logout);
     ProfileController profileController = new ProfileController(profile, navigator);
-    
-    
+
+
     ChangePasswordController changeController = new ChangePasswordController(
         changePassword, navigator);
     AddFriendPresenter addFriendPresenter = new AddFriendPresenter(profileModel);
 
-    
+
     AddFriendInputBoundary addFriend = online
         ? new OnlineAddFriendInteractor((SupabaseUserDataAccessObject) accounts,
             remoteSession, addFriendPresenter)
@@ -247,9 +297,9 @@ public final class AppBuilder {
         new SearchInBookInteractor(searchPresenter));
     SelectPassageController selectController = new SelectPassageController(
         new SelectPassageInteractor(passages, selectPresenter));
-  
-  
-  
+
+
+
     ReadPinsViewModel readPinsModel = new ReadPinsViewModel();
     ReadPinsController readPinsController = new ReadPinsController(
             new ReadPinsInteractor(accounts, new ReadPinsPresenter(readPinsModel), session));
@@ -258,7 +308,7 @@ public final class AppBuilder {
             accounts, new EditPinPresenter(editPinModel), session, MAX_PASSAGE_WORDS));
     DeletePinViewModel deletePinModel = new DeletePinViewModel();
     DeletePinController deletePinController = new DeletePinController(
-            new DeletePinInteractor(accounts, new DeletePinPresenter(deletePinModel), session));
+            new DeletePinInteractor(accounts, new DeletePinPresenter(deletePinModel), session, imageStore));
     RemoveFriendPresenter removeFriendPresenter = new RemoveFriendPresenter(profileModel);
     RemoveFriendController removeFriendController = new RemoveFriendController(
             new RemoveFriendInteractor(removeFriendPresenter, session, accounts));
@@ -286,18 +336,103 @@ public final class AppBuilder {
       tileFactory.setThreadPoolSize(4);
     }
     MapPanel mapPanel = new MapPanel(tileFactory, mapModel);
-    // Location-selection integration created with AI assistance.
+    PinDetailsViewModel detailsModel = new PinDetailsViewModel();
+    PinDetailsController detailsController = new PinDetailsController(
+        new PinDetailsInteractor(new PinDetailsPresenter(detailsModel)));
+    CreatePinViewModel createModel = new CreatePinViewModel();
+    CreatePinController createController = new CreatePinController(new CreatePinInteractor(
+        accounts, imageStore, session, new CreatePinPresenter(createModel)));
+    PinDetailsPanel detailsPanel = new PinDetailsPanel(detailsController, detailsModel, createController::execute);
     LocationSelectionViewModel selectionModel = new LocationSelectionViewModel();
+    BookSelectionPanel[] bookStep = new BookSelectionPanel[1];
     LocationSelectionController selectionController = new LocationSelectionController(
-        new SelectLocationInteractor(new LocationSelectionPresenter(selectionModel, onLocationSelected)));
+        new SelectLocationInteractor(new LocationSelectionPresenter(selectionModel, location -> {
+          if (onLocationSelected == null) {
+            bookStep[0].open(location);
+            navigator.setState("pin-book");
+          } else {
+            onLocationSelected.accept(location);
+          }
+        })));
+    bookStep[0] = new BookSelectionPanel(libraryFactory,
+        () -> { selectionController.resume(); navigator.setState("home"); },
+        () -> { selectionController.cancel(); navigator.setState("home"); },
+        selected -> {
+          if (selectionModel.getState().getStage() == Stage.CONFIRMED) {
+            detailsController.open(selectionModel.getState().getLocation(), selected);
+            navigator.setState("home");
+          }
+        });
+    viewManager.add(bookStep[0], "pin-book");
     mapPanel.enableLocationSelection(selectionController, selectionModel);
+    detailsModel.addPropertyChangeListener(event -> {
+      if (detailsModel.getState().getStage() == PinDetailsOutputData.Stage.BACK) {
+        navigator.setState("pin-book");
+      } else if (detailsModel.getState().getStage() == PinDetailsOutputData.Stage.CANCELLED
+          && selectionModel.getState().getStage() != Stage.INACTIVE) {
+        selectionController.cancel();
+      }
+    });
+    selectionModel.addPropertyChangeListener(event -> {
+      if (selectionModel.getState().getStage() == Stage.INACTIVE) {
+        detailsController.cancel();
+        bookStep[0].reset();
+      }
+    });
     homeModel.addPropertyChangeListener(event -> {
       if (homeModel.getState().getUsername() == null) {
         selectionController.cancel();
       }
     });
-    viewManager.add(new HomeView(mapPanel, mapController,
-        logoutController, profileController, homeModel), ViewNames.HOME_VIEW);
+    JLabel navigationStatus = new JLabel(" ");
+    createModel.addPropertyChangeListener(event -> {
+      if (createModel.getState().pinId() != null) {
+        selectionController.cancel();
+        readPinsController.execute();
+        navigator.setState("home");
+        navigationStatus.setText(createModel.getState().message());
+      } else {
+        detailsPanel.showSaveMessage(createModel.getState().message());
+      }
+    });
+    MapPinActions pinActions = new MapPinActions(mapPanel, session::getCurrentUsername,
+        editPinController, editPinModel, deletePinController, navigationStatus::setText);
+    mapPanel.enableSavedPins(readPinsModel,
+        () -> selectionModel.getState().getStage() != Stage.INACTIVE,
+        pins -> pinActions.choose(mapPanel, pins));
+    homeModel.addPropertyChangeListener(event -> readPinsController.execute());
+    navigator.addPropertyChangeListener(event -> {
+      if ("home".equals(event.getNewValue()) && session.getCurrentUsername() != null) {
+        readPinsController.execute();
+      }
+    });
+    editPinModel.addPropertyChangeListener(event -> {
+      if (editPinModel.getState().isSuccess()) { readPinsController.execute(); }
+      navigationStatus.setText(editPinModel.getState().getMessage());
+    });
+    deletePinModel.addPropertyChangeListener(event -> {
+      if (deletePinModel.getState().isSuccess()) { readPinsController.execute(); }
+      navigationStatus.setText(deletePinModel.getState().getMessage());
+    });
+    HomeSidebar sidebar = new HomeSidebar(selectionController::start,
+        () -> {
+          if (onFilterPins == null) {
+            navigationStatus.setText("Filter Pins: Katelyn's filtering action will connect here.");
+          } else {
+            onFilterPins.run();
+          }
+        }, profileController::execute, logoutController::execute);
+    boolean mapUnavailable = tileFactory == null;
+    sidebar.setCreationActive(mapUnavailable);
+    selectionModel.addPropertyChangeListener(event -> sidebar.setCreationActive(
+        mapUnavailable || selectionModel.getState().getStage() != Stage.INACTIVE));
+    homeModel.addPropertyChangeListener(event -> {
+      if (homeModel.getState().getUsername() == null) { navigationStatus.setText(" "); }
+    });
+    HomeView homeView = new HomeView(mapPanel, mapController, sidebar, homeModel);
+    homeView.add(navigationStatus, BorderLayout.SOUTH);
+    homeView.add(detailsPanel, BorderLayout.EAST);
+    viewManager.add(homeView, "home");
     viewManager.add(profileView, "profile");
     viewManager.add(new ChangePasswordView(changeController, changeModel),
         "change-password");

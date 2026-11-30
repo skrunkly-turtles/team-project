@@ -56,7 +56,7 @@ public final class ReadPinsInteractor implements ReadPinsInputBoundary {
         Book book = passage == null ? null : passage.getBook();
         Coordinate coordinate = pin.getCoordinate();
         return new Pin.PinData(pin.getId(), owner, coordinate, passage, pin.getDescription(),
-                pin.isVisible());
+                pin.isVisible(), pin.getImagePath());
     }
 
     private static String orEmpty(String value) {

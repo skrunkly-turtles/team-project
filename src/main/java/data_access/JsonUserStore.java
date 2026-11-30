@@ -64,6 +64,12 @@ public final class JsonUserStore implements UserStore {
     dao.updatePins(username, pins);
   }
 
+  /** Delegates atomic ID assignment and creation to the JSON DAO. */
+  @Override
+  public int addPin(String username, Pin pin) {
+    return dao.addPin(username, pin);
+  }
+
   @Override
   public void savePin(String username, Pin pin) {
     if (pin == null) {
