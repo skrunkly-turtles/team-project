@@ -189,6 +189,102 @@ class MapAccountIntegrationTest {
     });
   }
 
+  /** A normalized library result completes creation and appears in shared profile/map data. */
+  @Test
+  void completedPassageCanSaveAndAnOldCompletionCannotReviveADraft() throws Exception {
+    Path file = directory.resolve("create-ui.json");
+    data_access.JsonUserDataAccessObject accounts = new data_access.JsonUserDataAccessObject(file);
+    accounts.save(new models.CommonUserFactory().create("creator",
+        new data_access.Pbkdf2PasswordHasher().hash("testpassword123")));
+    SwingUtilities.invokeAndWait(() -> {
+      ViewManager screens = new AppBuilder().accountFile(file).mapboxToken("pk.test").buildContent();
+      Container login = visibleScreen(screens);
+      fields(login, JTextField.class).get(0).setText("creator");
+      fields(login, JPasswordField.class).get(0).setText("testpassword123");
+      click(login, "Log in");
+      Container home = visibleScreen(screens);
+      JXMapViewer viewer = fields(home, JXMapViewer.class).get(0);
+      click(home, "Add Pin");
+      selectMapCenter(viewer);
+      click(home, "Continue");
+      view.BookSelectionPanel library = (view.BookSelectionPanel) visibleScreen(screens);
+      var stale = library.passageSelectionHandler();
+      click(library, "Cancel Add Pin");
+      click(home, "Add Pin");
+      selectMapCenter(viewer);
+      click(home, "Continue");
+      stale.accept(new use_case.pin_details.SelectedPassage("Old book", "Author", "Old passage"));
+      assertSame(library, visibleScreen(screens));
+      library.passageSelectionHandler().accept(
+          new use_case.pin_details.SelectedPassage("Selected book", "Author", "Selected passage"));
+      assertSame(home, visibleScreen(screens));
+      PinDetailsPanel details = fields(home, PinDetailsPanel.class).get(0);
+      assertTrue(details.isVisible());
+      JTextArea thoughts = fields(details, JTextArea.class).stream()
+          .filter(JTextArea::isEditable).findFirst().orElseThrow();
+      thoughts.setText("My thoughts");
+      fields(details, JRadioButton.class).stream().filter(b -> b.getText().startsWith("Friends only"))
+          .findFirst().orElseThrow().doClick(0);
+      click(details, "Back");
+      assertSame(library, visibleScreen(screens));
+      library.passageSelectionHandler().accept(
+          new use_case.pin_details.SelectedPassage("Selected book", "Author", "Selected passage"));
+      assertEquals("My thoughts", thoughts.getText());
+      click(details, "Create Pin");
+      assertFalse(details.isVisible());
+      var stored = new data_access.JsonUserDataAccessObject(file).get("creator").getPins();
+      assertEquals(1, stored.size());
+      assertEquals("Selected book", stored.get(0).getPassage().getBook().getTitle());
+      assertEquals("My thoughts", stored.get(0).getDescription());
+      assertFalse(stored.get(0).isVisible());
+      assertTrue(hasSavedMarker(viewer, stored.get(0).getCoordinate()));
+      click(home, "Profile");
+      Container profile = visibleScreen(screens);
+      assertTrue(fields(profile, javax.swing.JList.class).stream().anyMatch(list ->
+          list.getModel().getSize() == 1 && list.getModel().getElementAt(0) instanceof models.Pin.PinData));
+    });
+  }
+
+  /** Failed saves leave the actual details form open with its passage and entered fields. */
+  @Test
+  void storageErrorKeepsDetailsAvailableForRetry() throws Exception {
+    Path file = directory.resolve("retry-ui.json");
+    var accounts = new data_access.JsonUserDataAccessObject(file);
+    accounts.save(new models.CommonUserFactory().create("retryuser",
+        new data_access.Pbkdf2PasswordHasher().hash("testpassword123")));
+    ViewManager[] screens = new ViewManager[1];
+    SwingUtilities.invokeAndWait(() -> {
+      screens[0] = new AppBuilder().accountFile(file).mapboxToken("pk.test").buildContent();
+      Container login = visibleScreen(screens[0]);
+      fields(login, JTextField.class).get(0).setText("retryuser");
+      fields(login, JPasswordField.class).get(0).setText("testpassword123");
+      click(login, "Log in");
+      Container home = visibleScreen(screens[0]);
+      click(home, "Add Pin");
+      selectMapCenter(fields(home, JXMapViewer.class).get(0));
+      click(home, "Continue");
+      ((view.BookSelectionPanel) visibleScreen(screens[0])).passageSelectionHandler().accept(
+          new use_case.pin_details.SelectedPassage("Title", "Author", "Passage"));
+    });
+    java.nio.file.Files.delete(file);
+    java.nio.file.Files.createDirectory(file);
+    java.nio.file.Files.writeString(file.resolve("block"), "cannot replace");
+    SwingUtilities.invokeAndWait(() -> {
+      Container home = visibleScreen(screens[0]);
+      PinDetailsPanel details = fields(home, PinDetailsPanel.class).get(0);
+      JTextArea thoughts = fields(details, JTextArea.class).stream()
+          .filter(JTextArea::isEditable).findFirst().orElseThrow();
+      thoughts.setText("Keep after failure");
+      fields(details, JRadioButton.class).get(0).doClick(0);
+      click(details, "Create Pin");
+      assertTrue(details.isVisible());
+      assertEquals("Keep after failure", thoughts.getText());
+      assertTrue(fields(details, JRadioButton.class).get(0).isSelected());
+      assertTrue(fields(details, JLabel.class).stream().anyMatch(label ->
+          label.getText() != null && label.getText().contains("Could not save")));
+    });
+  }
+
   /** Renders overlays alone so marker assertions never fetch external map imagery. */
   private static boolean hasSavedMarker(JXMapViewer viewer, models.Coordinate coordinate) {
     java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(

@@ -8,9 +8,18 @@ public final class DeletePinInteractor implements DeletePinInputBoundary {
     private final DeletePinUserDataAccessInterface accounts;
     private final DeletePinOutputBoundary presenter;
     private final CurrentUserSession session;
+    private final use_case.pin_image.PinImageStorage images;
 
     public DeletePinInteractor(DeletePinUserDataAccessInterface accounts,
                                DeletePinOutputBoundary presenter, CurrentUserSession session) {
+        this(accounts, presenter, session, null);
+    }
+
+    /** Connects optional managed-photo cleanup after a successful deletion. */
+    public DeletePinInteractor(DeletePinUserDataAccessInterface accounts,
+            DeletePinOutputBoundary presenter, CurrentUserSession session,
+            use_case.pin_image.PinImageStorage images) {
+        this.images = images;
         this.accounts = accounts;
         this.presenter = presenter;
         this.session = session;
@@ -30,9 +39,11 @@ public final class DeletePinInteractor implements DeletePinInputBoundary {
             return;
         }
         boolean owned = false;
+        String imagePath = null;
         for (Pin pin : current.getPins()) {
             if (pin.getId() == input.getPinId()) {
                 owned = true;
+                imagePath = pin.getImagePath();
             }
         }
         if (!owned) {
@@ -41,6 +52,7 @@ public final class DeletePinInteractor implements DeletePinInputBoundary {
         }
         try {
             accounts.deletePin(username, input.getPinId());
+            if (images != null) { images.discard(imagePath); }
             presenter.prepareSuccessView(new DeletePinOutputData(username, input.getPinId()),
                     "Pin deleted.");
         } catch (IllegalStateException exception) {

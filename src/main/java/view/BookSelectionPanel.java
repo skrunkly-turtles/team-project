@@ -28,6 +28,7 @@ public final class BookSelectionPanel extends JPanel {
   private final Supplier<LookUpBookDataAccessInterface> libraryFactory;
   private final JLabel locationLabel = new JLabel();
   private JPanel libraryCards;
+  private final java.util.function.Consumer<use_case.pin_details.SelectedPassage> onSelected;
 
   /** Builds navigation around a separate library session for each new pin.
    * @param libraryFactory creates independent library data access for a new draft
@@ -36,7 +37,15 @@ public final class BookSelectionPanel extends JPanel {
    */
   public BookSelectionPanel(Supplier<LookUpBookDataAccessInterface> libraryFactory,
       Runnable onBack, Runnable onCancel) {
+    this(libraryFactory, onBack, onCancel, selected -> {});
+  }
+
+  /** Connects an eventual library result to the remaining creation steps. */
+  public BookSelectionPanel(Supplier<LookUpBookDataAccessInterface> libraryFactory,
+      Runnable onBack, Runnable onCancel,
+      java.util.function.Consumer<use_case.pin_details.SelectedPassage> onSelected) {
     super(new BorderLayout(8, 8));
+    this.onSelected = Objects.requireNonNull(onSelected, "onSelected");
     this.libraryFactory = Objects.requireNonNull(libraryFactory, "libraryFactory");
     JPanel header = new JPanel(new BorderLayout());
     header.add(new JLabel("Choose a book"), BorderLayout.NORTH);
@@ -77,6 +86,21 @@ public final class BookSelectionPanel extends JPanel {
     // The parent CardLayout owns screen visibility; showing this panel here leaves the map visible too.
     revalidate();
     repaint();
+  }
+
+  /** Returns a result receiver bound to this draft's library session.
+   * A result from an old or cancelled session is ignored, even after a new pin starts.
+   * @return the completion adapter to connect to passage selection when it is available
+   */
+  public java.util.function.Consumer<use_case.pin_details.SelectedPassage> passageSelectionHandler() {
+    JPanel sessionCards = Objects.requireNonNull(libraryCards, "Open the library first.");
+    return selected -> {
+      Runnable deliver = () -> {
+        if (libraryCards == sessionCards) { onSelected.accept(Objects.requireNonNull(selected, "selected")); }
+      };
+      if (javax.swing.SwingUtilities.isEventDispatchThread()) { deliver.run(); }
+      else { javax.swing.SwingUtilities.invokeLater(deliver); }
+    };
   }
 
   /** Discards the library session so late responses cannot enter the next draft. */

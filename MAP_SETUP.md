@@ -41,4 +41,4 @@ On `john-21-pin-details`, Add Pin → choose a location → Continue opens the d
 
 Thoughts and a PNG/JPEG attachment are optional; choose an audience explicitly. Back retains the draft while revising the location. Cancel clears it. Logging out also clears the entire draft, selected marker, text, audience, and image preview. Images are previewed locally (up to 10 MB / 20 million pixels) without uploading or copying files. Those are local preview limits; persistent image storage remains a team decision.
 
-The draft audience is temporary state; mapping it to the shared Pin representation and enforcing read permissions remain integration work. No entity or pin-storage implementation is changed. Implementation, tests, and documentation were created with AI assistance.
+The draft audience is temporary state; mapping it to the shared Pin representation and enforcing read permissions remain integration work. No entity or pin-storage implementation is changed.
