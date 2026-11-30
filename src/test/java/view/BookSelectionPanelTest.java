@@ -113,6 +113,33 @@ class BookSelectionPanelTest {
     } finally { release.countDown(); }
   }
 
+  /** Background completion is delivered on Swing's thread and cancelled sessions stay invalid. */
+  @Test
+  void passageResultIsDeliveredOnTheUiThread() throws Exception {
+    BookSelectionPanel[] panel = new BookSelectionPanel[1];
+    java.util.concurrent.atomic.AtomicReference<java.util.function.Consumer<use_case.pin_details.SelectedPassage>>
+        handler = new java.util.concurrent.atomic.AtomicReference<>();
+    int[] received = {0};
+    SwingUtilities.invokeAndWait(() -> {
+      panel[0] = new BookSelectionPanel(() -> library(new Book("Title", "Author", 0)),
+          () -> {}, () -> {}, selected -> {
+            assertTrue(SwingUtilities.isEventDispatchThread());
+            received[0]++;
+          });
+      panel[0].open(new SelectedLocation(1, 2));
+      handler.set(panel[0].passageSelectionHandler());
+    });
+    var selected = new use_case.pin_details.SelectedPassage("Title", "Author", "Passage");
+    handler.get().accept(selected);
+    SwingUtilities.invokeAndWait(() -> {
+      assertEquals(1, received[0]);
+      panel[0].reset();
+      panel[0].open(new SelectedLocation(3, 4));
+    });
+    handler.get().accept(selected);
+    SwingUtilities.invokeAndWait(() -> assertEquals(1, received[0]));
+  }
+
   /** Creates an offline provider for one known book. */
   private static LookUpBookDataAccessInterface library(Book book) {
     return new LookUpBookDataAccessInterface() {

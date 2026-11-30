@@ -30,7 +30,7 @@ public final class PinDetailsDialogue {
 
         JPanel facts = new JPanel(new GridLayout(0, 2, 8, 6));
         addRow(facts, "Created by", "@" + pin.owner());
-        addRow(facts, "Visibility", pin.visible() ? "Public" : "Private (friends only)");
+        addRow(facts, "Visibility", pin.visible() ? "Public" : "Friends only");
         addRow(facts, "Book", pin.passage().getBook().getTitle());
         addRow(facts, "Author", pin.passage().getBook().getAuthor());
         addRow(facts, "Year", String.valueOf(pin.passage().getBook().getYear()));
@@ -38,9 +38,26 @@ public final class PinDetailsDialogue {
         addRow(facts, "Latitude", String.valueOf(pin.coordinate().getLatitude()));
         addRow(facts, "Longitude", String.valueOf(pin.coordinate().getLongitude()));
 
-        JPanel texts = new JPanel(new GridLayout(2, 1, 0, 8));
+        JPanel texts = new JPanel(new GridLayout(0, 1, 0, 8));
         texts.add(makeTextArea("Description", pin.description()));
         texts.add(makeTextArea("Passage", pin.passage().getText()));
+        if (pin.imagePath() != null) {
+            JLabel photo = new JLabel("Loading photo…", JLabel.CENTER);
+            texts.add(photo);
+            new javax.swing.SwingWorker<java.awt.image.BufferedImage, Void>() {
+                /** Reads the bounded local photo away from Swing's event thread. */
+                @Override
+                protected java.awt.image.BufferedImage doInBackground() throws Exception {
+                    return LocalImagePreview.read(java.nio.file.Path.of(pin.imagePath()));
+                }
+                /** Displays a preview or an unavailable message without blocking the dialog. */
+                @Override
+                protected void done() {
+                    try { photo.setIcon(new javax.swing.ImageIcon(get())); photo.setText(""); }
+                    catch (Exception exception) { photo.setText("Photo unavailable"); }
+                }
+            }.execute();
+        }
 
         JButton close = new JButton("Close");
         close.addActionListener(event -> dialog.dispose());
@@ -70,7 +87,7 @@ public final class PinDetailsDialogue {
         content.add(buttons, BorderLayout.SOUTH);
 
         dialog.setContentPane(content);
-        dialog.setSize(460, 520);
+        dialog.setSize(460, pin.imagePath() == null ? 520 : 700);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
     }

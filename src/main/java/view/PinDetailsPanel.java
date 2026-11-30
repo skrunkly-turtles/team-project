@@ -32,6 +32,10 @@ public class PinDetailsPanel extends JPanel {
     private String imagePath;
     private int imageRequest;
     private boolean rendering;
+    private boolean imageLoading;
+    private final java.util.function.Consumer<PinCreationDraft> onCreate;
+    private final JButton create = new JButton("Create Pin");
+    private final JLabel saveStatus = new JLabel(" ");
 
     /**
      * Builds the draft form and observes presentation state.
@@ -39,7 +43,18 @@ public class PinDetailsPanel extends JPanel {
      * @param viewModel observable draft state
      */
     public PinDetailsPanel(PinDetailsController controller, PinDetailsViewModel viewModel) {
+        this(controller, viewModel, null);
+    }
+
+    /** Connects the completed draft to a save action, without depending on library selection.
+     * @param controller details input adapter
+     * @param viewModel observable draft state
+     * @param onCreate saves a complete draft; null leaves saving unavailable
+     */
+    public PinDetailsPanel(PinDetailsController controller, PinDetailsViewModel viewModel,
+            java.util.function.Consumer<PinCreationDraft> onCreate) {
         super(new BorderLayout(8, 8));
+        this.onCreate = onCreate;
         this.controller = controller;
         this.viewModel = viewModel;
         setBorder(BorderFactory.createEmptyBorder(14, 12, 14, 12));
@@ -70,6 +85,7 @@ public class PinDetailsPanel extends JPanel {
         attach.addActionListener(event -> chooseImage());
         remove.addActionListener(event -> {
             imageRequest++;
+            imageLoading = false;
             imagePath = null;
             imagePreview.setIcon(null);
             imagePreview.setText("No image attached");
@@ -101,15 +117,21 @@ public class PinDetailsPanel extends JPanel {
         JPanel actions = new JPanel();
         JButton back = new JButton("Back");
         JButton cancel = new JButton("Cancel");
-        JButton create = new JButton("Create Pin");
         create.setEnabled(false);
-        create.setToolTipText("Passage selection and saving will be connected before creation is enabled.");
+        create.setToolTipText("Choose a passage and audience before saving.");
+        create.addActionListener(event -> {
+            flushDraft();
+            if (create.isEnabled()) { onCreate.accept(viewModel.getState().getDraft()); }
+        });
         back.addActionListener(event -> { flushDraft(); controller.back(); });
         cancel.addActionListener(event -> controller.cancel());
         actions.add(back);
         actions.add(cancel);
         actions.add(create);
-        add(actions, BorderLayout.SOUTH);
+        JPanel footer = new JPanel(new BorderLayout());
+        footer.add(saveStatus, BorderLayout.NORTH);
+        footer.add(actions, BorderLayout.SOUTH);
+        add(footer, BorderLayout.SOUTH);
         viewModel.addPropertyChangeListener(event -> render());
         setVisible(false);
     }
@@ -126,14 +148,18 @@ public class PinDetailsPanel extends JPanel {
         PinDetailsOutputData state = viewModel.getState();
         boolean editing = state.getStage() == PinDetailsOutputData.Stage.EDITING;
         setVisible(editing);
+        create.setEnabled(editing && !imageLoading && onCreate != null && state.getDraft() != null
+                && state.getDraft().getPassage() != null && state.getDraft().getVisibility() != null);
         if (!editing) {
             imageRequest++;
+            imageLoading = false;
             imageStatus.setText(imagePath == null ? "PNG/JPEG • up to 10 MB • 20 MP"
                     : new File(imagePath).getName());
         }
         PinCreationDraft draft = state.getDraft();
         if (draft == null) {
             thoughts.setText("");
+            saveStatus.setText(" ");
             source.setText("");
             passageText.setText("");
             audience.clearSelection();
@@ -161,6 +187,11 @@ public class PinDetailsPanel extends JPanel {
         if (getParent() != null) { getParent().revalidate(); getParent().repaint(); }
     }
 
+    /** Shows validation/storage feedback without clearing any draft entries.
+     * @param message latest save result
+     */
+    public void showSaveMessage(String message) { saveStatus.setText(message); }
+
     /** Opens the local file chooser without copying or uploading the file. */
     private void chooseImage() {
         JFileChooser chooser = new JFileChooser();
@@ -176,6 +207,8 @@ public class PinDetailsPanel extends JPanel {
      */
     void loadImage(Path path) {
         int request = ++imageRequest;
+        imageLoading = true;
+        create.setEnabled(false);
         imageStatus.setText("Loading image…");
         new SwingWorker<BufferedImage, Void>() {
             /** Decodes the image on a background thread. */
@@ -185,6 +218,7 @@ public class PinDetailsPanel extends JPanel {
             @Override
             protected void done() {
                 if (request != imageRequest || !isVisible()) { return; }
+                imageLoading = false;
                 try {
                     BufferedImage thumbnail = get();
                     imagePath = path.toAbsolutePath().toString();
@@ -194,6 +228,7 @@ public class PinDetailsPanel extends JPanel {
                     flushDraft();
                 } catch (Exception exception) {
                     imageStatus.setText("Cannot preview image. Choose a PNG/JPEG within the size limits.");
+                    render();
                 }
             }
         }.execute();

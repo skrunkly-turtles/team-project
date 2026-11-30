@@ -1,6 +1,11 @@
 package app;
 
 import data_access.JsonUserDataAccessObject;
+import data_access.LocalPinImageStore;
+import interface_adapter.create_pin.CreatePinController;
+import interface_adapter.create_pin.CreatePinPresenter;
+import interface_adapter.create_pin.CreatePinViewModel;
+import use_case.create_pin.CreatePinInteractor;
 import data_access.LibraryApiDataAccessObject;
 import use_case.lookup_book.LookUpBookDataAccessInterface;
 import java.util.function.Supplier;
@@ -183,6 +188,7 @@ public final class AppBuilder {
   public ViewManager buildContent() {
     JsonUserDataAccessObject accounts = new JsonUserDataAccessObject(accountFile);
     InMemoryCurrentUserSession session = new InMemoryCurrentUserSession();
+    LocalPinImageStore imageStore = new LocalPinImageStore(accountFile.toAbsolutePath().resolveSibling("pin-images"));
     Pbkdf2PasswordHasher hasher = new Pbkdf2PasswordHasher();
     ViewManagerModel navigator = new ViewManagerModel();
     SignupViewModel signupModel = new SignupViewModel();
@@ -222,7 +228,7 @@ public final class AppBuilder {
             accounts, new EditPinPresenter(editPinModel), session, MAX_PASSAGE_WORDS));
     DeletePinViewModel deletePinModel = new DeletePinViewModel();
     DeletePinController deletePinController = new DeletePinController(
-            new DeletePinInteractor(accounts, new DeletePinPresenter(deletePinModel), session));
+            new DeletePinInteractor(accounts, new DeletePinPresenter(deletePinModel), session, imageStore));
     RemoveFriendPresenter removeFriendPresenter = new RemoveFriendPresenter(profileModel);
     RemoveFriendController removeFriendController = new RemoveFriendController(
             new RemoveFriendInteractor(removeFriendPresenter, session, accounts));
@@ -254,7 +260,10 @@ public final class AppBuilder {
     PinDetailsViewModel detailsModel = new PinDetailsViewModel();
     PinDetailsController detailsController = new PinDetailsController(
         new PinDetailsInteractor(new PinDetailsPresenter(detailsModel)));
-    PinDetailsPanel detailsPanel = new PinDetailsPanel(detailsController, detailsModel);
+    CreatePinViewModel createModel = new CreatePinViewModel();
+    CreatePinController createController = new CreatePinController(new CreatePinInteractor(
+        accounts, imageStore, session, new CreatePinPresenter(createModel)));
+    PinDetailsPanel detailsPanel = new PinDetailsPanel(detailsController, detailsModel, createController::execute);
     LocationSelectionViewModel selectionModel = new LocationSelectionViewModel();
     BookSelectionPanel[] bookStep = new BookSelectionPanel[1];
     LocationSelectionController selectionController = new LocationSelectionController(
@@ -268,12 +277,18 @@ public final class AppBuilder {
         })));
     bookStep[0] = new BookSelectionPanel(libraryFactory,
         () -> { selectionController.resume(); navigator.setState("home"); },
-        () -> { selectionController.cancel(); navigator.setState("home"); });
+        () -> { selectionController.cancel(); navigator.setState("home"); },
+        selected -> {
+          if (selectionModel.getState().getStage() == Stage.CONFIRMED) {
+            detailsController.open(selectionModel.getState().getLocation(), selected);
+            navigator.setState("home");
+          }
+        });
     viewManager.add(bookStep[0], "pin-book");
     mapPanel.enableLocationSelection(selectionController, selectionModel);
     detailsModel.addPropertyChangeListener(event -> {
       if (detailsModel.getState().getStage() == PinDetailsOutputData.Stage.BACK) {
-        selectionController.resume();
+        navigator.setState("pin-book");
       } else if (detailsModel.getState().getStage() == PinDetailsOutputData.Stage.CANCELLED
           && selectionModel.getState().getStage() != Stage.INACTIVE) {
         selectionController.cancel();
@@ -291,6 +306,16 @@ public final class AppBuilder {
       }
     });
     JLabel navigationStatus = new JLabel(" ");
+    createModel.addPropertyChangeListener(event -> {
+      if (createModel.getState().pinId() != null) {
+        selectionController.cancel();
+        readPinsController.execute();
+        navigator.setState("home");
+        navigationStatus.setText(createModel.getState().message());
+      } else {
+        detailsPanel.showSaveMessage(createModel.getState().message());
+      }
+    });
     MapPinActions pinActions = new MapPinActions(mapPanel, session::getCurrentUsername,
         editPinController, editPinModel, deletePinController, navigationStatus::setText);
     mapPanel.enableSavedPins(readPinsModel,
