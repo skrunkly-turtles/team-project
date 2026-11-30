@@ -11,6 +11,12 @@ import interface_adapter.ViewManagerModel;
 import interface_adapter.change_password.ChangePasswordController;
 import interface_adapter.change_password.ChangePasswordPresenter;
 import interface_adapter.change_password.ChangePasswordViewModel;
+import interface_adapter.delete_pin.DeletePinController;
+import interface_adapter.delete_pin.DeletePinPresenter;
+import interface_adapter.delete_pin.DeletePinViewModel;
+import interface_adapter.edit_pin.EditPinController;
+import interface_adapter.edit_pin.EditPinPresenter;
+import interface_adapter.edit_pin.EditPinViewModel;
 import interface_adapter.home.HomeViewModel;
 import interface_adapter.map.MapController;
 import interface_adapter.map.LocationSelectionController;
@@ -21,8 +27,18 @@ import use_case.select_location.SelectedLocation;
 import java.util.function.Consumer;
 import interface_adapter.map.MapPresenter;
 import interface_adapter.map.MapViewModel;
+import use_case.delete_pin.DeletePinInteractor;
+import interface_adapter.remove_friend.RemoveFriendController;
+import interface_adapter.remove_friend.RemoveFriendPresenter;
 import use_case.display_map.DisplayMapInteractor;
 import org.jxmapviewer.viewer.DefaultTileFactory;
+import use_case.edit_pin.EditPinInteractor;
+import use_case.read_pins.ReadPinsInteractor;
+import view.PinView;
+import use_case.remove_friend.RemoveFriendInteractor;
+import interface_adapter.respond_friend.RespondFriendController;
+import interface_adapter.respond_friend.RespondFriendPresenter;
+import use_case.respond_friend.RespondFriendInteractor;
 import view.MapPanel;
 import view.PinDetailsPanel;
 import interface_adapter.map.PinDetailsController;
@@ -44,6 +60,9 @@ import interface_adapter.signup.SignupPresenter;
 import interface_adapter.signup.SignupViewModel;
 import interface_adapter.add_friend.AddFriendController;
 import interface_adapter.add_friend.AddFriendPresenter;
+import interface_adapter.read_pins.ReadPinsController;
+import interface_adapter.read_pins.ReadPinsPresenter;
+import interface_adapter.read_pins.ReadPinsViewModel;
 import java.awt.Dimension;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -110,6 +129,8 @@ public final class AppBuilder {
     onLocationSelected = Objects.requireNonNull(action, "action");
     return this;
   }
+
+  private final int MAX_PASSAGE_WORDS = 250;
 
   /**
    * Configures map imagery; null displays local setup instructions.
@@ -192,14 +213,30 @@ public final class AppBuilder {
     AddFriendPresenter addFriendPresenter = new AddFriendPresenter(profileModel);
     AddFriendController addFriendController = new AddFriendController(
             new AddFriendInteractor(accounts, addFriendPresenter, session));
+    ReadPinsViewModel readPinsModel = new ReadPinsViewModel();
+    ReadPinsController readPinsController = new ReadPinsController(
+            new ReadPinsInteractor(accounts, new ReadPinsPresenter(readPinsModel), session));
+    EditPinViewModel editPinModel = new EditPinViewModel();
+    EditPinController editPinController = new EditPinController(new EditPinInteractor(
+            accounts, new EditPinPresenter(editPinModel), session, MAX_PASSAGE_WORDS));
+    DeletePinViewModel deletePinModel = new DeletePinViewModel();
+    DeletePinController deletePinController = new DeletePinController(
+            new DeletePinInteractor(accounts, new DeletePinPresenter(deletePinModel), session));
+    RemoveFriendPresenter removeFriendPresenter = new RemoveFriendPresenter(profileModel);
+    RemoveFriendController removeFriendController = new RemoveFriendController(
+            new RemoveFriendInteractor(removeFriendPresenter, session, accounts));
+    RespondFriendPresenter respondFriendPresenter = new RespondFriendPresenter(profileModel);
+    RespondFriendController respondFriendController = new RespondFriendController(new RespondFriendInteractor(accounts,
+            respondFriendPresenter, session));
 
-    ProfileView profileView = new ProfileView(profileController, logoutController, profileModel, addFriendController);
+
+    ProfileView profileView = new ProfileView(profileController, logoutController, profileModel, addFriendController, removeFriendController, respondFriendController);
     if (friendsComponent != null) {
       profileView.setFriendsComponent(friendsComponent);
     }
-    if (pinsComponent != null) {
-      profileView.setPinsComponent(pinsComponent);
-    }
+    profileView.setPinsComponent(new PinView(readPinsController, readPinsModel,
+            profileModel, editPinController, editPinModel, deletePinController, deletePinModel));
+
     ViewManager viewManager = new ViewManager(navigator);
     viewManager.add(new LoginView(loginController, loginModel), "login");
     viewManager.add(new SignupView(signupController, signupModel), "signup");
