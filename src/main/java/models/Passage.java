@@ -13,5 +13,6 @@ public class Passage {
 
     public Book getBook() { return book; }
     public String getPassage() { return passage; }
+    public String getText() { return passage; }
     public int getWordCount() { return word_count; }
 }

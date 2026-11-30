@@ -5,6 +5,9 @@ import interface_adapter.profile.ProfileController;
 import interface_adapter.profile.ProfileState;
 import interface_adapter.profile.ProfileViewModel;
 import interface_adapter.add_friend.AddFriendController;
+import interface_adapter.remove_friend.RemoveFriendController;
+import interface_adapter.respond_friend.RespondFriendController;
+
 import javax.swing.DefaultListModel;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
@@ -39,8 +42,13 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   private final JPanel friendsSlot = new JPanel(new BorderLayout());
   private final JPanel pinsSlot = new JPanel(new BorderLayout());
   private final AddFriendController addFriendController;
+  private final RespondFriendController respondController;
   private final DefaultListModel<String> friendsModel = new DefaultListModel<>();
+  private final JList<String> friendsList = new JList<>(friendsModel);
+  private final DefaultListModel<String> requestsModel = new DefaultListModel<>();
+  private final JList<String> requestsList = new JList<>(requestsModel);
   private final JCheckBox confirmLogout = new JCheckBox("Ask before logging out", true);
+  private final RemoveFriendController removeFriendController;
 
   /**
    * Creates the account-owned profile shell with independently replaceable feature slots.
@@ -50,10 +58,12 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
    * @param profileViewModel observable non-sensitive account display state
    */
   public ProfileView(ProfileController controller, LogoutController logoutController,
-      ProfileViewModel profileViewModel, AddFriendController addFriendController) {
+      ProfileViewModel profileViewModel, AddFriendController addFriendController, RemoveFriendController removeFriendController, RespondFriendController respondController) {
     this.controller = controller;
     this.logoutController = logoutController;
     this.addFriendController = addFriendController;
+    this.removeFriendController = removeFriendController;
+    this.respondController = respondController;
     profileViewModel.addPropertyChangeListener(this);
     setLayout(new BorderLayout(16, 16));
     setBorder(BorderFactory.createEmptyBorder(24, 30, 24, 30));
@@ -99,7 +109,7 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     identity.add(usernameLabel);
     identity.add(new JLabel("Your passage-map account", SwingConstants.CENTER));
     identity.setBorder(BorderFactory.createCompoundBorder(
-        BorderFactory.createEtchedBorder(), BorderFactory.createEmptyBorder(14, 10, 14, 10)));
+            BorderFactory.createEtchedBorder(), BorderFactory.createEmptyBorder(14, 10, 14, 10)));
     content.add(identity, BorderLayout.NORTH);
 
     JPanel features = new JPanel(new GridLayout(1, 2, 16, 0));
@@ -107,22 +117,55 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     pinsSlot.setBorder(BorderFactory.createTitledBorder("My Pins"));
     setFriendsComponent(makeFriendsPanel());;
     setPinsComponent(new JLabel("Katelyn's saved-pins component goes here",
-        SwingConstants.CENTER));
+            SwingConstants.CENTER));
     features.add(friendsSlot);
     features.add(pinsSlot);
     content.add(features, BorderLayout.CENTER);
     return content;
   }
 
-  /** Builds the friends list with an add button. */
+  /** Builds the friends list with an add button, and the incoming requests below it. */
   private JPanel makeFriendsPanel() {
     JPanel panel = new JPanel(new BorderLayout(8, 8));
     JButton add = new JButton("Add friend");
+    JButton remove = new JButton("Remove");
     add.addActionListener(event -> openAddFriend());
     JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
     buttonRow.add(add);
+    remove.addActionListener(event -> openRemoveFriend());
+    buttonRow.add(remove);
     panel.add(buttonRow, BorderLayout.NORTH);
-    panel.add(new JScrollPane(new JList<>(friendsModel)), BorderLayout.CENTER);
+
+    JPanel lists = new JPanel(new GridLayout(2, 1, 0, 8));
+    lists.add(new JScrollPane(friendsList));
+    lists.add(makeRequestsPanel());
+    panel.add(lists, BorderLayout.CENTER);
+    return panel;
+  }
+
+  /** Builds the incoming-requests list with Accept and Decline buttons. */
+  private JPanel makeRequestsPanel() {
+    JPanel panel = new JPanel(new BorderLayout(4, 4));
+    panel.setBorder(BorderFactory.createTitledBorder("Friend requests"));
+    JButton accept = new JButton("Accept");
+    JButton decline = new JButton("Decline");
+    accept.addActionListener(event -> {
+      String selected = requestsList.getSelectedValue();
+      if (selected != null) {
+        respondController.accept(selected);
+      }
+    });
+    decline.addActionListener(event -> {
+      String selected = requestsList.getSelectedValue();
+      if (selected != null) {
+        respondController.decline(selected);
+      }
+    });
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    buttons.add(accept);
+    buttons.add(decline);
+    panel.add(new JScrollPane(requestsList), BorderLayout.CENTER);
+    panel.add(buttons, BorderLayout.SOUTH);
     return panel;
   }
 
@@ -132,6 +175,19 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
             JOptionPane.PLAIN_MESSAGE);
     if (name != null) {
       addFriendController.execute(name.trim());
+    }
+  }
+
+  /** Confirms in a modal dialog, then removes the selected friend. */
+  private void openRemoveFriend() {
+    String selected = friendsList.getSelectedValue();
+    if (selected == null) {
+      return;
+    }
+    int answer = JOptionPane.showConfirmDialog(this, "Remove " + selected + " from your friends?",
+            "Remove friend", JOptionPane.YES_NO_OPTION);
+    if (answer == JOptionPane.YES_OPTION) {
+      removeFriendController.execute(selected);
     }
   }
 
@@ -164,14 +220,14 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   /** Opens a functional session-level preference for logout confirmation. */
   private void openSettings() {
     JOptionPane.showMessageDialog(this, confirmLogout,
-        "Account Settings (this session)", JOptionPane.PLAIN_MESSAGE);
+            "Account Settings (this session)", JOptionPane.PLAIN_MESSAGE);
   }
 
   /** Confirms if configured, then delegates the logout operation to its controller. */
   private void requestLogout() {
     if (confirmLogout.isSelected()) {
       int answer = JOptionPane.showConfirmDialog(this, "Log out of your account?",
-          "Confirm logout", JOptionPane.YES_NO_OPTION);
+              "Confirm logout", JOptionPane.YES_NO_OPTION);
       if (answer != JOptionPane.YES_OPTION) {
         return;
       }
@@ -188,6 +244,10 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     friendsModel.clear();
     for (String friend : state.getFriends()) {
       friendsModel.addElement(friend);
+    }
+    requestsModel.clear();
+    for (String request : state.getFriendRequests()) {
+      requestsModel.addElement(request);
     }
   }
 }
