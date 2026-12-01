@@ -36,6 +36,13 @@ public final class PinView extends JPanel {
     private final PinEditDialog editDialog;
     private final DeletePinController deleteController;
     private String currentUsername;
+    private java.util.function.Function<String, java.awt.image.BufferedImage> photoReader =
+        PinDetailsDialogue::localPhoto;
+
+    /** Supplies an authenticated photo reader when online storage is selected. */
+    public void setPhotoReader(java.util.function.Function<String, java.awt.image.BufferedImage> reader) {
+        photoReader = java.util.Objects.requireNonNull(reader);
+    }
 
     /**
      * Creates the widget and subscribes it to the state it displays.
@@ -72,7 +79,7 @@ public final class PinView extends JPanel {
                     boolean mine = pin.owner().equals(currentUsername);
                     PinDetailsDialogue.show(PinView.this, pin,
                             mine ? () -> editDialog.open(PinView.this, pin) : null,
-                            mine ? () -> confirmDelete(pin) : null);
+                            mine ? () -> confirmDelete(pin) : null, photoReader);
                 }
             }
         });

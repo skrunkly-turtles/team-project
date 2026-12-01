@@ -220,17 +220,29 @@ public final class AppBuilder {
     CurrentUserSession session;
     SupabaseAuthClient remoteAuth = null;
     SupabaseSession remoteSession = null;
+    data_access.supabase.SupabasePinImageStore remoteImages = null;
     if (online) {
       SupabaseHttp http = new SupabaseHttp(SupabaseConfig.fromEnvironment());
       remoteAuth = new SupabaseAuthClient(http);
       remoteSession = new SupabaseSession(remoteAuth);
       accounts = new SupabaseUserDataAccessObject(http, remoteSession);
       session = remoteSession;
+      remoteImages = new data_access.supabase.SupabasePinImageStore(http, remoteSession);
     } else {
       accounts = new JsonUserStore(new JsonUserDataAccessObject(accountFile));
       session = new InMemoryCurrentUserSession();
     }
-    LocalPinImageStore imageStore = new LocalPinImageStore(accountFile.toAbsolutePath().resolveSibling("pin-images"));
+    use_case.pin_image.PinImageStorage imageStore = online ? remoteImages
+        : new LocalPinImageStore(accountFile.toAbsolutePath().resolveSibling("pin-images"));
+    var onlineImages = remoteImages;
+    java.util.function.Function<String, java.awt.image.BufferedImage> photoReader = reference -> {
+      try {
+        return onlineImages == null ? view.LocalImagePreview.read(Path.of(reference))
+            : view.LocalImagePreview.read(onlineImages.read(reference));
+      } catch (java.io.IOException exception) {
+        throw new IllegalStateException("Photo unavailable", exception);
+      }
+    };
     Pbkdf2PasswordHasher hasher = new Pbkdf2PasswordHasher();
     ViewManagerModel navigator = new ViewManagerModel();
     SignupViewModel signupModel = new SignupViewModel();
@@ -321,8 +333,10 @@ public final class AppBuilder {
     if (friendsComponent != null) {
       profileView.setFriendsComponent(friendsComponent);
     }
-    profileView.setPinsComponent(new PinView(readPinsController, readPinsModel,
-            profileModel, editPinController, editPinModel, deletePinController, deletePinModel));
+    PinView profilePins = new PinView(readPinsController, readPinsModel,
+        profileModel, editPinController, editPinModel, deletePinController, deletePinModel);
+    profilePins.setPhotoReader(photoReader);
+    profileView.setPinsComponent(profilePins);
 
     ViewManager viewManager = new ViewManager(navigator);
     viewManager.add(new LoginView(loginController, loginModel, online), "login");
@@ -341,8 +355,24 @@ public final class AppBuilder {
         new PinDetailsInteractor(new PinDetailsPresenter(detailsModel)));
     CreatePinViewModel createModel = new CreatePinViewModel();
     CreatePinController createController = new CreatePinController(new CreatePinInteractor(
-        accounts, imageStore, session, new CreatePinPresenter(createModel)));
-    PinDetailsPanel detailsPanel = new PinDetailsPanel(detailsController, detailsModel, createController::execute);
+        accounts, imageStore, session, new CreatePinPresenter(createModel,
+            online ? javax.swing.SwingUtilities::invokeLater : Runnable::run)));
+    PinDetailsPanel[] form = new PinDetailsPanel[1];
+    PinDetailsPanel detailsPanel = new PinDetailsPanel(detailsController, detailsModel, draft -> {
+      if (!online) { createController.execute(draft); return; }
+      form[0].setSaving(true);
+      new javax.swing.SwingWorker<Void, Void>() {
+        /** Sends online pin/photo requests without blocking the event thread. */
+        protected Void doInBackground() { createController.execute(draft); return null; }
+        /** Restores controls even when an unexpected transport error occurs. */
+        protected void done() {
+          form[0].setSaving(false);
+          try { get(); }
+          catch (Exception exception) { form[0].showSaveMessage("Could not save the pin. Please try again."); }
+        }
+      }.execute();
+    });
+    form[0] = detailsPanel;
     LocationSelectionViewModel selectionModel = new LocationSelectionViewModel();
     BookSelectionPanel[] bookStep = new BookSelectionPanel[1];
     LocationSelectionController selectionController = new LocationSelectionController(
@@ -397,6 +427,7 @@ public final class AppBuilder {
     });
     MapPinActions pinActions = new MapPinActions(mapPanel, session::getCurrentUsername,
         editPinController, editPinModel, deletePinController, navigationStatus::setText);
+    pinActions.setPhotoReader(photoReader);
     ReadPinsViewModel filteredMapPins = new ReadPinsViewModel();
     use_case.filter_pins.PinFilter[] selectedFilter = {use_case.filter_pins.PinFilter.ALL};
     Runnable refreshMapFilter = () -> {

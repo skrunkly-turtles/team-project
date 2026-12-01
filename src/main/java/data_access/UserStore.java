@@ -21,12 +21,6 @@ public interface UserStore extends SignupUserDataAccessInterface,
     ReadPinsUserDataAccessInterface, EditPinUserDataAccessInterface,
     DeletePinUserDataAccessInterface, use_case.create_pin.CreatePinDataAccessInterface {
 
-  /** Creates a pin when supported by the configured storage backend. */
-  @Override
-  default int addPin(String username, Pin pin) {
-    throw new IllegalStateException("Online pin creation is not connected yet. Use JSON mode to create pins.");
-  }
-
   /** Replaces all pins owned by the specified account. */
   void updatePins(String username, List<Pin> pins);
 

@@ -19,6 +19,32 @@ import static org.junit.jupiter.api.Assertions.*;
 class PinDetailsPanelTest {
     @TempDir Path directory;
 
+    /** Online saves disable repeat submissions and navigation, then restore the existing draft. */
+    @Test
+    void restoresControlsAfterOnlineSaving() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            PinDetailsViewModel model = new PinDetailsViewModel();
+            PinDetailsController controller = new PinDetailsController(new PinDetailsInteractor(new PinDetailsPresenter(model)));
+            int[] saves = {0};
+            PinDetailsPanel panel = new PinDetailsPanel(controller, model, draft -> saves[0]++);
+            controller.open(new SelectedLocation(43, -79), new SelectedPassage("Title", "Author", "Selected passage"));
+            ((AbstractButton) find(panel, JRadioButton.class, "Public — everyone")).doClick(0);
+            JButton create = (JButton) find(panel, JButton.class, "Create Pin");
+            assertTrue(create.isEnabled());
+            panel.setSaving(true);
+            assertFalse(create.isEnabled());
+            assertFalse(find(panel, JButton.class, "Back").isEnabled());
+            create.doClick(0);
+            assertEquals(0, saves[0]);
+            panel.setSaving(false);
+            assertTrue(create.isEnabled());
+            assertTrue(find(panel, JButton.class, "Back").isEnabled());
+            assertEquals("Title", model.getState().getDraft().getPassage().getBookTitle());
+            create.doClick(0);
+            assertEquals(1, saves[0]);
+        });
+    }
+
     /** Back retains entries; cancel clears the form and Create remains disabled in preview. */
     @Test
     void preservesAndDiscardsFormEntries() throws Exception {

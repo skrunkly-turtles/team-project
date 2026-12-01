@@ -33,6 +33,8 @@ public class PinDetailsPanel extends JPanel {
     private int imageRequest;
     private boolean rendering;
     private boolean imageLoading;
+    private boolean saving;
+    private final java.util.Map<Component, Boolean> enabledBeforeSave = new java.util.IdentityHashMap<>();
     private final java.util.function.Consumer<PinCreationDraft> onCreate;
     private final JButton create = new JButton("Create Pin");
     private final JLabel saveStatus = new JLabel(" ");
@@ -148,7 +150,7 @@ public class PinDetailsPanel extends JPanel {
         PinDetailsOutputData state = viewModel.getState();
         boolean editing = state.getStage() == PinDetailsOutputData.Stage.EDITING;
         setVisible(editing);
-        create.setEnabled(editing && !imageLoading && onCreate != null && state.getDraft() != null
+        create.setEnabled(editing && !saving && !imageLoading && onCreate != null && state.getDraft() != null
                 && state.getDraft().getPassage() != null && state.getDraft().getVisibility() != null);
         if (!editing) {
             imageRequest++;
@@ -191,6 +193,29 @@ public class PinDetailsPanel extends JPanel {
      * @param message latest save result
      */
     public void showSaveMessage(String message) { saveStatus.setText(message); }
+
+    /** Locks form controls while an online save is in progress, preserving draft entries. */
+    public void setSaving(boolean active) {
+        if (saving == active) { return; }
+        saving = active;
+        if (active) {
+            rememberEnabled(this);
+            showSaveMessage("Saving pin…");
+        } else {
+            enabledBeforeSave.forEach(Component::setEnabled);
+            enabledBeforeSave.clear();
+            render();
+        }
+    }
+
+    /** Records each control's previous state before temporarily disabling it. */
+    private void rememberEnabled(java.awt.Container container) {
+        for (Component child : container.getComponents()) {
+            enabledBeforeSave.put(child, child.isEnabled());
+            child.setEnabled(false);
+            if (child instanceof java.awt.Container nested) { rememberEnabled(nested); }
+        }
+    }
 
     /** Opens the local file chooser without copying or uploading the file. */
     private void chooseImage() {

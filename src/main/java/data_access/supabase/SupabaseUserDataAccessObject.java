@@ -173,6 +173,24 @@ public final class SupabaseUserDataAccessObject implements UserStore {
     rpc("replace_my_pins", Map.of("pin_list", GSON.toJsonTree(pins)));
   }
 
+  /** Assigns a new ID on the server without overwriting another saved pin. */
+  @Override
+  public int addPin(String username, Pin pin) {
+    requireCurrent(username);
+    if (pin == null || !username.equals(pin.getOwner())) {
+      throw new IllegalStateException("Cannot create a pin for another account");
+    }
+    JsonElement result = http.request("POST", "/rest/v1/rpc/create_my_pin",
+        Map.of("pin_data", GSON.toJsonTree(pin)), session.token());
+    try {
+      int assigned = result.getAsBigDecimal().intValueExact();
+      if (assigned <= 0) { throw new ArithmeticException("Invalid ID"); }
+      return assigned;
+    } catch (RuntimeException exception) {
+      throw new IllegalStateException("Supabase did not return a valid pin ID", exception);
+    }
+  }
+
   /** Creates or updates one pin atomically without replacing other pins. */
   @Override
   public void savePin(String username, Pin pin) {

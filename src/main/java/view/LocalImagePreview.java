@@ -27,6 +27,22 @@ public final class LocalImagePreview {
             throw new IOException("Choose an image no larger than 10 MB.");
         }
         try (ImageInputStream stream = ImageIO.createImageInputStream(path.toFile())) {
+            return decode(stream);
+        }
+    }
+
+    /** Decodes authenticated cloud photo bytes using the same limits as local previews. */
+    public static BufferedImage read(byte[] bytes) throws IOException {
+        if (bytes == null || bytes.length > 10 * 1024 * 1024) {
+            throw new IOException("Choose an image no larger than 10 MB.");
+        }
+        try (ImageInputStream stream = ImageIO.createImageInputStream(new java.io.ByteArrayInputStream(bytes))) {
+            return decode(stream);
+        }
+    }
+
+    /** Validates dimensions before decoding and scales the result for the details dialog. */
+    private static BufferedImage decode(ImageInputStream stream) throws IOException {
             if (stream == null) { throw new IOException("Cannot read this image."); }
             Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
             if (!readers.hasNext()) { throw new IOException("Choose a PNG or JPEG image."); }
@@ -54,6 +70,5 @@ public final class LocalImagePreview {
                 } finally { graphics.dispose(); }
                 return thumbnail;
             } finally { reader.dispose(); }
-        }
     }
 }
