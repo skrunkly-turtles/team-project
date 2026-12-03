@@ -18,6 +18,13 @@ import data_access.supabase.SupabaseConfig;
 import data_access.supabase.SupabaseHttp;
 import data_access.supabase.SupabaseSession;
 import data_access.supabase.SupabaseUserDataAccessObject;
+import data_access.supabase.SupabasePasswordRecoveryGateway;
+import data_access.supabase.RecoveryCallbackServer;
+import interface_adapter.password_recovery.PasswordRecoveryController;
+import interface_adapter.password_recovery.PasswordRecoveryPresenter;
+import interface_adapter.password_recovery.PasswordRecoveryViewModel;
+import use_case.password_recovery.PasswordRecoveryInputBoundary;
+import use_case.password_recovery.PasswordRecoveryInteractor;
 import use_case.add_friend.AddFriendInputBoundary;
 import use_case.change_password.ChangePasswordInputBoundary;
 import use_case.login.LoginInputBoundary;
@@ -128,6 +135,7 @@ import view.ViewManager;
  */
 public final class AppBuilder {
   private Path accountFile = Path.of("data", "users.json");
+  private RecoveryCallbackServer passwordRecoveryReceiver;
   private JComponent friendsComponent;
   private JComponent pinsComponent;
   private String mapboxToken = System.getenv("MAPBOX_ACCESS_TOKEN");
@@ -341,6 +349,21 @@ public final class AppBuilder {
     ViewManager viewManager = new ViewManager(navigator);
     viewManager.add(new LoginView(loginController, loginModel, online), "login");
     viewManager.add(new SignupView(signupController, signupModel, online), "signup");
+    if (online) {
+      PasswordRecoveryViewModel recoveryModel = new PasswordRecoveryViewModel();
+      PasswordRecoveryInputBoundary recovery = new PasswordRecoveryInteractor(
+          new SupabasePasswordRecoveryGateway(remoteAuth),
+          new PasswordRecoveryPresenter(recoveryModel));
+      passwordRecoveryReceiver = new RecoveryCallbackServer(
+          RecoveryCallbackServer.DEFAULT_PORT, remoteAuth::emailForToken);
+      PasswordRecoveryController recoveryController = new PasswordRecoveryController(
+          recovery, navigator, passwordRecoveryReceiver);
+      passwordRecoveryReceiver.setOnRecovered((email, token) ->
+          javax.swing.SwingUtilities.invokeLater(() -> PasswordResetPopup.show(
+              viewManager, email, token, recoveryController, recoveryModel)));
+      viewManager.add(new PasswordRecoveryView(recoveryController, recoveryModel),
+          "password-recovery");
+    }
     MapViewModel mapModel = new MapViewModel();
     MapController mapController = new MapController(
         new DisplayMapInteractor(new MapPresenter(mapModel)));
@@ -502,6 +525,14 @@ public final class AppBuilder {
     JFrame frame = new JFrame("Passage Map | Accounts and Profile");
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     frame.setContentPane(buildContent());
+    frame.addWindowListener(new java.awt.event.WindowAdapter() {
+      @Override
+      public void windowClosing(java.awt.event.WindowEvent event) {
+        if (passwordRecoveryReceiver != null) {
+          passwordRecoveryReceiver.close();
+        }
+      }
+    });
     frame.setMinimumSize(new Dimension(780, 490));
     frame.pack();
     frame.setLocationRelativeTo(null);
