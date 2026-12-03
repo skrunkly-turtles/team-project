@@ -54,6 +54,7 @@ public final class LoginView extends JPanel implements PropertyChangeListener {
     signupButton.addActionListener(event -> controller.showSignup());
     buttons.add(loginButton);
     buttons.add(signupButton);
+    buttons.add(PasswordVisibility.make(passwordField));
     if (online) {
       JButton forgotButton = new JButton("Forgot password?");
       forgotButton.addActionListener(event -> controller.showPasswordRecovery());

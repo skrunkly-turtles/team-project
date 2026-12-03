@@ -18,6 +18,14 @@ import data_access.supabase.SupabaseConfig;
 import data_access.supabase.SupabaseHttp;
 import data_access.supabase.SupabaseSession;
 import data_access.supabase.SupabaseUserDataAccessObject;
+import data_access.JsonAccountSettingsGateway;
+import data_access.AvatarPngEncoder;
+import data_access.supabase.SupabaseAccountSettingsGateway;
+import interface_adapter.account_settings.AccountSettingsController;
+import interface_adapter.account_settings.AccountSettingsPresenter;
+import interface_adapter.account_settings.AccountSettingsViewModel;
+import use_case.account_settings.AccountSettingsGateway;
+import use_case.account_settings.AccountSettingsInteractor;
 import data_access.supabase.SupabasePasswordRecoveryGateway;
 import data_access.supabase.RecoveryCallbackServer;
 import interface_adapter.password_recovery.PasswordRecoveryController;
@@ -225,6 +233,7 @@ public final class AppBuilder {
     boolean online = "supabase".equalsIgnoreCase(
         System.getenv().getOrDefault("PERSISTENCE_MODE", "json"));
     UserStore accounts;
+    AccountSettingsGateway accountSettings;
     CurrentUserSession session;
     SupabaseAuthClient remoteAuth = null;
     SupabaseSession remoteSession = null;
@@ -234,10 +243,13 @@ public final class AppBuilder {
       remoteAuth = new SupabaseAuthClient(http);
       remoteSession = new SupabaseSession(remoteAuth);
       accounts = new SupabaseUserDataAccessObject(http, remoteSession);
+      accountSettings = new SupabaseAccountSettingsGateway(http, remoteSession);
       session = remoteSession;
       remoteImages = new data_access.supabase.SupabasePinImageStore(http, remoteSession);
     } else {
       accounts = new JsonUserStore(new JsonUserDataAccessObject(accountFile));
+      accountSettings = new JsonAccountSettingsGateway(
+          accountFile.toAbsolutePath().resolveSibling("account-settings.json"));
       session = new InMemoryCurrentUserSession();
     }
     use_case.pin_image.PinImageStorage imageStore = online ? remoteImages
@@ -258,6 +270,7 @@ public final class AppBuilder {
     HomeViewModel homeModel = new HomeViewModel();
     ProfileViewModel profileModel = new ProfileViewModel();
     ChangePasswordViewModel changeModel = new ChangePasswordViewModel();
+    AccountSettingsViewModel accountSettingsModel = new AccountSettingsViewModel();
 
     ViewModel<LookUpBookState> bookSearchViewModel = new ViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
     ViewModel<ReaderState> bookReaderViewModel = new ViewModel<>(new ReaderState());
@@ -303,6 +316,9 @@ public final class AppBuilder {
 
     ChangePasswordController changeController = new ChangePasswordController(
         changePassword, navigator);
+    AccountSettingsController accountSettingsController = new AccountSettingsController(
+        new AccountSettingsInteractor(accountSettings, new AvatarPngEncoder(), session,
+            new AccountSettingsPresenter(accountSettingsModel, session)), navigator, accountSettingsModel);
     AddFriendPresenter addFriendPresenter = new AddFriendPresenter(profileModel);
 
 
@@ -338,6 +354,7 @@ public final class AppBuilder {
 
 
     ProfileView profileView = new ProfileView(profileController, logoutController, profileModel, addFriendController, removeFriendController, respondFriendController);
+    profileView.attachAccountSettings(accountSettingsController, accountSettingsModel);
     if (friendsComponent != null) {
       profileView.setFriendsComponent(friendsComponent);
     }
@@ -483,7 +500,16 @@ public final class AppBuilder {
     HomeSidebar sidebar = new HomeSidebar(selectionController::start,
         () -> {
           if (onFilterPins != null) { onFilterPins.run(); }
-        }, profileController::execute, logoutController::execute);
+        }, profileController::execute, () -> {
+          if (!accountSettingsController.shouldConfirmLogout()
+                  || java.awt.GraphicsEnvironment.isHeadless()
+                  || javax.swing.JOptionPane.showConfirmDialog(viewManager,
+                  "Log out of your account?", "Confirm logout",
+                  javax.swing.JOptionPane.YES_NO_OPTION)
+                  == javax.swing.JOptionPane.YES_OPTION) {
+            logoutController.execute();
+          }
+        });
     sidebar.onPinFilterChanged(filter -> {
       selectedFilter[0] = filter;
       refreshMapFilter.run();
@@ -504,6 +530,21 @@ public final class AppBuilder {
     homeView.add(detailsPanel, BorderLayout.EAST);
     viewManager.add(homeView, "home");
     viewManager.add(profileView, "profile");
+    viewManager.add(new AccountSettingsView(accountSettingsController,
+        logoutController, accountSettingsModel), "account-settings");
+    viewManager.add(new EditProfileView(accountSettingsController,
+        accountSettingsModel), "edit-profile");
+    navigator.addPropertyChangeListener(event -> {
+      String destination = (String) event.getNewValue();
+      if ("login".equals(destination)) {
+        accountSettingsModel.clear();
+      } else if ("home".equals(destination)
+          || "profile".equals(destination)
+          || "account-settings".equals(destination)
+          || "edit-profile".equals(destination)) {
+        accountSettingsController.load();
+      }
+    });
     viewManager.add(new ChangePasswordView(changeController, changeModel),
         "change-password");
 

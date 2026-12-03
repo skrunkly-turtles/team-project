@@ -4,6 +4,9 @@ import interface_adapter.logout.LogoutController;
 import interface_adapter.profile.ProfileController;
 import interface_adapter.profile.ProfileState;
 import interface_adapter.profile.ProfileViewModel;
+import interface_adapter.account_settings.AccountSettingsController;
+import interface_adapter.account_settings.AccountSettingsViewModel;
+import interface_adapter.account_settings.AccountSettingsState;
 import interface_adapter.add_friend.AddFriendController;
 import interface_adapter.remove_friend.RemoveFriendController;
 import interface_adapter.respond_friend.RespondFriendController;
@@ -19,7 +22,6 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
@@ -47,7 +49,10 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   private final JList<String> friendsList = new JList<>(friendsModel);
   private final DefaultListModel<String> requestsModel = new DefaultListModel<>();
   private final JList<String> requestsList = new JList<>(requestsModel);
-  private final JCheckBox confirmLogout = new JCheckBox("Ask before logging out", true);
+  private AccountSettingsController accountSettingsController;
+  private final JLabel displayNameLabel = new JLabel("", SwingConstants.LEFT);
+  private final JLabel bioLabel = new JLabel("", SwingConstants.LEFT);
+  private final JLabel avatarLabel = new JLabel("No photo", SwingConstants.CENTER);
   private final RemoveFriendController removeFriendController;
 
   /**
@@ -83,13 +88,12 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     back.addActionListener(event -> controller.showHome());
     JButton accountMenu = new JButton("Account \u25be");
     JPopupMenu menu = new JPopupMenu();
-    JMenuItem changePassword = new JMenuItem("Change Password");
-    JMenuItem settings = new JMenuItem("Settings");
+    JMenuItem settings = new JMenuItem("Account Settings");
     JMenuItem logout = new JMenuItem("Log Out");
-    changePassword.addActionListener(event -> controller.showChangePassword());
-    settings.addActionListener(event -> openSettings());
+    settings.addActionListener(event -> {
+      if (accountSettingsController != null) { accountSettingsController.showSettings(); }
+    });
     logout.addActionListener(event -> requestLogout());
-    menu.add(changePassword);
     menu.add(settings);
     menu.addSeparator();
     menu.add(logout);
@@ -104,10 +108,23 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   /** Builds identity display and two injection points for other members' features. */
   private JPanel makeContent() {
     JPanel content = new JPanel(new BorderLayout(14, 14));
-    JPanel identity = new JPanel(new GridLayout(2, 1, 0, 5));
-    usernameLabel.setFont(usernameLabel.getFont().deriveFont(18f));
-    identity.add(usernameLabel);
-    identity.add(new JLabel("Your passage-map account", SwingConstants.CENTER));
+    JPanel identity = new JPanel(new BorderLayout(18, 8));
+    JPanel names = new JPanel(new GridLayout(3, 1, 0, 4));
+    displayNameLabel.setFont(displayNameLabel.getFont().deriveFont(18f));
+    names.add(displayNameLabel);
+    usernameLabel.setHorizontalAlignment(SwingConstants.LEFT);
+    names.add(usernameLabel);
+    names.add(bioLabel);
+    avatarLabel.setPreferredSize(new Dimension(88, 88));
+    identity.add(avatarLabel, BorderLayout.WEST);
+    identity.add(names, BorderLayout.CENTER);
+    JButton editProfile = new JButton("Edit profile");
+    editProfile.addActionListener(event -> {
+      if (accountSettingsController != null) { accountSettingsController.showEditProfile(); }
+    });
+    JPanel editActions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    editActions.add(editProfile);
+    identity.add(editActions, BorderLayout.EAST);
     identity.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createEtchedBorder(), BorderFactory.createEmptyBorder(14, 10, 14, 10)));
     content.add(identity, BorderLayout.NORTH);
@@ -217,15 +234,24 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     slot.repaint();
   }
 
-  /** Opens a functional session-level preference for logout confirmation. */
-  private void openSettings() {
-    JOptionPane.showMessageDialog(this, confirmLogout,
-            "Account Settings (this session)", JOptionPane.PLAIN_MESSAGE);
+  /** Connects account-only settings without changing the friends or pins components. */
+  public void attachAccountSettings(AccountSettingsController accountController,
+      AccountSettingsViewModel accountModel) {
+    this.accountSettingsController = accountController;
+    accountModel.addPropertyChangeListener(event -> {
+      AccountSettingsState state = (AccountSettingsState) event.getNewValue();
+      String label = state.details().displayName();
+      displayNameLabel.setText(label.isBlank() ? "Your passage-map account"
+          : "⁠" + label);
+      String bio = state.details().bio();
+      bioLabel.setText(bio.isBlank() ? "" : "⁠" + bio);
+      AvatarRenderer.display(avatarLabel, state.details().avatarPng(), 72);
+    });
   }
 
   /** Confirms if configured, then delegates the logout operation to its controller. */
   private void requestLogout() {
-    if (confirmLogout.isSelected()) {
+    if (accountSettingsController == null || accountSettingsController.shouldConfirmLogout()) {
       int answer = JOptionPane.showConfirmDialog(this, "Log out of your account?",
               "Confirm logout", JOptionPane.YES_NO_OPTION);
       if (answer != JOptionPane.YES_OPTION) {

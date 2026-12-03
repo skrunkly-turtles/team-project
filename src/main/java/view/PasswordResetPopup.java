@@ -49,6 +49,7 @@ public final class PasswordResetPopup {
     fields.add(new JLabel("Confirm new password:"));
     fields.add(confirm);
     JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    actions.add(PasswordVisibility.make(password, confirm));
     actions.add(cancel);
     actions.add(save);
     JPanel content = new JPanel(new BorderLayout(12, 14));

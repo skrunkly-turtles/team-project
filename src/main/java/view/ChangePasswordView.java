@@ -54,6 +54,7 @@ public final class ChangePasswordView extends JPanel implements PropertyChangeLi
     });
     buttons.add(save);
     buttons.add(cancel);
+    buttons.add(PasswordVisibility.make(currentPassword, newPassword, confirmPassword));
     bottom.add(buttons, BorderLayout.SOUTH);
     add(bottom, BorderLayout.SOUTH);
   }

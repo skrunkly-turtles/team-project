@@ -61,6 +61,7 @@ public final class SignupView extends JPanel implements PropertyChangeListener {
     cancel.addActionListener(event -> controller.showLogin());
     buttons.add(create);
     buttons.add(cancel);
+    buttons.add(PasswordVisibility.make(passwordField, confirmField));
     status.setHorizontalAlignment(JLabel.CENTER);
     bottom.add(status, BorderLayout.NORTH);
     bottom.add(buttons, BorderLayout.CENTER);
