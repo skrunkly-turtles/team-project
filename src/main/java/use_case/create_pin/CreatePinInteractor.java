@@ -29,7 +29,13 @@ public final class CreatePinInteractor implements CreatePinInputBoundary {
   @Override
   public void execute(PinCreationDraft draft) {
     String username = session.getCurrentUsername();
-    if (username == null || accounts.get(username) == null) {
+    boolean accountExists;
+    try { accountExists = username != null && accounts.get(username) != null; }
+    catch (IllegalStateException exception) {
+      output.prepareFailureView("Could not connect to your account. Please try again.");
+      return;
+    }
+    if (!accountExists) {
       output.prepareFailureView("Please sign in before creating a pin.");
       return;
     }

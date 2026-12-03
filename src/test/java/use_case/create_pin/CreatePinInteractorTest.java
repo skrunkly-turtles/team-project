@@ -55,6 +55,35 @@ class CreatePinInteractorTest {
     }
   }
 
+  /** Network failure while fetching the account is reported without uploading a photo. */
+  @Test
+  void accountConnectionFailurePreservesTheDraft() {
+    Fixture f = new Fixture();
+    f.connect(new CreatePinDataAccessInterface() {
+      public User get(String username) { throw new IllegalStateException("Network unavailable"); }
+      public int addPin(String username, Pin pin) { throw new AssertionError("Must not save"); }
+    });
+    f.controller.execute(draft(Visibility.PUBLIC, "original.png"));
+    assertNull(f.model.getState().pinId());
+    assertTrue(f.model.getState().message().contains("connect"));
+    assertEquals(0, f.images.stored);
+  }
+
+  /** Online save presentation is delivered on the UI thread for both success and failure. */
+  @Test
+  void onlinePresenterDispatchesToSwing() throws Exception {
+    CreatePinViewModel model = new CreatePinViewModel();
+    model.addPropertyChangeListener(event -> assertTrue(javax.swing.SwingUtilities.isEventDispatchThread()));
+    CreatePinPresenter presenter = new CreatePinPresenter(model, javax.swing.SwingUtilities::invokeLater);
+    presenter.prepareSuccessView(new CreatePinOutputData("alice", 7));
+    javax.swing.SwingUtilities.invokeAndWait(() -> assertEquals(7, model.getState().pinId()));
+    presenter.prepareFailureView("Could not save");
+    javax.swing.SwingUtilities.invokeAndWait(() -> {
+      assertNull(model.getState().pinId());
+      assertEquals("Could not save", model.getState().message());
+    });
+  }
+
   /** Complete drafts create separate IDs with the requested audience and current owner. */
   @Test
   void savesBothAudiencesAndKeepsExistingPins() {

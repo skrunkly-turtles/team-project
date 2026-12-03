@@ -25,6 +25,18 @@ public final class PinDetailsDialogue {
 
     /** Shows the pin in a modal dialog over the window containing {@code parent}. */
     public static void show(Component parent, PinData pin, Runnable onEdit, Runnable onDelete) {
+        show(parent, pin, onEdit, onDelete, PinDetailsDialogue::localPhoto);
+    }
+
+    /** Reads a local photo with consistent preview validation. */
+    static java.awt.image.BufferedImage localPhoto(String reference) {
+        try { return LocalImagePreview.read(java.nio.file.Path.of(reference)); }
+        catch (java.io.IOException exception) { throw new IllegalStateException("Photo unavailable", exception); }
+    }
+
+    /** Shows details using the configured local or authenticated online photo reader. */
+    public static void show(Component parent, PinData pin, Runnable onEdit, Runnable onDelete,
+            java.util.function.Function<String, java.awt.image.BufferedImage> photoReader) {
         JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(parent),
                 "Pin #" + pin.id(), Dialog.ModalityType.APPLICATION_MODAL);
 
@@ -48,7 +60,7 @@ public final class PinDetailsDialogue {
                 /** Reads the bounded local photo away from Swing's event thread. */
                 @Override
                 protected java.awt.image.BufferedImage doInBackground() throws Exception {
-                    return LocalImagePreview.read(java.nio.file.Path.of(pin.imagePath()));
+                    return photoReader.apply(pin.imagePath());
                 }
                 /** Displays a preview or an unavailable message without blocking the dialog. */
                 @Override

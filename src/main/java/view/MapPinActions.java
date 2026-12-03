@@ -20,6 +20,14 @@ public final class MapPinActions {
     void show(PinData pin, Runnable edit, Runnable delete);
   }
 
+  private java.util.function.Function<String, java.awt.image.BufferedImage> photoReader =
+      PinDetailsDialogue::localPhoto;
+
+  /** Supplies the same authenticated photo reader used by the profile. */
+  public void setPhotoReader(java.util.function.Function<String, java.awt.image.BufferedImage> reader) {
+    photoReader = java.util.Objects.requireNonNull(reader);
+  }
+
   private final Supplier<String> username;
   private final DetailsOpener details;
   private final Consumer<PinData> edit;
@@ -40,7 +48,7 @@ public final class MapPinActions {
       DeletePinController deleteController, Consumer<String> feedback) {
     PinEditDialog editor = new PinEditDialog(editController);
     this.username = username;
-    this.details = (pin, onEdit, onDelete) -> PinDetailsDialogue.show(parent, pin, onEdit, onDelete);
+    this.details = (pin, onEdit, onDelete) -> PinDetailsDialogue.show(parent, pin, onEdit, onDelete, photoReader);
     this.edit = pin -> editor.open(parent, pin);
     this.confirmDelete = pin -> JOptionPane.showConfirmDialog(parent,
         "Delete Pin #" + pin.id() + "? This cannot be undone.", "Delete pin",

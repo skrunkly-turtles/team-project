@@ -40,7 +40,7 @@ public final class BookSelectionPanel extends JPanel {
     this(libraryFactory, onBack, onCancel, selected -> {});
   }
 
-  /** Connects an eventual library result to the remaining creation steps. */
+  /** Connects a selected library passage to the remaining creation steps. */
   public BookSelectionPanel(Supplier<LookUpBookDataAccessInterface> libraryFactory,
       Runnable onBack, Runnable onCancel,
       java.util.function.Consumer<use_case.pin_details.SelectedPassage> onSelected) {
@@ -48,7 +48,7 @@ public final class BookSelectionPanel extends JPanel {
     this.onSelected = Objects.requireNonNull(onSelected, "onSelected");
     this.libraryFactory = Objects.requireNonNull(libraryFactory, "libraryFactory");
     JPanel header = new JPanel(new BorderLayout());
-    header.add(new JLabel("Choose a book"), BorderLayout.NORTH);
+    header.add(new JLabel("Choose a book and select a passage (up to 250 words)"), BorderLayout.NORTH);
     header.add(locationLabel, BorderLayout.CENTER);
     JPanel actions = new JPanel();
     JButton back = new JButton("Back to location");
@@ -73,11 +73,35 @@ public final class BookSelectionPanel extends JPanel {
       ViewManagerModel libraryNavigation = new ViewManagerModel();
       LookUpBookPresenter presenter = new LookUpBookPresenter(
           searchModel, readerModel, libraryNavigation);
+      LookUpBookDataAccessInterface library = libraryFactory.get();
       LookUpBookController controller = new LookUpBookController(
-          new LookUpBookInteractor(libraryFactory.get(), presenter));
+          new LookUpBookInteractor(library, presenter));
       libraryCards = new ViewManager(libraryNavigation);
+      var completion = passageSelectionHandler();
+      var selectionPresenter = new interface_adapter.reader.SelectPassagePresenter(readerModel);
+      var selectionOutput = new use_case.select_passage.SelectPassageOutputBoundary() {
+        /** Passes only validated passages into the remaining Add Pin steps. */
+        @Override
+        public void prepareSuccessView(use_case.select_passage.SelectPassageOutputData output) {
+          selectionPresenter.prepareSuccessView(output);
+          completion.accept(new use_case.pin_details.SelectedPassage(
+              output.getBookTitle(), output.getBookAuthor(), output.getPassageText()));
+        }
+
+        /** Keeps the reader open when selection validation fails. */
+        @Override
+        public void prepareFailView(String error) {
+          selectionPresenter.prepareFailView(error);
+        }
+      };
+      var selectController = new interface_adapter.reader.SelectPassageController(
+          new use_case.select_passage.SelectPassageInteractor(
+              new data_access.InMemoryPassageDataAccessObject(library), selectionOutput));
+      var searchController = new interface_adapter.reader.SearchInBookController(
+          new use_case.lookup.SearchInBookInteractor(
+              new interface_adapter.reader.SearchInBookPresenter(readerModel)));
       libraryCards.add(new LookUpBookView(controller, searchModel), ViewNames.LOOKUP_VIEW);
-      libraryCards.add(new ReaderView(readerModel, libraryNavigation), ViewNames.READER_VIEW);
+      libraryCards.add(new ReaderView(readerModel, libraryNavigation, searchController, selectController), ViewNames.READER_VIEW);
       libraryNavigation.show(ViewNames.LOOKUP_VIEW);
       add(libraryCards, BorderLayout.CENTER);
     }
@@ -90,7 +114,7 @@ public final class BookSelectionPanel extends JPanel {
 
   /** Returns a result receiver bound to this draft's library session.
    * A result from an old or cancelled session is ignored, even after a new pin starts.
-   * @return the completion adapter to connect to passage selection when it is available
+   * @return the completion adapter for the active passage-selection session
    */
   public java.util.function.Consumer<use_case.pin_details.SelectedPassage> passageSelectionHandler() {
     JPanel sessionCards = Objects.requireNonNull(libraryCards, "Open the library first.");

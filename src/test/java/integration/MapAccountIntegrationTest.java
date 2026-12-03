@@ -210,6 +210,84 @@ class MapAccountIntegrationTest {
     });
   }
 
+  /** Real reader selection validates length, carries metadata, and saves through the final form. */
+  @Test
+  void readerSelectionCompletesThePinFlow() throws Exception {
+    Path file = directory.resolve("reader-create.json");
+    data_access.JsonUserDataAccessObject accounts = new data_access.JsonUserDataAccessObject(file);
+    accounts.save(new models.CommonUserFactory().create("reader",
+        new data_access.Pbkdf2PasswordHasher().hash("testpassword123")));
+    models.Book book = new models.Book("Selected title", "Selected author", 2020, "book-id");
+    book.setText("word ".repeat(251));
+    use_case.lookup.LookUpBookDataAccessInterface provider = new use_case.lookup.LookUpBookDataAccessInterface() {
+      /** Returns a known book without internet access. */
+      public List<models.Book> searchByTitle(String query) { return List.of(book); }
+      /** Returns the text used by both the reader and selection validator. */
+      public models.Book getById(String id) { return book; }
+    };
+    ViewManager[] screens = new ViewManager[1];
+    view.BookSelectionPanel[] library = new view.BookSelectionPanel[1];
+    Container[] home = new Container[1];
+    SwingUtilities.invokeAndWait(() -> {
+      screens[0] = new AppBuilder().accountFile(file).mapboxToken("pk.test")
+          .libraryFactory(() -> provider).buildContent();
+      Container login = visibleScreen(screens[0]);
+      fields(login, JTextField.class).get(0).setText("reader");
+      fields(login, JPasswordField.class).get(0).setText("testpassword123");
+      click(login, "Log in");
+      home[0] = visibleScreen(screens[0]);
+      click(home[0], "Add Pin");
+      selectMapCenter(fields(home[0], JXMapViewer.class).get(0));
+      click(home[0], "Continue");
+      library[0] = (view.BookSelectionPanel) visibleScreen(screens[0]);
+      fields(library[0], JTextField.class).get(0).setText("Selected title");
+      click(library[0], "Search");
+    });
+    awaitUi(() -> fields(library[0], javax.swing.JList.class).get(0).getModel().getSize() > 0);
+    SwingUtilities.invokeAndWait(() -> {
+      fields(library[0], javax.swing.JList.class).get(0).setSelectedIndex(0);
+      click(library[0], "Open");
+    });
+    awaitUi(() -> fields(library[0], JTextArea.class).stream()
+        .anyMatch(area -> book.getText().equals(area.getText())));
+    SwingUtilities.invokeAndWait(() -> {
+      fields(library[0], JTextArea.class).get(0).selectAll();
+      click(library[0], "Select passage");
+    });
+    awaitUi(() -> fields(library[0], JLabel.class).stream()
+        .anyMatch(label -> label.getText().contains("limit is 250")));
+    SwingUtilities.invokeAndWait(() -> {
+      assertSame(library[0], visibleScreen(screens[0]));
+      fields(library[0], JTextArea.class).get(0).select(0, 9);
+      click(library[0], "Select passage");
+    });
+    awaitUi(() -> visibleScreen(screens[0]) == home[0]);
+    SwingUtilities.invokeAndWait(() -> {
+      PinDetailsPanel details = fields(home[0], PinDetailsPanel.class).get(0);
+      assertTrue(details.isVisible());
+      fields(details, JRadioButton.class).stream().filter(button -> button.getText().startsWith("Public"))
+          .findFirst().orElseThrow().doClick(0);
+      click(details, "Create Pin");
+    });
+    models.Pin saved = new data_access.JsonUserDataAccessObject(file).get("reader").getPins().get(0);
+    assertEquals("Selected title", saved.getPassage().getBook().getTitle());
+    assertEquals("Selected author", saved.getPassage().getBook().getAuthor());
+    assertEquals("word word", saved.getPassage().getText());
+    assertTrue(saved.isVisible());
+  }
+
+  /** Waits for background reader work while assertions remain on the Swing thread. */
+  private static void awaitUi(java.util.function.BooleanSupplier ready) throws Exception {
+    long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+    boolean[] complete = {false};
+    do {
+      SwingUtilities.invokeAndWait(() -> complete[0] = ready.getAsBoolean());
+      if (complete[0]) { return; }
+      Thread.sleep(10);
+    } while (System.nanoTime() < deadline);
+    fail("Reader did not reach the expected state");
+  }
+
   /** A normalized library result completes creation and appears in shared profile/map data. */
   @Test
   void completedPassageCanSaveAndAnOldCompletionCannotReviveADraft() throws Exception {
