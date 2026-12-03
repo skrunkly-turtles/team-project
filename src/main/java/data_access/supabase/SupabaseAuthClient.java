@@ -35,6 +35,22 @@ public final class SupabaseAuthClient {
     http.request("PUT", "/auth/v1/user", Map.of("password", newPassword), accessToken);
   }
 
+  /** Sends a reset email with a loopback redirect. No custom SMTP is required by code. */
+  public void sendPasswordRecoveryEmail(String email, String redirectUrl) {
+    http.request("POST", "/auth/v1/recover?redirect_to=" + SupabaseHttp.encode(redirectUrl),
+        Map.of("email", email.trim()), null);
+  }
+
+  /** Verifies an implicit-flow recovery JWT and returns the actual Supabase email. */
+  public String emailForToken(String token) {
+    JsonElement result = http.request("GET", "/auth/v1/user", null, token);
+    if (!result.isJsonObject() || !result.getAsJsonObject().has("email")
+        || result.getAsJsonObject().get("email").isJsonNull()) {
+      throw new IllegalStateException("Supabase rejected recovery identity");
+    }
+    return result.getAsJsonObject().get("email").getAsString();
+  }
+
   public void signOut(String accessToken) {
     http.request("POST", "/auth/v1/logout", null, accessToken);
   }

@@ -22,4 +22,7 @@ public final class LoginController {
 
     /** Navigates to the signup screen. */
     public void showSignup() { viewManager.show("signup"); }
+
+    /** Opens unauthenticated recovery from the login screen. */
+    public void showPasswordRecovery() { viewManager.show("password-recovery"); }
 }
