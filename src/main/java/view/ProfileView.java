@@ -5,6 +5,7 @@ import interface_adapter.profile.ProfileController;
 import interface_adapter.profile.ProfileState;
 import interface_adapter.profile.ProfileViewModel;
 import interface_adapter.account_settings.AccountSettingsController;
+import interface_adapter.friend_profile.FriendProfileController;
 import interface_adapter.account_settings.AccountSettingsViewModel;
 import interface_adapter.account_settings.AccountSettingsState;
 import interface_adapter.add_friend.AddFriendController;
@@ -50,6 +51,7 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   private final DefaultListModel<String> requestsModel = new DefaultListModel<>();
   private final JList<String> requestsList = new JList<>(requestsModel);
   private AccountSettingsController accountSettingsController;
+  private FriendProfileController friendProfileController;
   private final JLabel displayNameLabel = new JLabel("", SwingConstants.LEFT);
   private final JLabel bioLabel = new JLabel("", SwingConstants.LEFT);
   private final JLabel avatarLabel = new JLabel("No photo", SwingConstants.CENTER);
@@ -118,13 +120,6 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     avatarLabel.setPreferredSize(new Dimension(88, 88));
     identity.add(avatarLabel, BorderLayout.WEST);
     identity.add(names, BorderLayout.CENTER);
-    JButton editProfile = new JButton("Edit profile");
-    editProfile.addActionListener(event -> {
-      if (accountSettingsController != null) { accountSettingsController.showEditProfile(); }
-    });
-    JPanel editActions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-    editActions.add(editProfile);
-    identity.add(editActions, BorderLayout.EAST);
     identity.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createEtchedBorder(), BorderFactory.createEmptyBorder(14, 10, 14, 10)));
     content.add(identity, BorderLayout.NORTH);
@@ -146,11 +141,21 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     JPanel panel = new JPanel(new BorderLayout(8, 8));
     JButton add = new JButton("Add friend");
     JButton remove = new JButton("Remove");
+    JButton viewFriend = new JButton("View profile");
+    viewFriend.addActionListener(event -> openFriendProfile());
+    friendsList.addMouseListener(new java.awt.event.MouseAdapter() {
+      @Override public void mouseClicked(java.awt.event.MouseEvent event) {
+        if (event.getClickCount() == 2 && event.getButton() == java.awt.event.MouseEvent.BUTTON1) {
+          openFriendProfile();
+        }
+      }
+    });
     add.addActionListener(event -> openAddFriend());
     JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
     buttonRow.add(add);
     remove.addActionListener(event -> openRemoveFriend());
     buttonRow.add(remove);
+    buttonRow.add(viewFriend);
     panel.add(buttonRow, BorderLayout.NORTH);
 
     JPanel lists = new JPanel(new GridLayout(2, 1, 0, 8));
@@ -158,6 +163,18 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     lists.add(makeRequestsPanel());
     panel.add(lists, BorderLayout.CENTER);
     return panel;
+  }
+
+  /** Opens the selected friend without changing existing remove/accept selection behavior. */
+  private void openFriendProfile() {
+    if (friendProfileController != null && friendsList.getSelectedValue() != null) {
+      friendProfileController.viewFriend(friendsList.getSelectedValue());
+    }
+  }
+
+  /** Attaches the independent, read-only friend-profile navigation feature. */
+  public void attachFriendProfiles(FriendProfileController controller) {
+    this.friendProfileController = controller;
   }
 
   /** Builds the incoming-requests list with Accept and Decline buttons. */
@@ -251,7 +268,8 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
 
   /** Confirms if configured, then delegates the logout operation to its controller. */
   private void requestLogout() {
-    if (accountSettingsController == null || accountSettingsController.shouldConfirmLogout()) {
+    if ((accountSettingsController == null || accountSettingsController.shouldConfirmLogout())
+        && !java.awt.GraphicsEnvironment.isHeadless()) {
       int answer = JOptionPane.showConfirmDialog(this, "Log out of your account?",
               "Confirm logout", JOptionPane.YES_NO_OPTION);
       if (answer != JOptionPane.YES_OPTION) {

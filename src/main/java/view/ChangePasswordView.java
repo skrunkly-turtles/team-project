@@ -40,7 +40,12 @@ public final class ChangePasswordView extends JPanel implements PropertyChangeLi
     inputs.add(newPassword);
     inputs.add(new JLabel("Confirm new password:"));
     inputs.add(confirmPassword);
-    add(inputs, BorderLayout.CENTER);
+    JPanel inputArea = new JPanel(new BorderLayout(0, 5));
+    inputArea.add(inputs, BorderLayout.CENTER);
+    JPanel passwordOptions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    passwordOptions.add(PasswordVisibility.make(currentPassword, newPassword, confirmPassword));
+    inputArea.add(passwordOptions, BorderLayout.SOUTH);
+    add(inputArea, BorderLayout.CENTER);
     JPanel bottom = new JPanel(new BorderLayout());
     message.setHorizontalAlignment(JLabel.CENTER);
     bottom.add(message, BorderLayout.NORTH);
@@ -54,7 +59,6 @@ public final class ChangePasswordView extends JPanel implements PropertyChangeLi
     });
     buttons.add(save);
     buttons.add(cancel);
-    buttons.add(PasswordVisibility.make(currentPassword, newPassword, confirmPassword));
     bottom.add(buttons, BorderLayout.SOUTH);
     add(bottom, BorderLayout.SOUTH);
   }

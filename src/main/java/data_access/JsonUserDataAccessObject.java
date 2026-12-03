@@ -260,6 +260,35 @@ public final class JsonUserDataAccessObject implements CreatePinDataAccessInterf
             new ArrayList<>(current.getFriends()), new ArrayList<>(current.getFriendRequests()), visible));
   }
 
+  /** Atomically renames user, friends, pending requests and pin payload owners in users.json. */
+  public synchronized void renameUsername(String previous, String next) {
+    if (!users.containsKey(previous) || users.containsKey(next)) {
+      throw new IllegalStateException("Username unavailable");
+    }
+    Map<String, User> updated = new HashMap<>();
+    for (User existing : users.values()) {
+      String username = existing.getUsername().equals(previous) ? next : existing.getUsername();
+      ArrayList<String> friends = new ArrayList<>();
+      for (String friend : existing.getFriends()) {
+        friends.add(friend.equals(previous) ? next : friend);
+      }
+      ArrayList<String> requests = new ArrayList<>();
+      for (String request : existing.getFriendRequests()) {
+        requests.add(request.equals(previous) ? next : request);
+      }
+      ArrayList<Pin> pins = new ArrayList<>();
+      for (Pin pin : existing.getPins()) {
+        String owner = previous.equals(pin.getOwner()) ? next : pin.getOwner();
+        pins.add(new Pin(pin.getId(), owner, pin.getCoordinate(), pin.getPassage(),
+            pin.getDescription(), pin.isVisible(), pin.getImagePath()));
+      }
+      updated.put(username, new User(username, existing.getPasswordHash(), pins,
+          friends, requests, existing.isVisible()));
+    }
+    persist(updated);
+    users = updated;
+  }
+
   /** Returns the existing account; updates must never manufacture users. */
   private User requireUser(String username) {
     User user = users.get(username);

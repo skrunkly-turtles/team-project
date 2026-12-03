@@ -19,6 +19,20 @@ import data_access.supabase.SupabaseHttp;
 import data_access.supabase.SupabaseSession;
 import data_access.supabase.SupabaseUserDataAccessObject;
 import data_access.JsonAccountSettingsGateway;
+import data_access.JsonFriendProfileGateway;
+import data_access.JsonUsernameChangeGateway;
+import data_access.supabase.SupabaseFriendProfileGateway;
+import data_access.supabase.SupabaseUsernameChangeGateway;
+import interface_adapter.friend_profile.FriendProfileController;
+import interface_adapter.friend_profile.FriendProfilePresenter;
+import interface_adapter.friend_profile.FriendProfileViewModel;
+import interface_adapter.change_username.UsernameChangeController;
+import interface_adapter.change_username.UsernameChangePresenter;
+import interface_adapter.change_username.UsernameChangeViewModel;
+import use_case.friend_profile.FriendProfileGateway;
+import use_case.friend_profile.FriendProfileInteractor;
+import use_case.change_username.UsernameChangeGateway;
+import use_case.change_username.UsernameChangeInteractor;
 import data_access.AvatarPngEncoder;
 import data_access.supabase.SupabaseAccountSettingsGateway;
 import interface_adapter.account_settings.AccountSettingsController;
@@ -234,6 +248,8 @@ public final class AppBuilder {
         System.getenv().getOrDefault("PERSISTENCE_MODE", "json"));
     UserStore accounts;
     AccountSettingsGateway accountSettings;
+    UsernameChangeGateway usernameChange;
+    FriendProfileGateway friendProfiles;
     CurrentUserSession session;
     SupabaseAuthClient remoteAuth = null;
     SupabaseSession remoteSession = null;
@@ -244,13 +260,20 @@ public final class AppBuilder {
       remoteSession = new SupabaseSession(remoteAuth);
       accounts = new SupabaseUserDataAccessObject(http, remoteSession);
       accountSettings = new SupabaseAccountSettingsGateway(http, remoteSession);
+      usernameChange = new SupabaseUsernameChangeGateway(http, remoteSession);
+      friendProfiles = new SupabaseFriendProfileGateway(http, remoteSession);
       session = remoteSession;
       remoteImages = new data_access.supabase.SupabasePinImageStore(http, remoteSession);
     } else {
-      accounts = new JsonUserStore(new JsonUserDataAccessObject(accountFile));
-      accountSettings = new JsonAccountSettingsGateway(
+      JsonUserDataAccessObject localUsers = new JsonUserDataAccessObject(accountFile);
+      accounts = new JsonUserStore(localUsers);
+      JsonAccountSettingsGateway localSettings = new JsonAccountSettingsGateway(
           accountFile.toAbsolutePath().resolveSibling("account-settings.json"));
+      accountSettings = localSettings;
       session = new InMemoryCurrentUserSession();
+      usernameChange = new JsonUsernameChangeGateway(localUsers, localSettings,
+          (InMemoryCurrentUserSession) session);
+      friendProfiles = new JsonFriendProfileGateway(accounts, accountSettings);
     }
     use_case.pin_image.PinImageStorage imageStore = online ? remoteImages
         : new LocalPinImageStore(accountFile.toAbsolutePath().resolveSibling("pin-images"));
@@ -271,6 +294,8 @@ public final class AppBuilder {
     ProfileViewModel profileModel = new ProfileViewModel();
     ChangePasswordViewModel changeModel = new ChangePasswordViewModel();
     AccountSettingsViewModel accountSettingsModel = new AccountSettingsViewModel();
+    UsernameChangeViewModel usernameChangeModel = new UsernameChangeViewModel();
+    FriendProfileViewModel friendProfileModel = new FriendProfileViewModel();
 
     ViewModel<LookUpBookState> bookSearchViewModel = new ViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
     ViewModel<ReaderState> bookReaderViewModel = new ViewModel<>(new ReaderState());
@@ -319,6 +344,12 @@ public final class AppBuilder {
     AccountSettingsController accountSettingsController = new AccountSettingsController(
         new AccountSettingsInteractor(accountSettings, new AvatarPngEncoder(), session,
             new AccountSettingsPresenter(accountSettingsModel, session)), navigator, accountSettingsModel);
+    UsernameChangeController usernameChangeController = new UsernameChangeController(
+        new UsernameChangeInteractor(session, usernameChange,
+            new UsernameChangePresenter(usernameChangeModel)), navigator);
+    FriendProfileController friendProfileController = new FriendProfileController(
+        new FriendProfileInteractor(session, accounts, friendProfiles,
+            new FriendProfilePresenter(friendProfileModel, navigator, session)), navigator);
     AddFriendPresenter addFriendPresenter = new AddFriendPresenter(profileModel);
 
 
@@ -355,6 +386,7 @@ public final class AppBuilder {
 
     ProfileView profileView = new ProfileView(profileController, logoutController, profileModel, addFriendController, removeFriendController, respondFriendController);
     profileView.attachAccountSettings(accountSettingsController, accountSettingsModel);
+    profileView.attachFriendProfiles(friendProfileController);
     if (friendsComponent != null) {
       profileView.setFriendsComponent(friendsComponent);
     }
@@ -531,7 +563,16 @@ public final class AppBuilder {
     viewManager.add(homeView, "home");
     viewManager.add(profileView, "profile");
     viewManager.add(new AccountSettingsView(accountSettingsController,
-        logoutController, accountSettingsModel), "account-settings");
+        logoutController, accountSettingsModel, usernameChangeController), "account-settings");
+    viewManager.add(new ChangeUsernameView(usernameChangeController,
+        usernameChangeModel, profileController), "change-username");
+    viewManager.add(new FriendProfileView(friendProfileController,
+        friendProfileModel), "friend-profile");
+    usernameChangeModel.addPropertyChangeListener(event -> {
+      if (((interface_adapter.change_username.UsernameChangeState) event.getNewValue()).success()) {
+        homeModel.setState(new interface_adapter.home.HomeState(session.getCurrentUsername()));
+      }
+    });
     viewManager.add(new EditProfileView(accountSettingsController,
         accountSettingsModel), "edit-profile");
     navigator.addPropertyChangeListener(event -> {
@@ -541,7 +582,8 @@ public final class AppBuilder {
       } else if ("home".equals(destination)
           || "profile".equals(destination)
           || "account-settings".equals(destination)
-          || "edit-profile".equals(destination)) {
+          || "edit-profile".equals(destination)
+          || "change-username".equals(destination)) {
         accountSettingsController.load();
       }
     });

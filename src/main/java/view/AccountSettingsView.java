@@ -3,6 +3,7 @@ package view;
 import interface_adapter.account_settings.AccountSettingsController;
 import interface_adapter.account_settings.AccountSettingsState;
 import interface_adapter.account_settings.AccountSettingsViewModel;
+import interface_adapter.change_username.UsernameChangeController;
 import interface_adapter.logout.LogoutController;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -24,7 +25,8 @@ public final class AccountSettingsView extends JPanel {
   private boolean updating;
 
   public AccountSettingsView(AccountSettingsController controller,
-      LogoutController logout, AccountSettingsViewModel model) {
+      LogoutController logout, AccountSettingsViewModel model,
+      UsernameChangeController usernameChangeController) {
     this.controller = controller;
     this.logout = logout;
     setLayout(new BorderLayout(12, 12));
@@ -42,6 +44,8 @@ public final class AccountSettingsView extends JPanel {
     sections.setLayout(new BoxLayout(sections, BoxLayout.Y_AXIS));
     sections.add(section("Profile", "Edit display name, bio and profile picture",
         "Edit profile", controller::showEditProfile));
+    sections.add(section("Username", "Choose a new, unique account username",
+        "Change username", usernameChangeController::open));
     sections.add(section("Security", "Manage your account password",
         "Change password", controller::showChangePassword));
     JPanel preferences = new JPanel(new BorderLayout());
@@ -85,6 +89,7 @@ public final class AccountSettingsView extends JPanel {
 
   private void requestLogout() {
     if (controller.shouldConfirmLogout()
+        && !java.awt.GraphicsEnvironment.isHeadless()
         && JOptionPane.showConfirmDialog(this, "Log out of your account?",
             "Confirm logout", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
       return;

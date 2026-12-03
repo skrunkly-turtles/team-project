@@ -57,6 +57,36 @@ public final class JsonAccountSettingsGateway implements AccountSettingsGateway 
     }
   }
 
+  /** Atomically moves only this account's display settings when its username changes. */
+  public synchronized void moveAccountSettings(String previous, String next) {
+    Map<String, AccountSettings> all = readAll();
+    if (!all.containsKey(previous)) { return; }
+    if (all.containsKey(next)) { throw new IllegalStateException("Settings already exist for new username"); }
+    all.put(next, all.remove(previous));
+    writeAll(all);
+  }
+
+  private void writeAll(Map<String, AccountSettings> all) {
+    Path temporary = null;
+    try {
+      Files.createDirectories(file.getParent());
+      temporary = Files.createTempFile(file.getParent(), "account-settings-", ".tmp");
+      Files.writeString(temporary, GSON.toJson(all, TYPE), StandardCharsets.UTF_8);
+      try {
+        Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE,
+            StandardCopyOption.REPLACE_EXISTING);
+      } catch (AtomicMoveNotSupportedException exception) {
+        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+      }
+    } catch (IOException exception) {
+      throw new IllegalStateException("Could not rename account settings", exception);
+    } finally {
+      if (temporary != null) {
+        try { Files.deleteIfExists(temporary); } catch (IOException ignored) { }
+      }
+    }
+  }
+
   private Map<String, AccountSettings> readAll() {
     if (!Files.exists(file)) { return new HashMap<>(); }
     try {
