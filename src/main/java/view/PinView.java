@@ -27,7 +27,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 import models.Pin.PinData;
 
-/** Lists the pins the signed-in user may see by id; clicking one opens its details. */
+/** Lists only the signed-in user's own pins by id; clicking one opens its details. */
 public final class PinView extends JPanel {
     private final ReadPinsController controller;
     private final DefaultListModel<PinData> model = new DefaultListModel<>();
@@ -55,6 +55,7 @@ public final class PinView extends JPanel {
                    ProfileViewModel profileModel, EditPinController editController,
                    EditPinViewModel editModel, DeletePinController deleteController, DeletePinViewModel deletePinViewModel) {
         this.controller = controller;
+        this.currentUsername = profileModel.getState().getUsername();
         this.editDialog = new PinEditDialog(editController);
         this.deleteController = deleteController;
         setLayout(new BorderLayout(8, 8));
@@ -112,11 +113,13 @@ public final class PinView extends JPanel {
         }
     }
 
-    /** Replaces the displayed pins with the latest state. */
+    /** Shows only owned pins; the shared accessible-pin state remains unchanged for the map. */
     private void showPins(ReadPinsState state) {
         model.clear();
         for (PinData pin : state.getPins()) {
-            model.addElement(pin);
+            if (currentUsername != null && currentUsername.equals(pin.owner())) {
+                model.addElement(pin);
+            }
         }
         if (!state.getMessage().isEmpty()) {
             statusLabel.setText(state.getMessage());
