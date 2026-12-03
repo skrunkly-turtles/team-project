@@ -54,7 +54,12 @@ public final class PasswordResetPopup {
     JPanel content = new JPanel(new BorderLayout(12, 14));
     content.setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
     content.add(message, BorderLayout.NORTH);
-    content.add(fields, BorderLayout.CENTER);
+    JPanel inputArea = new JPanel(new BorderLayout(0, 4));
+    inputArea.add(fields, BorderLayout.CENTER);
+    JPanel passwordOptions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    passwordOptions.add(PasswordVisibility.make(password, confirm));
+    inputArea.add(passwordOptions, BorderLayout.SOUTH);
+    content.add(inputArea, BorderLayout.CENTER);
     content.add(actions, BorderLayout.SOUTH);
     dialog.setContentPane(content);
     dialog.pack();

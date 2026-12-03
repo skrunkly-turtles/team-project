@@ -25,6 +25,15 @@ public final class SupabaseSession implements CurrentUserSession {
     }
   }
 
+  /** Updates only the display identity after the authenticated rename RPC succeeds. */
+  public synchronized void renameUsername(String previous, String next) {
+    requireSession();
+    if (!previous.equals(username)) {
+      throw new IllegalStateException("Signed-in identity changed while renaming");
+    }
+    username = next;
+  }
+
   @Override
   public synchronized void signOut() {
     credentials = null;

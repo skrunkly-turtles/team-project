@@ -51,7 +51,12 @@ public final class SignupView extends JPanel implements PropertyChangeListener {
     fields.add(passwordField);
     fields.add(new JLabel("Confirm password:"));
     fields.add(confirmField);
-    add(fields, BorderLayout.CENTER);
+    JPanel inputArea = new JPanel(new BorderLayout(0, 5));
+    inputArea.add(fields, BorderLayout.CENTER);
+    JPanel passwordOptions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    passwordOptions.add(PasswordVisibility.make(passwordField, confirmField));
+    inputArea.add(passwordOptions, BorderLayout.SOUTH);
+    add(inputArea, BorderLayout.CENTER);
 
     JPanel bottom = new JPanel(new BorderLayout(8, 8));
     JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));

@@ -41,7 +41,12 @@ public final class LoginView extends JPanel implements PropertyChangeListener {
     fields.add(usernameField);
     fields.add(new JLabel("Password:"));
     fields.add(passwordField);
-    add(fields, BorderLayout.CENTER);
+    JPanel loginForm = new JPanel(new BorderLayout(0, 4));
+    loginForm.add(fields, BorderLayout.CENTER);
+    JPanel passwordOptions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    passwordOptions.add(PasswordVisibility.make(passwordField));
+    loginForm.add(passwordOptions, BorderLayout.SOUTH);
+    add(loginForm, BorderLayout.CENTER);
 
     JPanel footer = new JPanel(new BorderLayout());
     status.setHorizontalAlignment(JLabel.CENTER);
