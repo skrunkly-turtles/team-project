@@ -21,7 +21,8 @@ class PasswordRecoveryInteractorTest {
   void requestUsesNormalizedEmail() {
     FakeGateway gateway = new FakeGateway();
     SpyPresenter presenter = new SpyPresenter();
-    new PasswordRecoveryInteractor(gateway, presenter).requestRecovery(" USER@Example.com ", "redirect");
+    new PasswordRecoveryInteractor(gateway, presenter)
+        .requestRecovery(" USER@Example.com ", "redirect");
     assertEquals("user@example.com", gateway.email);
     assertTrue(presenter.sent);
   }
@@ -31,7 +32,8 @@ class PasswordRecoveryInteractorTest {
     FakeGateway gateway = new FakeGateway();
     gateway.fail = true;
     SpyPresenter presenter = new SpyPresenter();
-    new PasswordRecoveryInteractor(gateway, presenter).requestRecovery("user@example.com", "redirect");
+    new PasswordRecoveryInteractor(gateway, presenter)
+        .requestRecovery("user@example.com", "redirect");
     assertEquals("Could not request recovery now. Try again later.", presenter.message);
   }
 
@@ -139,12 +141,18 @@ class PasswordRecoveryInteractorTest {
     boolean sent;
 
     @Override
-    public void requestSent() { sent = true; }
+    public void requestSent() {
+      sent = true;
+    }
 
     @Override
-    public void passwordChanged() { changed = true; }
+    public void passwordChanged() {
+      changed = true;
+    }
 
     @Override
-    public void prepareFailView(String message) { this.message = message; }
+    public void prepareFailView(String message) {
+      this.message = message;
+    }
   }
 }

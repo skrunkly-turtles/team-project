@@ -38,7 +38,7 @@ class ProfileInteractorTest {
     accounts.save(new CommonUserFactory().create("alice", "hash"));
     Output output = new Output();
     new ProfileInteractor(session, accounts, output).execute();
-    assertEquals("alice", output.success.getUsername());
+    assertEquals("alice", output.success.username());
     assertNull(output.failure);
   }
 

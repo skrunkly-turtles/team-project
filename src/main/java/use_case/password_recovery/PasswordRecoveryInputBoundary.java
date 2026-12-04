@@ -1,11 +1,16 @@
 package use_case.password_recovery;
 
-/** Public input boundary for unauthenticated account recovery. */
+/**
+ * Public input boundary for unauthenticated account recovery.
+ */
 public interface PasswordRecoveryInputBoundary {
-  void requestRecovery(String email, String redirectUrl);
+    /** Sends a recovery email that redirects to the given URL. */
+    void requestRecovery(String email, String redirectUrl);
 
-  void resetFromSession(String email, String accessToken, String password,
-      String confirmation);
+    /** Resets the password using the temporary recovery session. */
+    void resetFromSession(String email, String accessToken, String password,
+                          String confirmation);
 
-  void discardSession(String accessToken);
+    /** Discards the temporary recovery session. */
+    void discardSession(String accessToken);
 }

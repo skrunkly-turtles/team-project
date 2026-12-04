@@ -1,5 +1,12 @@
 package data_access;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import models.Book;
 import models.Coordinate;
 import models.Passage;
@@ -7,12 +14,6 @@ import models.Pin;
 import models.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /** Checks that pins round-trip through the JSON file and getAll returns copies. */
 class PinJsonStorageTest {
@@ -39,9 +40,14 @@ class PinJsonStorageTest {
 
     @Test
     void getAllReturnsEveryAccountAsCopies() {
-        JsonUserDataAccessObject accounts = new JsonUserDataAccessObject(directory.resolve("users.json"));
-        accounts.save(new User("alice", "hash", new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), false));
-        accounts.save(new User("bob", "hash", new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), false));
+        JsonUserDataAccessObject accounts =
+            new JsonUserDataAccessObject(directory.resolve("users.json"));
+        accounts.save(
+            new User("alice", "hash", new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
+                false));
+        accounts.save(
+            new User("bob", "hash", new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
+                false));
         assertEquals(2, accounts.getAll().size());
         accounts.getAll().get(0).setVisible(true);
         assertFalse(accounts.get("alice").isVisible() && accounts.get("bob").isVisible());
@@ -65,7 +71,8 @@ class PinJsonStorageTest {
 
     @Test
     void updatePinRejectsMissingPin() {
-        JsonUserDataAccessObject accounts = new JsonUserDataAccessObject(directory.resolve("u.json"));
+        JsonUserDataAccessObject accounts =
+            new JsonUserDataAccessObject(directory.resolve("u.json"));
         accounts.save(new User("alice", "hash", new ArrayList<>(), new ArrayList<>(),
                 new ArrayList<>(), false));
         assertThrows(IllegalStateException.class, () -> accounts.updatePin("alice",

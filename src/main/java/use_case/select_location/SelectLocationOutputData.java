@@ -1,31 +1,53 @@
 package use_case.select_location;
 
-/** Snapshot of temporary selection state. */
-public final class SelectLocationOutputData {
-    /** Stages of selecting a location before book selection. */
-    public enum Stage { INACTIVE, SELECTING, CONFIRMED }
-    private final Stage stage;
-    private final SelectedLocation location;
-    private final String error;
+/**
+ * Snapshot of temporary selection state.
+ */
+public record SelectLocationOutputData(Stage stage, SelectedLocation location, String error) {
+    /**
+     * Stages of selecting a location before book selection.
+     */
+    public enum Stage {
+        INACTIVE, SELECTING, CONFIRMED
+    }
 
     /**
      * Creates a result for presentation.
-     * @param stage current creation stage
+     *
+     * @param stage    current creation stage
      * @param location selected location, or null
-     * @param error validation message, empty on success
+     * @param error    validation message, empty on success
      */
-    public SelectLocationOutputData(Stage stage, SelectedLocation location, String error) {
-        this.stage = stage;
-        this.location = location;
-        this.error = error;
+    public SelectLocationOutputData {
     }
 
-    /** @return current stage */
-    public Stage getStage() { return stage; }
+        /**
+     * Returns the current stage.
+     *
+     * @return current stage
+     */
+    @Override
+    public Stage stage() {
+        return stage;
+    }
 
-    /** @return immutable selected location, or null */
-    public SelectedLocation getLocation() { return location; }
+        /**
+     * Returns the immutable selected location, or null.
+     *
+     * @return immutable selected location, or null
+     */
+    @Override
+    public SelectedLocation location() {
+        return location;
+    }
 
-    /** @return validation message */
-    public String getError() { return error; }
+        /**
+     * Returns the validation message.
+     *
+     * @return validation message
+     */
+    @Override
+    public String error() {
+        return error;
+    }
 }

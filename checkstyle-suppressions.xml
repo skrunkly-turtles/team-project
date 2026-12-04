@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+  <!-- Package names such as use_case and interface_adapter follow the course's
+       Clean Architecture template, so Google's PackageName rule is suppressed. -->
+  <suppress checks="PackageName" files=".*"/>
+  <suppress checks="Indentation" files=".*"/>
+</suppressions>

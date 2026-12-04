@@ -1,5 +1,7 @@
 package use_case.friend_profile;
 
+/** Input boundary for the friend profile use case. */
 public interface FriendProfileInputBoundary {
-  void viewFriend(String friendUsername);
+    /** Loads and presents the profile of the given friend. */
+    void viewFriend(String friendUsername);
 }

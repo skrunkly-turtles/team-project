@@ -1,21 +1,24 @@
 package use_case.lookup;
 
-import models.Book;
-
 import java.util.ArrayList;
 import java.util.List;
+import models.Book;
 
+/** Interactor that implements the look up book use case. */
 public class LookUpBookInteractor implements LookUpBookInputBoundary {
     private final LookUpBookDataAccessInterface dataAccess;
     private final LookUpBookOutputBoundary presenter;
 
-    public LookUpBookInteractor(LookUpBookDataAccessInterface dataAccess, LookUpBookOutputBoundary presenter) {
+    /** Creates the interactor for the look up book use case. */
+    public LookUpBookInteractor(LookUpBookDataAccessInterface dataAccess,
+        LookUpBookOutputBoundary presenter) {
         this.dataAccess = dataAccess;
         this.presenter = presenter;
     }
+
     @Override
     public void execute(LookUpBookInputData inputData) {
-        String query = inputData.getQuery();
+        String query = inputData.query();
         if (query == null || query.isBlank()) {
             presenter.prepareFailView("Please enter a book title");
             return;
@@ -65,6 +68,7 @@ public class LookUpBookInteractor implements LookUpBookInputBoundary {
             return;
         }
 
-        presenter.prepareReaderView(new LookUpBookReaderData(bookId, book.getTitle(), book.getText()));
+        presenter.prepareReaderView(
+            new LookUpBookReaderData(bookId, book.getTitle(), book.getText()));
     }
 }

@@ -1,6 +1,11 @@
 package data_access.supabase;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.google.gson.JsonParser;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -9,18 +14,29 @@ import java.net.Authenticator;
 import java.net.CookieHandler;
 import java.net.ProxySelector;
 import java.net.URI;
-import java.net.http.*;
+import java.net.http.HttpClient;
+import java.net.http.HttpHeaders;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.*;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Flow;
 import javax.imageio.ImageIO;
-import javax.net.ssl.*;
-import models.*;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLParameters;
+import javax.net.ssl.SSLSession;
+import models.Book;
+import models.Coordinate;
+import models.Passage;
+import models.Pin;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -39,8 +55,10 @@ class SupabasePinCreationTest {
     transport.response = "42".getBytes(StandardCharsets.UTF_8);
     assertEquals(42, dao.addPin("alice", pin()));
     assertEquals("/rest/v1/rpc/create_my_pin", transport.request.uri().getPath());
-    assertEquals("Bearer test-token", transport.request.headers().firstValue("Authorization").orElseThrow());
-    var payload = JsonParser.parseString(transport.body()).getAsJsonObject().getAsJsonObject("pin_data");
+    assertEquals("Bearer test-token",
+        transport.request.headers().firstValue("Authorization").orElseThrow());
+    var payload = JsonParser.parseString(transport.body()).getAsJsonObject()
+        .getAsJsonObject("pin_data");
     assertEquals("alice", payload.get("owner").getAsString());
     assertFalse(payload.get("visible").getAsBoolean());
     int calls = transport.calls;
@@ -103,7 +121,8 @@ class SupabasePinCreationTest {
 
   /** Supplies public test-only configuration and a deterministic transport. */
   private static SupabaseHttp http(Transport transport) {
-    return new SupabaseHttp(new SupabaseConfig("https://test.supabase.co", "sb_publishable_test"), transport);
+    return new SupabaseHttp(new SupabaseConfig("https://test.supabase.co", "sb_publishable_test"),
+        transport);
   }
 
   /** Supplies an unexpired session without signing into an actual server. */
@@ -125,44 +144,111 @@ class SupabasePinCreationTest {
     String body() {
       var buffer = new java.io.ByteArrayOutputStream();
       request.bodyPublisher().orElseThrow().subscribe(new Flow.Subscriber<ByteBuffer>() {
-        public void onSubscribe(Flow.Subscription subscription) { subscription.request(Long.MAX_VALUE); }
-        public void onNext(ByteBuffer item) {
-          byte[] bytes = new byte[item.remaining()]; item.get(bytes); buffer.writeBytes(bytes);
+        public void onSubscribe(Flow.Subscription subscription) {
+          subscription.request(Long.MAX_VALUE);
         }
-        public void onError(Throwable error) { throw new AssertionError(error); }
-        public void onComplete() { }
+
+        public void onNext(ByteBuffer item) {
+          byte[] bytes = new byte[item.remaining()];
+          item.get(bytes);
+          buffer.writeBytes(bytes);
+        }
+
+        public void onError(Throwable error) {
+          throw new AssertionError(error);
+        }
+
+        public void onComplete() {}
       });
       return buffer.toString(StandardCharsets.UTF_8);
     }
 
     /** Returns the in-memory HTTP response without opening any sockets. */
-    @Override @SuppressWarnings("unchecked")
+    @Override
+    @SuppressWarnings("unchecked")
     public <T> HttpResponse<T> send(HttpRequest outgoing, HttpResponse.BodyHandler<T> handler) {
-      request = outgoing; calls++;
+      request = outgoing;
+      calls++;
       return (HttpResponse<T>) new HttpResponse<InputStream>() {
-        public int statusCode() { return status; }
-        public HttpRequest request() { return outgoing; }
-        public Optional<HttpResponse<InputStream>> previousResponse() { return Optional.empty(); }
-        public HttpHeaders headers() { return HttpHeaders.of(Map.of(), (a, b) -> true); }
-        public InputStream body() { return new ByteArrayInputStream(response); }
-        public Optional<SSLSession> sslSession() { return Optional.empty(); }
-        public URI uri() { return outgoing.uri(); }
-        public Version version() { return Version.HTTP_1_1; }
+        public int statusCode() {
+          return status;
+        }
+
+        public HttpRequest request() {
+          return outgoing;
+        }
+
+        public Optional<HttpResponse<InputStream>> previousResponse() {
+          return Optional.empty();
+        }
+
+        public HttpHeaders headers() {
+          return HttpHeaders.of(Map.of(), (a, b) -> true);
+        }
+
+        public InputStream body() {
+          return new ByteArrayInputStream(response);
+        }
+
+        public Optional<SSLSession> sslSession() {
+          return Optional.empty();
+        }
+
+        public URI uri() {
+          return outgoing.uri();
+        }
+
+        public Version version() {
+          return Version.HTTP_1_1;
+        }
       };
     }
-    public Optional<CookieHandler> cookieHandler() { return Optional.empty(); }
-    public Optional<Duration> connectTimeout() { return Optional.empty(); }
-    public Redirect followRedirects() { return Redirect.NEVER; }
-    public Optional<ProxySelector> proxy() { return Optional.empty(); }
-    public SSLContext sslContext() { throw new UnsupportedOperationException(); }
-    public SSLParameters sslParameters() { return new SSLParameters(); }
-    public Optional<Authenticator> authenticator() { return Optional.empty(); }
-    public Version version() { return Version.HTTP_1_1; }
-    public Optional<Executor> executor() { return Optional.empty(); }
-    public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request, HttpResponse.BodyHandler<T> handler) {
+
+    public Optional<CookieHandler> cookieHandler() {
+      return Optional.empty();
+    }
+
+    public Optional<Duration> connectTimeout() {
+      return Optional.empty();
+    }
+
+    public Redirect followRedirects() {
+      return Redirect.NEVER;
+    }
+
+    public Optional<ProxySelector> proxy() {
+      return Optional.empty();
+    }
+
+    public SSLContext sslContext() {
       throw new UnsupportedOperationException();
     }
-    public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request, HttpResponse.BodyHandler<T> handler,
-        HttpResponse.PushPromiseHandler<T> pushHandler) { throw new UnsupportedOperationException(); }
+
+    public SSLParameters sslParameters() {
+      return new SSLParameters();
+    }
+
+    public Optional<Authenticator> authenticator() {
+      return Optional.empty();
+    }
+
+    public Version version() {
+      return Version.HTTP_1_1;
+    }
+
+    public Optional<Executor> executor() {
+      return Optional.empty();
+    }
+
+    public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request,
+        HttpResponse.BodyHandler<T> handler) {
+      throw new UnsupportedOperationException();
+    }
+
+    public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request,
+        HttpResponse.BodyHandler<T> handler,
+        HttpResponse.PushPromiseHandler<T> pushHandler) {
+          throw new UnsupportedOperationException();
+        }
   }
 }

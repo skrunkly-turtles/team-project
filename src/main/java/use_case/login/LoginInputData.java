@@ -1,19 +1,28 @@
 package use_case.login;
 
-/** Credentials submitted from the login screen. */
-public final class LoginInputData {
-    private final String username;
-    private final String password;
-
-    /** Stores the submitted credentials. */
-    public LoginInputData(String username, String password) {
-        this.username = username;
-        this.password = password;
+/**
+ * Credentials submitted from the login screen.
+ */
+public record LoginInputData(String username, String password) {
+    /**
+     * Stores the submitted credentials.
+     */
+    public LoginInputData {
     }
 
-    /** Returns the supplied username. */
-    public String getUsername() { return username; }
+    /**
+     * Returns the supplied username.
+     */
+    @Override
+    public String username() {
+        return username;
+    }
 
-    /** Returns the supplied password. */
-    public String getPassword() { return password; }
+    /**
+     * Returns the supplied password.
+     */
+    @Override
+    public String password() {
+        return password;
+    }
 }

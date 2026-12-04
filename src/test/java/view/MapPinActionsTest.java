@@ -1,6 +1,10 @@
 package view;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import interface_adapter.delete_pin.DeletePinController;
 import java.util.ArrayList;
@@ -24,7 +28,7 @@ class MapPinActionsTest {
       callbacks[0] = edit;
       callbacks[1] = delete;
     }, edited::add, pin -> true,
-        new DeletePinController(input -> deleted.add(input.getPinId())), message -> fail(message));
+        new DeletePinController(input -> deleted.add(input.pinId())), message -> fail(message));
     PinData own = pin("alice");
     actions.open(own);
     assertNotNull(callbacks[0]);
@@ -43,7 +47,9 @@ class MapPinActionsTest {
     assertNull(callbacks[1]);
   }
 
-  /** Cancelled deletion, signed-out sessions and incomplete records cannot trigger storage actions. */
+  /**
+   * Cancelled deletion, signed-out sessions and incomplete records cannot trigger storage actions.
+   */
   @Test
   void respectsCancelAndHandlesIncompleteData() {
     String[] user = {"alice"};
@@ -55,7 +61,7 @@ class MapPinActionsTest {
       opened[0]++;
       deletion[0] = delete;
     }, pin -> fail("Unexpected edit"), pin -> false,
-        new DeletePinController(input -> deleted.add(input.getPinId())), messages::add);
+        new DeletePinController(input -> deleted.add(input.pinId())), messages::add);
     actions.open(pin("alice"));
     deletion[0].run();
     assertTrue(deleted.isEmpty());

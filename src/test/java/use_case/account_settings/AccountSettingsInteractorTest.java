@@ -69,22 +69,45 @@ class AccountSettingsInteractorTest {
 
   private static final class FakeSession implements CurrentUserSession {
     String name = "accountA";
-    public void signIn(String username) { name = username; }
-    public void signOut() { name = null; }
-    public String getCurrentUsername() { return name; }
+
+    public void signIn(String username) {
+      name = username;
+    }
+
+    public void signOut() {
+      name = null;
+    }
+
+    public String getCurrentUsername() {
+      return name;
+    }
   }
 
   private static final class FakeGateway implements AccountSettingsGateway {
     AccountSettings value = new AccountSettings("Initial", "Biography", "", true);
     int writes;
     int reads;
-    public AccountSettings load(String username) { reads++; return value; }
-    public void save(String username, AccountSettings settings) { writes++; value = settings; }
+
+    public AccountSettings load(String username) {
+      reads++;
+      return value;
+    }
+
+    public void save(String username, AccountSettings settings) {
+      writes++;
+      value = settings;
+    }
   }
 
   private static final class SpyPresenter implements AccountSettingsOutputBoundary {
     String message = "";
-    public void present(AccountSettings settings, String status) { message = status; }
-    public void error(String status) { message = status; }
+
+    public void present(AccountSettings settings, String status) {
+      message = status;
+    }
+
+    public void error(String status) {
+      message = status;
+    }
   }
 }

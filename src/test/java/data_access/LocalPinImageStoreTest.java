@@ -1,6 +1,11 @@
 package data_access;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
 import java.nio.ByteBuffer;
@@ -45,7 +50,8 @@ class LocalPinImageStoreTest {
     Path invalid = directory.resolve("invalid.png");
     Files.writeString(invalid, "not an image");
     assertThrows(IllegalStateException.class, () -> images.store(invalid.toString()));
-    assertThrows(IllegalStateException.class, () -> images.store(directory.resolve("missing").toString()));
+    assertThrows(IllegalStateException.class,
+        () -> images.store(directory.resolve("missing").toString()));
     Path huge = directory.resolve("huge.png");
     Files.write(huge, new byte[10 * 1024 * 1024 + 1]);
     assertThrows(IllegalStateException.class, () -> images.store(huge.toString()));

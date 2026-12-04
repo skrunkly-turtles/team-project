@@ -35,13 +35,14 @@ class AccountFlowTest {
     Path file = Files.createTempDirectory("account-journey-").resolve("accounts.properties");
     FileUserDataAccessObject accounts = new FileUserDataAccessObject(file);
     Pbkdf2PasswordHasher hasher = new Pbkdf2PasswordHasher();
-    InMemoryCurrentUserSession session = new InMemoryCurrentUserSession();
+    final InMemoryCurrentUserSession session = new InMemoryCurrentUserSession();
     final SignupOutputData[] registered = new SignupOutputData[1];
     new SignupInteractor(accounts, new use_case.signup.SignupOutputBoundary() {
       /** Records successful signup. */
       public void prepareSuccessView(SignupOutputData value) {
         registered[0] = value;
       }
+
       /** Aborts this successful scenario on unexpected failure. */
       public void prepareFailView(String message) {
         throw new AssertionError(message);
@@ -58,12 +59,13 @@ class AccountFlowTest {
       public void prepareSuccessView(LoginOutputData data) {
         loggedIn[0] = data;
       }
+
       /** Aborts this successful scenario on unexpected failure. */
       public void prepareFailView(String message) {
         throw new AssertionError(message);
       }
     }, hasher, session).execute(new LoginInputData("alice", "oldpassword123"));
-    assertEquals("alice", loggedIn[0].getUsername());
+    assertEquals("alice", loggedIn[0].username());
 
     final ProfileOutputData[] profile = new ProfileOutputData[1];
     new ProfileInteractor(session, reopened, new use_case.profile.ProfileOutputBoundary() {
@@ -71,28 +73,31 @@ class AccountFlowTest {
       public void prepareSuccessView(ProfileOutputData output) {
         profile[0] = output;
       }
+
       /** Aborts this successful scenario on unexpected failure. */
       public void prepareFailView(String message) {
         throw new AssertionError(message);
       }
     }).execute();
-    assertEquals("alice", profile[0].getUsername());
+    assertEquals("alice", profile[0].username());
 
     final ChangePasswordOutputData[] updated = new ChangePasswordOutputData[1];
-    new ChangePasswordInteractor(reopened, new use_case.change_password.ChangePasswordOutputBoundary() {
+    new ChangePasswordInteractor(reopened,
+        new use_case.change_password.ChangePasswordOutputBoundary() {
       /** Records the password-change success. */
       public void prepareSuccessView(ChangePasswordOutputData data) {
         updated[0] = data;
       }
+
       /** Aborts this successful scenario on unexpected failure. */
       public void prepareFailView(String message) {
         throw new AssertionError(message);
       }
     }, hasher, session).execute(new ChangePasswordInputData(
         "oldpassword123", "newpassword123", "newpassword123"));
-    assertEquals("alice", updated[0].getUsername());
+    assertEquals("alice", updated[0].username());
 
-    new LogoutInteractor(session, () -> { }).execute();
+    new LogoutInteractor(session, () -> {}).execute();
     assertNull(session.getCurrentUsername());
     FileUserDataAccessObject afterRestart = new FileUserDataAccessObject(file);
     assertTrue(hasher.matches("newpassword123",

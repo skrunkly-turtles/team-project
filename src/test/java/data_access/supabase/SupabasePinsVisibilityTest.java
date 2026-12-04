@@ -14,25 +14,25 @@ public class SupabasePinsVisibilityTest {
   void createdPinBecomesFriendsOnlyAndCannotBeDeletedByOtherUser() {
     String url = System.getenv("SUPABASE_URL");
     String key = System.getenv("SUPABASE_PUBLISHABLE_KEY");
-    String aEmail = System.getenv("SUPABASE_TEST_EMAIL");
-    String aPass = System.getenv("SUPABASE_TEST_PASSWORD");
-    String bEmail = System.getenv("SUPABASE_TEST_EMAIL_B");
-    String bPass = System.getenv("SUPABASE_TEST_PASSWORD_B");
-    Assumptions.assumeTrue(url != null && key != null && aEmail != null
-        && aPass != null && bEmail != null && bPass != null,
+    String emailA = System.getenv("SUPABASE_TEST_EMAIL");
+    String passA = System.getenv("SUPABASE_TEST_PASSWORD");
+    String emailB = System.getenv("SUPABASE_TEST_EMAIL_B");
+    String passB = System.getenv("SUPABASE_TEST_PASSWORD_B");
+    Assumptions.assumeTrue(url != null && key != null && emailA != null
+        && passA != null && emailB != null && passB != null,
         "Live tests require two dedicated test accounts");
     SupabaseHttp http = new SupabaseHttp(new SupabaseConfig(url, key));
     SupabaseAuthClient auth = new SupabaseAuthClient(http);
-    var aAuth = auth.signIn(aEmail, aPass);
-    var bAuth = auth.signIn(bEmail, bPass);
-    SupabaseSession aSession = new SupabaseSession(auth);
-    SupabaseSession bSession = new SupabaseSession(auth);
-    SupabaseUserDataAccessObject a = new SupabaseUserDataAccessObject(http, aSession);
-    SupabaseUserDataAccessObject b = new SupabaseUserDataAccessObject(http, bSession);
-    String alice = a.usernameForId(aAuth.userId(), aAuth.accessToken());
-    String bob = b.usernameForId(bAuth.userId(), bAuth.accessToken());
-    aSession.activate(alice, aAuth);
-    bSession.activate(bob, bAuth);
+    var authA = auth.signIn(emailA, passA);
+    var authB = auth.signIn(emailB, passB);
+    SupabaseSession sessionA = new SupabaseSession(auth);
+    SupabaseSession sessionB = new SupabaseSession(auth);
+    SupabaseUserDataAccessObject a = new SupabaseUserDataAccessObject(http, sessionA);
+    SupabaseUserDataAccessObject b = new SupabaseUserDataAccessObject(http, sessionB);
+    String alice = a.usernameForId(authA.userId(), authA.accessToken());
+    String bob = b.usernameForId(authB.userId(), authB.accessToken());
+    sessionA.activate(alice, authA);
+    sessionB.activate(bob, authB);
 
     int pinId = -1;
     String marker = "online-pin-smoke-" + java.util.UUID.randomUUID();
@@ -53,7 +53,9 @@ public class SupabasePinsVisibilityTest {
       assertTrue(a.get(alice).getPins().stream()
           .anyMatch(pin -> pin.getDescription().equals(marker + " friends")));
     } finally {
-      if (pinId > 0) { a.deletePin(alice, pinId); }
+      if (pinId > 0) {
+        a.deletePin(alice, pinId);
+      }
     }
   }
 }

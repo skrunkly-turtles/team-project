@@ -44,19 +44,34 @@ class UsernameChangeInteractorTest {
 
   private static final class Session implements CurrentUserSession {
     String username = "oldname";
-    @Override public void signIn(String name) { username = name; }
-    @Override public void signOut() { username = null; }
-    @Override public String getCurrentUsername() { return username; }
+
+    @Override public void signIn(String name) {
+      username = name;
+    }
+
+    @Override public void signOut() {
+      username = null;
+    }
+
+    @Override public String getCurrentUsername() {
+      return username;
+    }
   }
 
   private static final class Gateway implements UsernameChangeGateway {
     final Session session;
     boolean called;
     boolean fail;
-    Gateway(Session session) { this.session = session; }
+
+    Gateway(Session session) {
+      this.session = session;
+    }
+
     @Override public void changeUsername(String oldName, String newName) {
       called = true;
-      if (fail) { throw new IllegalStateException("secret internal error"); }
+      if (fail) {
+        throw new IllegalStateException("secret internal error");
+      }
       session.signIn(newName);
     }
   }
@@ -64,7 +79,13 @@ class UsernameChangeInteractorTest {
   private static final class Output implements UsernameChangeOutputBoundary {
     String changed;
     String message = "";
-    @Override public void changed(String name) { changed = name; }
-    @Override public void failed(String message) { this.message = message; }
+
+    @Override public void changed(String name) {
+      changed = name;
+    }
+
+    @Override public void failed(String message) {
+      this.message = message;
+    }
   }
 }

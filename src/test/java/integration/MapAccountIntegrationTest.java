@@ -1,32 +1,36 @@
 package integration;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
+import app.AppBuilder;
 import java.awt.Component;
 import java.awt.Container;
-import java.awt.event.MouseEvent;
 import java.awt.event.InputEvent;
-import org.jxmapviewer.viewer.WaypointPainter;
-import use_case.select_location.SelectedLocation;
+import java.awt.event.MouseEvent;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPasswordField;
-import javax.swing.JTextField;
-import javax.swing.JTextArea;
 import javax.swing.JRadioButton;
-import view.PinDetailsPanel;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-
-import app.AppBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.viewer.WaypointPainter;
+import use_case.select_location.SelectedLocation;
 import view.HomeView;
 import view.LoginView;
 import view.MapPanel;
+import view.PinDetailsPanel;
 import view.ProfileView;
 import view.SignupView;
 import view.ViewManager;
@@ -60,7 +64,8 @@ class MapAccountIntegrationTest {
       click(login, "Log in");
       Container home = visibleScreen(screens);
       assertInstanceOf(HomeView.class, home);
-      assertTrue(fields(home, JLabel.class).stream().anyMatch(label -> "Welcome, maptester".equals(label.getText())));
+      assertTrue(fields(home, JLabel.class).stream()
+          .anyMatch(label -> "Welcome, maptester".equals(label.getText())));
       assertEquals(1, fields(home, MapPanel.class).size());
       JXMapViewer viewer = fields(home, JXMapViewer.class).get(0);
       assertEquals(8, viewer.getZoom());
@@ -77,7 +82,7 @@ class MapAccountIntegrationTest {
           0, 400, 300, 1, false, MouseEvent.BUTTON1));
       click(home, "Continue");
       assertEquals(1, handoffs.size());
-      assertEquals(43.6629, handoffs.get(0).getLatitude(), 0.001);
+      assertEquals(43.6629, handoffs.get(0).latitude(), 0.001);
       assertEquals(1, draftMarkerCount(viewer.getOverlayPainter()));
       click(home, "Profile");
       assertInstanceOf(ProfileView.class, visibleScreen(screens));
@@ -85,14 +90,17 @@ class MapAccountIntegrationTest {
       assertSame(home, visibleScreen(screens));
       click(home, "Log Out");
       assertInstanceOf(LoginView.class, visibleScreen(screens));
-      assertFalse(fields(home, JLabel.class).stream().anyMatch(label -> "Welcome, maptester".equals(label.getText())));
+      assertFalse(fields(home, JLabel.class).stream()
+          .anyMatch(label -> "Welcome, maptester".equals(label.getText())));
       assertTrue(draftMarkerCount(viewer.getOverlayPainter()) == 0);
       assertTrue(fields(home, JButton.class).stream()
           .anyMatch(button -> "Add Pin".equals(button.getText()) && button.isEnabled()));
     });
   }
 
-  /** Missing map configuration leaves the account screens runnable and supplies setup instructions. */
+  /**
+   * Missing map configuration leaves the account screens runnable and supplies setup instructions.
+   */
   @Test
   void missingTokenDoesNotBreakAccountAssembly() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
@@ -101,7 +109,8 @@ class MapAccountIntegrationTest {
       assertInstanceOf(LoginView.class, visibleScreen(screens));
       assertTrue(fields(screens, JXMapViewer.class).isEmpty());
       assertTrue(fields(screens, JLabel.class).stream()
-          .anyMatch(label -> label.getText() != null && label.getText().contains("MAPBOX_ACCESS_TOKEN")));
+          .anyMatch(label -> label.getText() != null
+              && label.getText().contains("MAPBOX_ACCESS_TOKEN")));
     });
   }
 
@@ -163,18 +172,22 @@ class MapAccountIntegrationTest {
     Path file = directory.resolve("saved-pins.json");
     data_access.JsonUserDataAccessObject accounts = new data_access.JsonUserDataAccessObject(file);
     String hash = new data_access.Pbkdf2PasswordHasher().hash("testpassword123");
-    models.Passage passage = new models.Passage(new models.Book("Title", "Author", 2020), "Passage", 1);
+    models.Passage passage =
+        new models.Passage(new models.Book("Title", "Author", 2020), "Passage", 1);
     models.Pin own = new models.Pin(1, "alice", new models.Coordinate(-79.3957, 43.6629),
         passage, "Own pin", false);
     models.Pin publicPin = new models.Pin(2, "bob", new models.Coordinate(-79.3457, 43.6629),
         passage, "Public pin", true);
     models.Pin restricted = new models.Pin(3, "bob", new models.Coordinate(-79.4457, 43.6629),
         passage, "Friends-only pin", false);
-    accounts.save(new models.User("alice", hash, new ArrayList<>(List.of(own)), new ArrayList<>(), new ArrayList<>(), false));
+    accounts.save(
+        new models.User("alice", hash, new ArrayList<>(List.of(own)), new ArrayList<>(),
+            new ArrayList<>(), false));
     accounts.save(new models.User("bob", hash, new ArrayList<>(List.of(publicPin, restricted)),
         new ArrayList<>(), new ArrayList<>(), false));
     SwingUtilities.invokeAndWait(() -> {
-      ViewManager screens = new AppBuilder().accountFile(file).mapboxToken("pk.test").buildContent();
+      ViewManager screens = new AppBuilder().accountFile(file).mapboxToken("pk.test")
+          .buildContent();
       Container login = visibleScreen(screens);
       fields(login, JTextField.class).get(0).setText("alice");
       fields(login, JPasswordField.class).get(0).setText("testpassword123");
@@ -219,11 +232,17 @@ class MapAccountIntegrationTest {
         new data_access.Pbkdf2PasswordHasher().hash("testpassword123")));
     models.Book book = new models.Book("Selected title", "Selected author", 2020, "book-id");
     book.setText("word ".repeat(251));
-    use_case.lookup.LookUpBookDataAccessInterface provider = new use_case.lookup.LookUpBookDataAccessInterface() {
+    use_case.lookup.LookUpBookDataAccessInterface provider =
+        new use_case.lookup.LookUpBookDataAccessInterface() {
       /** Returns a known book without internet access. */
-      public List<models.Book> searchByTitle(String query) { return List.of(book); }
+      public List<models.Book> searchByTitle(String query) {
+        return List.of(book);
+      }
+
       /** Returns the text used by both the reader and selection validator. */
-      public models.Book getById(String id) { return book; }
+      public models.Book getById(String id) {
+        return book;
+      }
     };
     ViewManager[] screens = new ViewManager[1];
     view.BookSelectionPanel[] library = new view.BookSelectionPanel[1];
@@ -265,11 +284,13 @@ class MapAccountIntegrationTest {
     SwingUtilities.invokeAndWait(() -> {
       PinDetailsPanel details = fields(home[0], PinDetailsPanel.class).get(0);
       assertTrue(details.isVisible());
-      fields(details, JRadioButton.class).stream().filter(button -> button.getText().startsWith("Public"))
+      fields(details, JRadioButton.class).stream()
+          .filter(button -> button.getText().startsWith("Public"))
           .findFirst().orElseThrow().doClick(0);
       click(details, "Create Pin");
     });
-    models.Pin saved = new data_access.JsonUserDataAccessObject(file).get("reader").getPins().get(0);
+    models.Pin saved = new data_access.JsonUserDataAccessObject(file).get("reader").getPins()
+        .get(0);
     assertEquals("Selected title", saved.getPassage().getBook().getTitle());
     assertEquals("Selected author", saved.getPassage().getBook().getAuthor());
     assertEquals("word word", saved.getPassage().getText());
@@ -282,7 +303,9 @@ class MapAccountIntegrationTest {
     boolean[] complete = {false};
     do {
       SwingUtilities.invokeAndWait(() -> complete[0] = ready.getAsBoolean());
-      if (complete[0]) { return; }
+      if (complete[0]) {
+        return;
+      }
       Thread.sleep(10);
     } while (System.nanoTime() < deadline);
     fail("Reader did not reach the expected state");
@@ -290,13 +313,14 @@ class MapAccountIntegrationTest {
 
   /** A normalized library result completes creation and appears in shared profile/map data. */
   @Test
-  void completedPassageCanSaveAndAnOldCompletionCannotReviveADraft() throws Exception {
+  void completedPassageCanSaveAndAnOldCompletionCannotReviveTheDraft() throws Exception {
     Path file = directory.resolve("create-ui.json");
     data_access.JsonUserDataAccessObject accounts = new data_access.JsonUserDataAccessObject(file);
     accounts.save(new models.CommonUserFactory().create("creator",
         new data_access.Pbkdf2PasswordHasher().hash("testpassword123")));
     SwingUtilities.invokeAndWait(() -> {
-      ViewManager screens = new AppBuilder().accountFile(file).mapboxToken("pk.test").buildContent();
+      ViewManager screens = new AppBuilder().accountFile(file).mapboxToken("pk.test")
+          .buildContent();
       Container login = visibleScreen(screens);
       fields(login, JTextField.class).get(0).setText("creator");
       fields(login, JPasswordField.class).get(0).setText("testpassword123");
@@ -322,7 +346,8 @@ class MapAccountIntegrationTest {
       JTextArea thoughts = fields(details, JTextArea.class).stream()
           .filter(JTextArea::isEditable).findFirst().orElseThrow();
       thoughts.setText("My thoughts");
-      fields(details, JRadioButton.class).stream().filter(b -> b.getText().startsWith("Friends only"))
+      fields(details, JRadioButton.class).stream()
+          .filter(b -> b.getText().startsWith("Friends only"))
           .findFirst().orElseThrow().doClick(0);
       click(details, "Back");
       assertSame(library, visibleScreen(screens));
@@ -340,7 +365,8 @@ class MapAccountIntegrationTest {
       click(home, "Profile");
       Container profile = visibleScreen(screens);
       assertTrue(fields(profile, javax.swing.JList.class).stream().anyMatch(list ->
-          list.getModel().getSize() == 1 && list.getModel().getElementAt(0) instanceof models.Pin.PinData));
+          list.getModel().getSize() == 1
+              && list.getModel().getElementAt(0) instanceof models.Pin.PinData));
     });
   }
 
@@ -392,7 +418,8 @@ class MapAccountIntegrationTest {
     viewer.getOverlayPainter().paint(graphics, viewer, 800, 600);
     graphics.dispose();
     java.awt.geom.Point2D point = viewer.convertGeoPositionToPoint(
-        new org.jxmapviewer.viewer.GeoPosition(coordinate.getLatitude(), coordinate.getLongitude()));
+        new org.jxmapviewer.viewer.GeoPosition(coordinate.getLatitude(),
+            coordinate.getLongitude()));
     int x = (int) Math.round(point.getX()) + 6;
     int y = (int) Math.round(point.getY()) - 14;
     return (image.getRGB(x, y) >>> 24) != 0;
@@ -414,8 +441,9 @@ class MapAccountIntegrationTest {
     return 0;
   }
 
-  /**
+    /**
    * Selects the visible map center without painting or fetching tiles.
+   *
    * @param viewer interactive map
    */
   private static void selectMapCenter(JXMapViewer viewer) {
@@ -426,20 +454,24 @@ class MapAccountIntegrationTest {
         0, 400, 300, 1, false, MouseEvent.BUTTON1));
   }
 
-  /**
+    /**
    * Finds the card currently selected by navigation.
+   *
    * @param screens navigation container
    * @return visible card
    */
   private static Container visibleScreen(ViewManager screens) {
     for (Component child : screens.getComponents()) {
-      if (child.isVisible()) { return (Container) child; }
+      if (child.isVisible()) {
+        return (Container) child;
+      }
     }
     throw new AssertionError("No visible screen");
   }
 
-  /**
+    /**
    * Clicks a button inside one screen.
+   *
    * @param root screen to inspect
    * @param text button label
    */
@@ -449,8 +481,9 @@ class MapAccountIntegrationTest {
     button.doClick(0);
   }
 
-  /**
+    /**
    * Collects controls in component order.
+   *
    * @param root container to inspect
    * @param type control class
    * @param <T> requested component type
@@ -459,8 +492,12 @@ class MapAccountIntegrationTest {
   private static <T> List<T> fields(Container root, Class<T> type) {
     List<T> result = new ArrayList<>();
     for (Component child : root.getComponents()) {
-      if (type.isInstance(child)) { result.add(type.cast(child)); }
-      if (child instanceof Container) { result.addAll(fields((Container) child, type)); }
+      if (type.isInstance(child)) {
+        result.add(type.cast(child));
+      }
+      if (child instanceof Container) {
+        result.addAll(fields((Container) child, type));
+      }
     }
     return result;
   }

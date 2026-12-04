@@ -1,10 +1,16 @@
 package view;
 
-import static org.junit.jupiter.api.Assertions.*;
-import interface_adapter.delete_pin.*;
-import interface_adapter.edit_pin.*;
-import interface_adapter.profile.*;
-import interface_adapter.read_pins.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import interface_adapter.delete_pin.DeletePinController;
+import interface_adapter.delete_pin.DeletePinViewModel;
+import interface_adapter.edit_pin.EditPinController;
+import interface_adapter.edit_pin.EditPinViewModel;
+import interface_adapter.profile.ProfileState;
+import interface_adapter.profile.ProfileViewModel;
+import interface_adapter.read_pins.ReadPinsController;
+import interface_adapter.read_pins.ReadPinsState;
+import interface_adapter.read_pins.ReadPinsViewModel;
 import java.util.List;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
@@ -32,7 +38,7 @@ class PinViewTest {
       profile.setState(new ProfileState("alice", ""));
       assertEquals(1, list.getModel().getSize());
       assertEquals(own, list.getModel().getElementAt(0));
-      assertEquals(accessible, pins.getState().getPins());
+      assertEquals(accessible, pins.getState().pins());
       pins.setState(new ReadPinsState(List.of(friend, stranger), ""));
       assertEquals(0, list.getModel().getSize());
       profile.setState(new ProfileState("bob", ""));

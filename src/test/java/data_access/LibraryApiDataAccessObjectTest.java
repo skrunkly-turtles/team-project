@@ -1,6 +1,17 @@
 package data_access;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.LibraryApiDataAccessObject;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Queue;
 import models.Book;
 import okhttp3.Interceptor;
 import okhttp3.MediaType;
@@ -12,24 +23,19 @@ import okhttp3.ResponseBody;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.lang.reflect.Field;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
-import java.util.List;
-import java.util.Queue;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 class LibraryApiDataAccessObjectTest {
     private static final String PRIDE_ID = "prideprejudice00aust";
-    private static final String PRIDE_TEXT = "\"I must think your language too strong in speaking of both,\" replied Jane; \"and I hope you will be convinced of it by seeing them happy together. But enough of this. You alluded to something else. ";
+    private static final String PRIDE_TEXT =
+        "\"I must think your language too strong in speaking of both,\" replied Jane; \"and I "
+            + "hope you will be convinced of it by seeing them happy together. But enough of "
+                + "this. You alluded to something else. ";
 
     // What the fake "internet" answers with. Tests change these before calling the DAO.
     private String searchBody = searchResult();
     private int searchStatus = 200;
     private byte[] textBody = new byte[0];
-    private final Queue<Integer> textStatuses = new ArrayDeque<>();   // used one per text request, then 200
+    // used one per text request, then 200
+    private final Queue<Integer> textStatuses = new ArrayDeque<>();
     private boolean cantConnect = false;
 
     // What the DAO asked for
@@ -62,7 +68,8 @@ class LibraryApiDataAccessObjectTest {
             textRequests++;
             lastTextPath = request.url().encodedPath();
             Integer status = textStatuses.poll();
-            return respond(request, status == null ? 200 : status, status == null ? textBody : new byte[0]);
+            return respond(request, status == null ? 200 : status,
+                status == null ? textBody : new byte[0]);
         };
 
         dao = new LibraryApiDataAccessObject();
@@ -81,7 +88,10 @@ class LibraryApiDataAccessObjectTest {
                 .build();
     }
 
-    /** One entry of an Open Library search. Use null for a missing author or year, and no ids for no scan. */
+    /**
+     * One entry of an Open Library search. Use null for a missing author or year, and no ids for no
+     * scan.
+     */
     private static String book(String title, String author, Integer year, String... archiveIds) {
         String json = "{\"title\":\"" + title + "\"";
         if (author != null) {
@@ -100,7 +110,10 @@ class LibraryApiDataAccessObjectTest {
         return "{\"docs\":[" + String.join(",", books) + "]}";
     }
 
-    /** Searches for Pride and Prejudice, opens it while the text file contains this, and returns the text we get. */
+    /**
+     * Searches for Pride and Prejudice, opens it while the text file contains this, and returns the
+     * text we get.
+     */
     private String textAfterOpening(String fileContents) {
         searchBody = searchResult(book("Pride and Prejudice", "Jane Austen", 1813, PRIDE_ID));
         textBody = fileContents.getBytes(StandardCharsets.UTF_8);
@@ -141,9 +154,13 @@ class LibraryApiDataAccessObjectTest {
     @Test
     void searchWithNoUsableId_skipsThoseBooks() {
         searchBody = searchResult(
-                book("Power in Global Governance", "Michael Barnett", 2005),               // no scan at all
-                book("Zen and the Art of Motorcycle Maintenance", "Robert M. Pirsig", 1974, "bad id"),   // space is not allowed
-                book("1984", "George Orwell", 1949, "../etc/passwd"),                      // would escape the URL
+                // no scan at all
+                book("Power in Global Governance", "Michael Barnett", 2005),
+                // space is not allowed
+                book("Zen and the Art of Motorcycle Maintenance", "Robert M. Pirsig", 1974,
+                    "bad id"),
+                // would escape the URL
+                book("1984", "George Orwell", 1949, "../etc/passwd"),
                 book("Fahrenheit 451", "Ray Bradbury", 1953, "fahrenheit451000brad"));
 
         List<Book> books = dao.searchByTitle("anything");
@@ -154,7 +171,9 @@ class LibraryApiDataAccessObjectTest {
 
     @Test
     void searchWithSeveralIds_usesFirstSafeOne() {
-        searchBody = searchResult(book("Wonder", "R. J. Palacio", 2012, "not safe!", "wonder0000pala", "wonder-2"));
+        searchBody =
+            searchResult(
+                book("Wonder", "R. J. Palacio", 2012, "not safe!", "wonder0000pala", "wonder-2"));
 
         List<Book> books = dao.searchByTitle("wonder");
 
@@ -204,7 +223,8 @@ class LibraryApiDataAccessObjectTest {
     void searchServerError_throwsWithCode() {
         searchStatus = 500;
 
-        RuntimeException error = assertThrows(RuntimeException.class, () -> dao.searchByTitle("wonder"));
+        RuntimeException error =
+            assertThrows(RuntimeException.class, () -> dao.searchByTitle("wonder"));
 
         assertContains("failed with code 500", error.getMessage());
     }
@@ -213,7 +233,8 @@ class LibraryApiDataAccessObjectTest {
     void cantConnect_throwsReachError() {
         cantConnect = true;
 
-        RuntimeException error = assertThrows(RuntimeException.class, () -> dao.searchByTitle("wonder"));
+        RuntimeException error =
+            assertThrows(RuntimeException.class, () -> dao.searchByTitle("wonder"));
 
         assertContains("Could not reach", error.getMessage());
     }
@@ -237,7 +258,8 @@ class LibraryApiDataAccessObjectTest {
 
     @Test
     void openBookNeverSearched_throwsWithoutRequest() {
-        RuntimeException error = assertThrows(RuntimeException.class, () -> dao.getById("not-a-real-id"));
+        RuntimeException error =
+            assertThrows(RuntimeException.class, () -> dao.getById("not-a-real-id"));
 
         assertContains("search again", error.getMessage());
         assertEquals(0, textRequests);
@@ -276,7 +298,8 @@ class LibraryApiDataAccessObjectTest {
         textStatuses.add(503);
         textStatuses.add(503);
 
-        RuntimeException error = assertThrows(RuntimeException.class, () -> textAfterOpening(PRIDE_TEXT));
+        RuntimeException error =
+            assertThrows(RuntimeException.class, () -> textAfterOpening(PRIDE_TEXT));
 
         assertContains("failed with code 503", error.getMessage());
     }
@@ -285,7 +308,8 @@ class LibraryApiDataAccessObjectTest {
     void openBookMissingFile_throwsWithoutRetry() {
         textStatuses.add(404);
 
-        RuntimeException error = assertThrows(RuntimeException.class, () -> textAfterOpening(PRIDE_TEXT));
+        RuntimeException error =
+            assertThrows(RuntimeException.class, () -> textAfterOpening(PRIDE_TEXT));
 
         assertContains("failed with code 404", error.getMessage());
         assertEquals(1, textRequests);   // only 503 and 429 are worth trying again
@@ -297,7 +321,8 @@ class LibraryApiDataAccessObjectTest {
 
         String text = textAfterOpening(hugeFile);
 
-        assertTrue(text.contains("The text was cut off here"));   // not assertContains: a failure would print 20 MB
+        // not assertContains: a failure would print 20 MB
+        assertTrue(text.contains("The text was cut off here"));
         assertTrue(text.length() < hugeFile.length());
     }
 
@@ -309,8 +334,10 @@ class LibraryApiDataAccessObjectTest {
     }
 
     @Test
-    void cleanText_joinsLinesInAParagraphButKeepsParagraphBreaks() {
-        String text = textAfterOpening(PRIDE_TEXT.replace("Jane; ", "Jane;\n").replace("this. ", "this.\n\n"));
+    void cleanText_joinsLinesInOneParagraphButKeepsParagraphBreaks() {
+        String text =
+            textAfterOpening(PRIDE_TEXT.replace("Jane; ", "Jane;\n")
+                .replace("this. ", "this.\n\n"));
 
         assertEquals(PRIDE_TEXT.replace("this. ", "this.\n\n").trim(), text);
     }
@@ -324,14 +351,18 @@ class LibraryApiDataAccessObjectTest {
 
     @Test
     void cleanText_collapsesRepeatedSpacesAndBlankLines() {
-        String text = textAfterOpening(PRIDE_TEXT.replace("too strong", "too   strong").replace("this. ", "this.\n\n\n\n\n"));
+        String text =
+            textAfterOpening(PRIDE_TEXT.replace("too strong", "too   strong")
+                .replace("this. ", "this.\n\n\n\n\n"));
 
         assertEquals(PRIDE_TEXT.replace("this. ", "this.\n\n").trim(), text);
     }
 
     @Test
     void cleanText_handlesWindowsLineEndings() {
-        String text = textAfterOpening(PRIDE_TEXT.replace("Jane; ", "Jane;\r\n").replace("this. ", "this.\r\n\r\n"));
+        String text =
+            textAfterOpening(PRIDE_TEXT.replace("Jane; ", "Jane;\r\n")
+                .replace("this. ", "this.\r\n\r\n"));
 
         assertEquals(PRIDE_TEXT.replace("this. ", "this.\n\n").trim(), text);
     }

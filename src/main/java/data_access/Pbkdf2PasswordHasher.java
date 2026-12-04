@@ -8,7 +8,9 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import use_case.security.PasswordHasher;
 
-/** Implements salted PBKDF2-HMAC-SHA256 password hashing using the standard JDK. */
+/**
+ * Implements salted PBKDF2-HMAC-SHA256 password hashing using the standard JDK.
+ */
 public final class Pbkdf2PasswordHasher implements PasswordHasher {
     private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
     private static final String PREFIX = "pbkdf2_sha256";
@@ -17,7 +19,9 @@ public final class Pbkdf2PasswordHasher implements PasswordHasher {
     private static final int HASH_BITS = 256;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    /** Returns a different salted encoded hash each time it is called. */
+    /**
+     * Returns a different salted encoded hash each time it is called.
+     */
     @Override
     public String hash(String plainPassword) {
         byte[] salt = new byte[SALT_LENGTH];
@@ -28,19 +32,29 @@ public final class Pbkdf2PasswordHasher implements PasswordHasher {
                 + Base64.getEncoder().encodeToString(hash);
     }
 
-    /** Verifies the submitted password using constant-time byte comparison. */
+    /**
+     * Verifies the submitted password using constant-time byte comparison.
+     */
     @Override
     public boolean matches(String plainPassword, String encodedHash) {
-        if (plainPassword == null || encodedHash == null) { return false; }
+        if (plainPassword == null || encodedHash == null) {
+            return false;
+        }
         try {
             String[] parts = encodedHash.split("\\$", -1);
-            if (parts.length != 4 || !PREFIX.equals(parts[0])) { return false; }
+            if (parts.length != 4 || !PREFIX.equals(parts[0])) {
+                return false;
+            }
             int iterations = Integer.parseInt(parts[1]);
             // Prevent untrusted file content from triggering excessive CPU usage.
-            if (iterations < 10_000 || iterations > 1_000_000) { return false; }
+            if (iterations < 10_000 || iterations > 1_000_000) {
+                return false;
+            }
             byte[] salt = Base64.getDecoder().decode(parts[2]);
             byte[] expected = Base64.getDecoder().decode(parts[3]);
-            if (salt.length != SALT_LENGTH || expected.length != HASH_BITS / 8) { return false; }
+            if (salt.length != SALT_LENGTH || expected.length != HASH_BITS / 8) {
+                return false;
+            }
             byte[] actual = derive(plainPassword, salt, iterations);
             return MessageDigest.isEqual(expected, actual);
         } catch (IllegalArgumentException e) {
@@ -48,9 +62,13 @@ public final class Pbkdf2PasswordHasher implements PasswordHasher {
         }
     }
 
-    /** Derives the hash bytes and destroys the password spec after use. */
+    /**
+     * Derives the hash bytes and destroys the password spec after use.
+     */
     private static byte[] derive(String password, byte[] salt, int iterations) {
-        if (password == null) { throw new IllegalArgumentException("Password cannot be null."); }
+        if (password == null) {
+            throw new IllegalArgumentException("Password cannot be null.");
+        }
         PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, HASH_BITS);
         try {
             return SecretKeyFactory.getInstance(ALGORITHM).generateSecret(spec).getEncoded();

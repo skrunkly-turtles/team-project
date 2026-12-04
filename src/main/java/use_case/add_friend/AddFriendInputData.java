@@ -1,13 +1,6 @@
 package use_case.add_friend;
 
-public class AddFriendInputData {
+/** Input data for the add friend use case. */
+public record AddFriendInputData(String friendUsername) {
 
-    private final String friendUsername;
-    public AddFriendInputData(String friendUsername) {
-        this.friendUsername = friendUsername;
-    }
-
-    public String getFriendUsername() {
-        return friendUsername;
-    }
 }

@@ -20,7 +20,9 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import models.Pin.PinData;
 
-/** Modal form for editing one of the signed-in user's own pins. */
+/**
+ * Modal form for editing one of the signed-in user's own pins.
+ */
 public final class PinEditDialog {
     private final EditPinController controller;
     private final JTextField name = new JTextField(20);
@@ -35,12 +37,16 @@ public final class PinEditDialog {
     private JDialog dialog;
     private int pinId;
 
-    /** Creates the dialog helper. */
+    /**
+     * Creates the dialog helper.
+     */
     public PinEditDialog(EditPinController controller) {
         this.controller = controller;
     }
 
-    /** Opens the form prefilled with the given pin. */
+    /**
+     * Opens the form prefilled with the given pin.
+     */
     public void open(Component parent, PinData pin) {
         pinId = pin.id();
         latitude.setText(String.valueOf(pin.coordinate().getLatitude()));
@@ -89,16 +95,18 @@ public final class PinEditDialog {
         dialog.setVisible(true);
     }
 
-    /** Shows the outcome: closes the form on success, shows the error otherwise. */
+    /**
+     * Shows the outcome: closes the form on success, shows the error otherwise.
+     */
     public void onResult(EditPinState state) {
         if (dialog == null || !dialog.isVisible()) {
             return;
         }
-        if (state.isSuccess()) {
+        if (state.success()) {
             dialog.dispose();
         } else {
             status.setForeground(Color.RED);
-            status.setText(state.getMessage());
+            status.setText(state.message());
         }
     }
 

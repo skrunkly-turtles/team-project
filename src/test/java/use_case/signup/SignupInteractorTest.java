@@ -1,11 +1,17 @@
 package use_case.signup;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemoryUserDataAccessObject;
 import data_access.Pbkdf2PasswordHasher;
 import models.CommonUserFactory;
 import models.User;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 /** Checks accepted and rejected signup attempts. */
 class SignupInteractorTest {
@@ -13,13 +19,20 @@ class SignupInteractorTest {
     private static final class Output implements SignupOutputBoundary {
         SignupOutputData success;
         String error;
-        @Override public void prepareSuccessView(SignupOutputData data) { success = data; }
-        @Override public void prepareFailView(String message) { error = message; }
+
+        @Override public void prepareSuccessView(SignupOutputData data) {
+            success = data;
+        }
+
+        @Override public void prepareFailView(String message) {
+            error = message;
+        }
     }
 
     /** Constructs a test signup use case. */
     private SignupInteractor signup(InMemoryUserDataAccessObject db, Output output) {
-        return new SignupInteractor(db, output, new CommonUserFactory(), new Pbkdf2PasswordHasher());
+        return new SignupInteractor(db, output, new CommonUserFactory(),
+            new Pbkdf2PasswordHasher());
     }
 
     /** Saves an account with a hashed rather than plaintext password. */
@@ -27,9 +40,10 @@ class SignupInteractorTest {
     void createsAccountWithPasswordHash() {
         InMemoryUserDataAccessObject db = new InMemoryUserDataAccessObject();
         Output output = new Output();
-        signup(db, output).execute(new SignupInputData("reader123", "longsecret99", "longsecret99"));
+        signup(db, output)
+            .execute(new SignupInputData("reader123", "longsecret99", "longsecret99"));
         assertNotNull(output.success);
-        assertEquals("reader123", output.success.getUsername());
+        assertEquals("reader123", output.success.username());
         User saved = db.get("reader123");
         assertNotNull(saved);
         assertNotEquals("longsecret99", saved.getPasswordHash());

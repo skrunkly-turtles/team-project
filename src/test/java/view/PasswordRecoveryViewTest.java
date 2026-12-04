@@ -50,13 +50,13 @@ class PasswordRecoveryViewTest {
     PasswordRecoveryViewModel model = new PasswordRecoveryViewModel();
     PasswordRecoveryGateway gateway = new PasswordRecoveryGateway() {
       @Override
-      public void requestRecovery(String email, String redirect) { }
+      public void requestRecovery(String email, String redirect) {}
 
       @Override
-      public void resetFromSession(String email, String token, String password) { }
+      public void resetFromSession(String email, String token, String password) {}
 
       @Override
-      public void discardSession(String token) { }
+      public void discardSession(String token) {}
     };
     PasswordRecoveryController controller = new PasswordRecoveryController(
         new PasswordRecoveryInteractor(gateway, new PasswordRecoveryPresenter(model)),

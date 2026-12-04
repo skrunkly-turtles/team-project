@@ -1,12 +1,14 @@
 package interface_adapter.reader;
 
+import interface_adapter.ViewModel;
 import use_case.lookup.SearchInBookOutputBoundary;
 import use_case.lookup.SearchInBookOutputData;
-import interface_adapter.ViewModel;
 
+/** Presenter that turns the search in book result into view state. */
 public class SearchInBookPresenter implements SearchInBookOutputBoundary {
     private final ViewModel<ReaderState> readerViewModel;
 
+    /** Creates the presenter that updates the search in book view model. */
     public SearchInBookPresenter(ViewModel<ReaderState> readerViewModel) {
         this.readerViewModel = readerViewModel;
     }
@@ -14,7 +16,7 @@ public class SearchInBookPresenter implements SearchInBookOutputBoundary {
     @Override
     public void prepareSuccessView(SearchInBookOutputData outputData) {
         readerViewModel.setState(readerViewModel.getState().withSearchResults(
-                outputData.getMatchStarts(), outputData.getMatchLength(), outputData.getSnippets()));
+                outputData.matchStarts(), outputData.matchLength(), outputData.snippets()));
     }
 
     @Override

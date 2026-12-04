@@ -1,6 +1,8 @@
 package view;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import interface_adapter.read_pins.ReadPinsState;
 import interface_adapter.read_pins.ReadPinsViewModel;
@@ -30,7 +32,7 @@ class MapPinsLayerTest {
       JXMapViewer viewer = viewer();
       ReadPinsViewModel model = new ReadPinsViewModel();
       List<List<PinData>> opened = new ArrayList<>();
-      MapPinsLayer layer = new MapPinsLayer(viewer, model, () -> false, opened::add);
+      final MapPinsLayer layer = new MapPinsLayer(viewer, model, () -> false, opened::add);
       PinData first = pin(1, 43, -79);
       PinData second = pin(2, 43, -79);
       model.setState(new ReadPinsState(List.of(first, second), ""));
@@ -55,7 +57,9 @@ class MapPinsLayerTest {
     });
   }
 
-  /** Selecting a location, dragging, blank-map clicks and invalid coordinates do not open details. */
+  /**
+   * Selecting a location, dragging, blank-map clicks and invalid coordinates do not open details.
+   */
   @Test
   void ignoresCreationDragsAndInvalidLocations() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
@@ -63,7 +67,7 @@ class MapPinsLayerTest {
       ReadPinsViewModel model = new ReadPinsViewModel();
       boolean[] creating = {true};
       List<List<PinData>> opened = new ArrayList<>();
-      MapPinsLayer layer = new MapPinsLayer(viewer, model, () -> creating[0], opened::add);
+      final MapPinsLayer layer = new MapPinsLayer(viewer, model, () -> creating[0], opened::add);
       model.setState(new ReadPinsState(List.of(pin(1, 43, -79), pin(2, Double.NaN, -79)), ""));
       Point center = screen(viewer, 43, -79);
       click(viewer, center, center);

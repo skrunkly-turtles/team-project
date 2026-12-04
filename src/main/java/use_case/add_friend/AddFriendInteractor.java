@@ -1,29 +1,34 @@
 package use_case.add_friend;
 
 import models.User;
-import use_case.add_friend.AddFriendInputBoundary;
 import use_case.session.CurrentUserSession;
 
-/** Implements current-password verification and secure replacement of account credentials. */
+/**
+ * Implements current-password verification and secure replacement of account credentials.
+ */
 
-public final class AddFriendInteractor implements AddFriendInputBoundary{
+public final class AddFriendInteractor implements AddFriendInputBoundary {
     private final AddFriendOutputBoundary presenter;
     private final CurrentUserSession session;
     private final AddFriendUserDataAccessInterface accounts;
-    public AddFriendInteractor(AddFriendUserDataAccessInterface accounts, AddFriendOutputBoundary presenter,
+
+    /** Creates the interactor for the add friend use case. */
+    public AddFriendInteractor(AddFriendUserDataAccessInterface accounts,
+        AddFriendOutputBoundary presenter,
                                CurrentUserSession session) {
         this.presenter = presenter;
         this.session = session;
         this.accounts = accounts;
     }
+
     @Override
     public void execute(AddFriendInputData input) {
         String username = session.getCurrentUsername();
-        if (username == null || username.isEmpty()){
+        if (username == null || username.isEmpty()) {
             presenter.prepareFailureView("Please sign in");
             return;
         }
-        String friendUsername = input.getFriendUsername();
+        String friendUsername = input.friendUsername();
         if (friendUsername == null || friendUsername.isEmpty()) {
             presenter.prepareFailureView("Please enter a friend name");
             return;
@@ -52,7 +57,8 @@ public final class AddFriendInteractor implements AddFriendInputBoundary{
             return;
         }
         if (account.getFriendRequests().contains(friendUsername)) {
-            presenter.prepareFailureView(friendUsername + " already sent you a request. Accept it instead.");
+            presenter.prepareFailureView(friendUsername
+                + " already sent you a request. Accept it instead.");
             return;
         }
         try {

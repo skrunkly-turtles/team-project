@@ -15,7 +15,9 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 
-/** Form for adding a friend by username, shown inside FriendsView's modal dialog. */
+/**
+ * Form for adding a friend by username, shown inside FriendsView's modal dialog.
+ */
 public final class AddFriendView extends JPanel implements PropertyChangeListener {
     private final AddFriendController controller;
     private final JTextField usernameField = new JTextField(14);
@@ -25,7 +27,7 @@ public final class AddFriendView extends JPanel implements PropertyChangeListene
      * Creates the form.
      *
      * @param controller controller that submits add-friend requests
-     * @param viewModel observable display state for this form
+     * @param viewModel  observable display state for this form
      */
     public AddFriendView(AddFriendController controller, AddFriendViewModel viewModel) {
         this.controller = controller;
@@ -46,18 +48,22 @@ public final class AddFriendView extends JPanel implements PropertyChangeListene
         add(statusLabel, BorderLayout.CENTER);
     }
 
-    /** Sends the typed username to the controller. */
+    /**
+     * Sends the typed username to the controller.
+     */
     private void submit() {
         controller.execute(usernameField.getText().trim());
     }
 
-    /** Shows the latest outcome and clears the field after a successful add. */
+    /**
+     * Shows the latest outcome and clears the field after a successful add.
+     */
     @Override
     public void propertyChange(PropertyChangeEvent event) {
         AddFriendState state = (AddFriendState) event.getNewValue();
-        statusLabel.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
-        statusLabel.setForeground(state.isSuccess() ? new Color(0, 128, 0) : Color.RED);
-        if (state.isSuccess()) {
+        statusLabel.setText(state.message().isEmpty() ? " " : state.message());
+        statusLabel.setForeground(state.success() ? new Color(0, 128, 0) : Color.RED);
+        if (state.success()) {
             usernameField.setText("");
         }
     }

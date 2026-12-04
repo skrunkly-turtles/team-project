@@ -1,18 +1,19 @@
 package use_case.delete_pin;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
+import java.util.ArrayList;
+import java.util.List;
 import models.Book;
 import models.Coordinate;
 import models.Passage;
 import models.Pin;
 import models.User;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /** Checks ownership, visibility afterwards, and persistence for the Delete Pin use case. */
 class DeletePinInteractorTest {
@@ -84,8 +85,8 @@ class DeletePinInteractorTest {
         fixture.session.signIn("alice");
         fixture.delete(1);
         assertNull(fixture.output.error);
-        assertEquals("alice", fixture.output.success.getUsername());
-        assertEquals(1, fixture.output.success.getPinId());
+        assertEquals("alice", fixture.output.success.username());
+        assertEquals(1, fixture.output.success.pinId());
         assertTrue(fixture.pinIds("alice").isEmpty());
     }
 

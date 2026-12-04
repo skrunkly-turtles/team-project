@@ -59,7 +59,7 @@ class ChangePasswordInteractorTest {
     Fixture fixture = new Fixture();
     fixture.signedIn();
     fixture.change("oldpassword", "newpassword123", "newpassword123");
-    assertEquals("alice", fixture.output.success.getUsername());
+    assertEquals("alice", fixture.output.success.username());
     String hash = fixture.accounts.get("alice").getPasswordHash();
     assertTrue(fixture.hasher.matches("newpassword123", hash));
     assertFalse(fixture.hasher.matches("oldpassword", hash));

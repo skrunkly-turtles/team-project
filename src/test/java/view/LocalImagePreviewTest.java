@@ -1,5 +1,8 @@
 package view;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -8,7 +11,6 @@ import java.nio.file.Path;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests bounded preview decoding from real local fixtures. */
 class LocalImagePreviewTest {
@@ -33,7 +35,8 @@ class LocalImagePreviewTest {
     void rejectsInvalidFiles() throws Exception {
         Path text = Files.writeString(directory.resolve("fake.png"), "not an image");
         assertThrows(IOException.class, () -> LocalImagePreview.read(text));
-        assertThrows(IOException.class, () -> LocalImagePreview.read(directory.resolve("missing.png")));
+        assertThrows(IOException.class,
+            () -> LocalImagePreview.read(directory.resolve("missing.png")));
         Path gif = directory.resolve("photo.gif");
         ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "gif", gif.toFile());
         assertThrows(IOException.class, () -> LocalImagePreview.read(gif));

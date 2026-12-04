@@ -4,14 +4,18 @@ import models.User;
 import use_case.security.PasswordHasher;
 import use_case.session.CurrentUserSession;
 
-/** Authenticates credentials without exposing stored password hashes to the UI. */
+/**
+ * Authenticates credentials without exposing stored password hashes to the UI.
+ */
 public final class LoginInteractor implements LoginInputBoundary {
     private final LoginUserDataAccessInterface userDataAccess;
     private final LoginOutputBoundary presenter;
     private final PasswordHasher passwordHasher;
     private final CurrentUserSession session;
 
-    /** Injects account lookup, presenter, hash verifier and current session. */
+    /**
+     * Injects account lookup, presenter, hash verifier and current session.
+     */
     public LoginInteractor(LoginUserDataAccessInterface userDataAccess,
                            LoginOutputBoundary presenter, PasswordHasher passwordHasher,
                            CurrentUserSession session) {
@@ -21,17 +25,19 @@ public final class LoginInteractor implements LoginInputBoundary {
         this.session = session;
     }
 
-    /** Authenticates the user or reports a generic error. */
+    /**
+     * Authenticates the user or reports a generic error.
+     */
     @Override
     public void execute(LoginInputData input) {
         if (session.getCurrentUsername() != null) {
             presenter.prepareFailView("Please log out before switching accounts.");
             return;
         }
-        String username = input.getUsername();
+        String username = input.username();
         User user = username == null ? null : userDataAccess.get(username);
-        if (user == null || input.getPassword() == null
-                || !passwordHasher.matches(input.getPassword(), user.getPasswordHash())) {
+        if (user == null || input.password() == null
+                || !passwordHasher.matches(input.password(), user.getPasswordHash())) {
             presenter.prepareFailView("Invalid username or password.");
             return;
         }

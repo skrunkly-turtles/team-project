@@ -1,14 +1,16 @@
 package use_case.respond_friend;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
-import models.User;
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import models.User;
+import org.junit.jupiter.api.Test;
 
 /** Checks authentication, validation, and persistence for the Respond Friend use case. */
 class RespondFriendInteractorTest {
@@ -31,7 +33,8 @@ class RespondFriendInteractorTest {
     }
 
     /** Delegates reads to the in-memory DAO but fails every write. */
-    private static final class FailingWriteAccounts implements RespondFriendUserDataAccessInterface {
+    private static final class FailingWriteAccounts
+        implements RespondFriendUserDataAccessInterface {
         private final InMemoryUserDataAccessObject delegate;
 
         private FailingWriteAccounts(InMemoryUserDataAccessObject delegate) {
@@ -87,7 +90,7 @@ class RespondFriendInteractorTest {
         fixture.aliceHasRequestFromBob();
         fixture.respond("bob", true);
         assertNull(fixture.output.error);
-        assertTrue(fixture.output.success.isAccepted());
+        assertTrue(fixture.output.success.accepted());
         assertTrue(fixture.output.message.contains("now friends with bob"));
         assertEquals(List.of("bob"), fixture.accounts.get("alice").getFriends());
         assertEquals(List.of("alice"), fixture.accounts.get("bob").getFriends());
@@ -103,8 +106,8 @@ class RespondFriendInteractorTest {
         fixture.addUser("carol", List.of(), List.of());
         fixture.session.signIn("alice");
         fixture.respond("bob", true);
-        assertEquals(List.of("bob"), fixture.output.success.getFriends());
-        assertEquals(List.of("carol"), fixture.output.success.getFriendRequests());
+        assertEquals(List.of("bob"), fixture.output.success.friends());
+        assertEquals(List.of("carol"), fixture.output.success.friendRequests());
     }
 
     /** Accepting also clears a request that went the other way. */
@@ -139,7 +142,7 @@ class RespondFriendInteractorTest {
         fixture.aliceHasRequestFromBob();
         fixture.respond("bob", false);
         assertNull(fixture.output.error);
-        assertFalse(fixture.output.success.isAccepted());
+        assertFalse(fixture.output.success.accepted());
         assertTrue(fixture.output.message.contains("Declined"));
         assertTrue(fixture.accounts.get("alice").getFriendRequests().isEmpty());
         assertTrue(fixture.accounts.get("alice").getFriends().isEmpty());
@@ -156,7 +159,7 @@ class RespondFriendInteractorTest {
         fixture.session.signIn("alice");
         fixture.respond("bob", false);
         assertEquals(List.of("carol"), fixture.accounts.get("alice").getFriendRequests());
-        assertEquals(List.of("carol"), fixture.output.success.getFriendRequests());
+        assertEquals(List.of("carol"), fixture.output.success.friendRequests());
     }
 
     /** A request from someone who is already a friend can be declined to clean it up. */

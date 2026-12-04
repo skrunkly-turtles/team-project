@@ -1,20 +1,24 @@
 package use_case.add_friend;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
+import java.util.ArrayList;
+import java.util.List;
 import models.CommonUserFactory;
 import models.User;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 /** Checks authentication, validation, and persistence for the Add Friend use case. */
 class AddFriendInteractorTest {
     /** Test double for presenter notifications. */
-    private static final class Output implements AddFriendOutputBoundary{
+    private static final class Output implements AddFriendOutputBoundary {
         private String error;
         private AddFriendOutputData success;
 
@@ -83,8 +87,8 @@ class AddFriendInteractorTest {
         fixture.signedInWithTwoUsers();
         fixture.add("bob");
         assertNull(fixture.output.error);
-        assertEquals("alice", fixture.output.success.getUsername());
-        assertEquals("bob", fixture.output.success.getFriendUsername());
+        assertEquals("alice", fixture.output.success.username());
+        assertEquals("bob", fixture.output.success.friendUsername());
         assertTrue(fixture.accounts.get("bob").getFriendRequests().contains("alice"));
         assertTrue(fixture.accounts.get("alice").getFriendRequests().isEmpty());
         assertTrue(fixture.accounts.get("alice").getFriends().isEmpty());

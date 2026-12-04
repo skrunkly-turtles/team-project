@@ -1,15 +1,15 @@
 package use_case.remove_friend;
 
-import use_case.remove_friend.RemoveFriendDataAccessInterface;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
-import models.User;
-import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import models.User;
+import org.junit.jupiter.api.Test;
 
 /** Checks authentication, validation, and persistence for the Remove Friend use case. */
 class RemoveFriendInteractorTest {
@@ -89,8 +89,8 @@ class RemoveFriendInteractorTest {
         fixture.signedInAsFriends();
         fixture.remove("bob");
         assertNull(fixture.output.error);
-        assertEquals("alice", fixture.output.success.getUsername());
-        assertEquals("bob", fixture.output.success.getFriendUsername());
+        assertEquals("alice", fixture.output.success.username());
+        assertEquals("bob", fixture.output.success.friendUsername());
         assertTrue(fixture.accounts.get("alice").getFriends().isEmpty());
         assertTrue(fixture.accounts.get("bob").getFriends().isEmpty());
     }
@@ -104,7 +104,7 @@ class RemoveFriendInteractorTest {
         fixture.addUser("carol", List.of("alice"), List.of());
         fixture.session.signIn("alice");
         fixture.remove("bob");
-        assertEquals(List.of("carol"), fixture.output.success.getFriends());
+        assertEquals(List.of("carol"), fixture.output.success.friends());
     }
 
     /** Other friendships are not disturbed by a removal. */
@@ -151,7 +151,8 @@ class RemoveFriendInteractorTest {
         fixture.signedInAsFriends();
         fixture.addUser("carol", List.of(), List.of());
         fixture.remove("carol");
-        assertTrue(fixture.output.error.contains("You can not remove a user you are not friends with"));
+        assertTrue(fixture.output.error
+            .contains("You can not remove a user you are not friends with"));
         assertNull(fixture.output.success);
         assertEquals(List.of("bob"), fixture.accounts.get("alice").getFriends());
     }
