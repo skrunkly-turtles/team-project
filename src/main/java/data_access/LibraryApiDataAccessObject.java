@@ -1,5 +1,6 @@
 package data_access;
 
+import entity.Book;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -8,14 +9,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-import models.Book;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import use_case.lookup.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
 
 /**
  * Talks to two services:

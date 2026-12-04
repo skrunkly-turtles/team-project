@@ -1,6 +1,7 @@
 package view;
 
 import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
 import interface_adapter.reader.ReaderState;
 import interface_adapter.reader.SearchInBookController;
 import interface_adapter.reader.SelectPassageController;

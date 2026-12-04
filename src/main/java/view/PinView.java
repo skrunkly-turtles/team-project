@@ -1,5 +1,6 @@
 package view;
 
+import entity.Pin.PinData;
 import interface_adapter.delete_pin.DeletePinController;
 import interface_adapter.delete_pin.DeletePinViewModel;
 import interface_adapter.edit_pin.EditPinController;
@@ -24,7 +25,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
-import models.Pin.PinData;
 
 /**
  * Lists only the signed-in user's own pins by id; clicking one opens its details.

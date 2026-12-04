@@ -1,6 +1,6 @@
 package use_case.remove_friend;
 
-import models.User;
+import entity.User;
 
 /** Data access operations needed by the remove friend use case. */
 public interface RemoveFriendDataAccessInterface {

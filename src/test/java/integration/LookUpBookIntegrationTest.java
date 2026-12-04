@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.Book;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
 import interface_adapter.reader.LookUpBookController;
 import interface_adapter.reader.LookUpBookPresenter;
 import interface_adapter.reader.LookUpBookState;
@@ -14,15 +16,13 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.SwingUtilities;
-import models.Book;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import use_case.lookup.LookUpBookDataAccessInterface;
-import use_case.lookup.LookUpBookInteractor;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookInteractor;
 import view.LookUpBookView;
 import view.ReaderView;
 import view.ViewManager;
-import view.ViewNames;
 
 /**
  * Tests the controller, interactor, presenter, view models and screens together. Data access is

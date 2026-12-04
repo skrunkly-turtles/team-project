@@ -1,12 +1,12 @@
 package interface_adapter.reader;
 
 import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
 import java.util.ArrayList;
 import java.util.List;
-import use_case.lookup.LookUpBookOutputBoundary;
-import use_case.lookup.LookUpBookOutputData;
-import use_case.lookup.LookUpBookReaderData;
-import view.ViewNames;
+import use_case.lookup_book.LookUpBookOutputBoundary;
+import use_case.lookup_book.LookUpBookOutputData;
+import use_case.lookup_book.LookUpBookReaderData;
 
 /** Presenter that turns the look up book result into view state. */
 public class LookUpBookPresenter implements LookUpBookOutputBoundary {

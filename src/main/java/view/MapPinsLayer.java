@@ -1,5 +1,7 @@
 package view;
 
+import entity.Coordinate;
+import entity.Pin.PinData;
 import interface_adapter.read_pins.ReadPinsViewModel;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -11,8 +13,6 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.SwingUtilities;
-import models.Coordinate;
-import models.Pin.PinData;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.Painter;
 import org.jxmapviewer.viewer.GeoPosition;

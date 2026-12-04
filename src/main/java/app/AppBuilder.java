@@ -23,8 +23,16 @@ import data_access.supabase.SupabasePinImageStore;
 import data_access.supabase.SupabaseSession;
 import data_access.supabase.SupabaseUserDataAccessObject;
 import data_access.supabase.SupabaseUsernameChangeGateway;
+import data_access.supabase.online.OnlineAddFriendInteractor;
+import data_access.supabase.online.OnlineChangePasswordInteractor;
+import data_access.supabase.online.OnlineLoginInteractor;
+import data_access.supabase.online.OnlineLogoutInteractor;
+import data_access.supabase.online.OnlineProfileInteractor;
+import data_access.supabase.online.OnlineSignupInteractor;
+import entity.CommonUserFactory;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
 import interface_adapter.account_settings.AccountSettingsController;
 import interface_adapter.account_settings.AccountSettingsPresenter;
 import interface_adapter.account_settings.AccountSettingsViewModel;
@@ -101,7 +109,6 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
-import models.CommonUserFactory;
 import org.jxmapviewer.viewer.DefaultTileFactory;
 import use_case.account_settings.AccountSettingsGateway;
 import use_case.account_settings.AccountSettingsInteractor;
@@ -121,15 +128,8 @@ import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.logout.LogoutInputBoundary;
 import use_case.logout.LogoutInteractor;
-import use_case.lookup.LookUpBookDataAccessInterface;
-import use_case.lookup.LookUpBookInteractor;
-import use_case.lookup.SearchInBookInteractor;
-import use_case.online.OnlineAddFriendInteractor;
-import use_case.online.OnlineChangePasswordInteractor;
-import use_case.online.OnlineLoginInteractor;
-import use_case.online.OnlineLogoutInteractor;
-import use_case.online.OnlineProfileInteractor;
-import use_case.online.OnlineSignupInteractor;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookInteractor;
 import use_case.password_recovery.PasswordRecoveryInputBoundary;
 import use_case.password_recovery.PasswordRecoveryInteractor;
 import use_case.pin_details.PinDetailsInteractor;
@@ -139,6 +139,7 @@ import use_case.profile.ProfileInteractor;
 import use_case.read_pins.ReadPinsInteractor;
 import use_case.remove_friend.RemoveFriendInteractor;
 import use_case.respond_friend.RespondFriendInteractor;
+import use_case.search_in_book.SearchInBookInteractor;
 import use_case.select_location.SelectLocationInteractor;
 import use_case.select_location.SelectLocationOutputData.Stage;
 import use_case.select_location.SelectedLocation;
@@ -168,7 +169,6 @@ import view.ProfileView;
 import view.ReaderView;
 import view.SignupView;
 import view.ViewManager;
-import view.ViewNames;
 
 /**
  * Composition root: wires use cases to their concrete adapters and Swing screens.
@@ -558,7 +558,7 @@ public final class AppBuilder {
         use_case.filter_pins.PinFilter[] selectedFilter = {use_case.filter_pins.PinFilter.ALL};
         Runnable refreshMapFilter = () -> {
             String username = session.getCurrentUsername();
-            models.User current = username == null ? null : accounts.get(username);
+            entity.User current = username == null ? null : accounts.get(username);
             java.util.Set<String> friends = current == null ? java.util.Set.of()
                     : new java.util.HashSet<>(current.getFriends());
             filteredMapPins.setState(new interface_adapter.read_pins.ReadPinsState(

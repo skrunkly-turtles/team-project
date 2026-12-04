@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.User;
 import java.util.ArrayList;
 import java.util.List;
-import models.User;
 import org.junit.jupiter.api.Test;
 import use_case.profile.ProfileUserDataAccessInterface;
 import use_case.session.CurrentUserSession;

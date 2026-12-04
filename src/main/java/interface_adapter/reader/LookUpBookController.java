@@ -1,7 +1,7 @@
 package interface_adapter.reader;
 
-import use_case.lookup.LookUpBookInputBoundary;
-import use_case.lookup.LookUpBookInputData;
+import use_case.lookup_book.LookUpBookInputBoundary;
+import use_case.lookup_book.LookUpBookInputData;
 
 /*
     User Agent: CSC207 Library App (taysen.victory@mail.utoronto.ca)

@@ -9,13 +9,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
+import entity.CommonUserFactory;
+import entity.Pin;
+import entity.User;
 import interface_adapter.create_pin.CreatePinController;
 import interface_adapter.create_pin.CreatePinPresenter;
 import interface_adapter.create_pin.CreatePinViewModel;
 import java.util.ArrayList;
-import models.CommonUserFactory;
-import models.Pin;
-import models.User;
 import org.junit.jupiter.api.Test;
 import use_case.pin_details.PinCreationDraft;
 import use_case.pin_details.PinCreationDraft.Visibility;

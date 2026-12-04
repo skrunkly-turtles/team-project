@@ -1,7 +1,7 @@
 package use_case.friend_profile;
 
+import entity.Pin;
 import java.util.List;
-import models.Pin;
 
 /**
  * Public-to-friends information, never account security preferences or credentials.

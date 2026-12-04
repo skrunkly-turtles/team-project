@@ -1,6 +1,6 @@
 package use_case.respond_friend;
 
-import models.User;
+import entity.User;
 
 /**
  * Storage operations required by the respond-to-request use case.

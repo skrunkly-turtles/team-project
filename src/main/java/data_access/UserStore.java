@@ -1,7 +1,7 @@
 package data_access;
 
+import entity.Pin;
 import java.util.List;
-import models.Pin;
 import use_case.add_friend.AddFriendUserDataAccessInterface;
 import use_case.change_password.ChangePasswordUserDataAccessInterface;
 import use_case.delete_pin.DeletePinUserDataAccessInterface;

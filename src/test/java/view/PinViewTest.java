@@ -2,6 +2,7 @@ package view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import entity.Pin.PinData;
 import interface_adapter.delete_pin.DeletePinController;
 import interface_adapter.delete_pin.DeletePinViewModel;
 import interface_adapter.edit_pin.EditPinController;
@@ -15,7 +16,6 @@ import java.util.List;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-import models.Pin.PinData;
 import org.junit.jupiter.api.Test;
 
 /** Verifies that My Pins is owner-only without changing accessible map data. */

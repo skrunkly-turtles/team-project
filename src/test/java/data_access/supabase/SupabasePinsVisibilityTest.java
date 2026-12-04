@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import models.Pin;
+import entity.Pin;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -36,8 +36,8 @@ public class SupabasePinsVisibilityTest {
 
     int pinId = -1;
     String marker = "online-pin-smoke-" + java.util.UUID.randomUUID();
-    var coordinate = new models.Coordinate(-79, 43);
-    var passage = new models.Passage(new models.Book("Title", "Author", 0), "Selected words", 2);
+    var coordinate = new entity.Coordinate(-79, 43);
+    var passage = new entity.Passage(new entity.Book("Title", "Author", 0), "Selected words", 2);
     try {
       pinId = a.addPin(alice, new Pin(0, alice, coordinate, passage, marker + " public", true));
       assertTrue(b.get(alice).getPins().stream()

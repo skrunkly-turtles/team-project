@@ -1,7 +1,7 @@
 package use_case.read_pins;
 
+import entity.User;
 import java.util.List;
-import models.User;
 
 /**
  * Storage operations required by the read-pins use case.

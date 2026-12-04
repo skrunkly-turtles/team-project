@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import entity.Book;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin.PinData;
 import interface_adapter.delete_pin.DeletePinController;
 import java.util.ArrayList;
 import java.util.List;
-import models.Book;
-import models.Coordinate;
-import models.Passage;
-import models.Pin.PinData;
 import org.junit.jupiter.api.Test;
 
 /** Checks owner-only map actions and confirmation without displaying dialogs. */

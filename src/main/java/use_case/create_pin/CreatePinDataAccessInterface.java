@@ -1,7 +1,7 @@
 package use_case.create_pin;
 
-import models.Pin;
-import models.User;
+import entity.Pin;
+import entity.User;
 
 /**
  * Atomic storage operations needed to create a pin.

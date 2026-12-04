@@ -1,6 +1,6 @@
 package use_case.add_friend;
 
-import models.User;
+import entity.User;
 import use_case.session.CurrentUserSession;
 
 /**

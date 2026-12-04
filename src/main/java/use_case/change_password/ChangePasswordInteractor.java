@@ -1,6 +1,6 @@
 package use_case.change_password;
 
-import models.User;
+import entity.User;
 import use_case.security.PasswordHasher;
 import use_case.session.CurrentUserSession;
 

@@ -1,5 +1,6 @@
 package view;
 
+import entity.Pin.PinData;
 import interface_adapter.map.MapViewModel;
 import java.awt.BorderLayout;
 import java.awt.Desktop;
@@ -18,7 +19,6 @@ import javax.swing.JPanel;
 import javax.swing.Painter;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.MouseInputListener;
-import models.Pin.PinData;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.input.ZoomMouseWheelListenerCursor;

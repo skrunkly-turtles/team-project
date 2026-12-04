@@ -1,8 +1,8 @@
 package use_case.select_passage;
 
+import entity.Book;
+import entity.Passage;
 import java.util.List;
-import models.Book;
-import models.Passage;
 
 /** Data access operations needed by the select passage use case. */
 public interface SelectPassageDataAccessInterface {

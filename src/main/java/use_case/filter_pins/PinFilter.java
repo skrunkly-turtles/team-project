@@ -1,8 +1,8 @@
 package use_case.filter_pins;
 
+import entity.Pin.PinData;
 import java.util.List;
 import java.util.Set;
-import models.Pin.PinData;
 
 /**
  * Narrows already-authorized pins without granting access to additional pins.

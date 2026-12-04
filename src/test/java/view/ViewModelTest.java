@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
 import interface_adapter.reader.ReaderState;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import view.ViewNames;
 
 class ViewModelTest {
 

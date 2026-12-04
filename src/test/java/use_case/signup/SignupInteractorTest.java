@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import data_access.InMemoryUserDataAccessObject;
 import data_access.Pbkdf2PasswordHasher;
-import models.CommonUserFactory;
-import models.User;
+import entity.CommonUserFactory;
+import entity.User;
 import org.junit.jupiter.api.Test;
 
 /** Checks accepted and rejected signup attempts. */

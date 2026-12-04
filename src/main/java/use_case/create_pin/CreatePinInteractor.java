@@ -1,9 +1,9 @@
 package use_case.create_pin;
 
-import models.Book;
-import models.Coordinate;
-import models.Passage;
-import models.Pin;
+import entity.Book;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin;
 import use_case.pin_details.PinCreationDraft;
 import use_case.pin_details.SelectedPassage;
 import use_case.pin_image.PinImageStorage;

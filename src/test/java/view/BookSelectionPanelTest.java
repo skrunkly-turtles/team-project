@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import entity.Book;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
@@ -20,9 +21,8 @@ import javax.swing.JList;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import models.Book;
 import org.junit.jupiter.api.Test;
-import use_case.lookup.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
 import use_case.pin_details.SelectedPassage;
 import use_case.select_location.SelectedLocation;
 

@@ -1,6 +1,6 @@
 package use_case.change_password;
 
-import models.User;
+import entity.User;
 
 /**
  * Storage operations required by the change-password use case.

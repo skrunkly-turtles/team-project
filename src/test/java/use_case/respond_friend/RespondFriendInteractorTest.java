@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
+import entity.User;
 import java.util.ArrayList;
 import java.util.List;
-import models.User;
 import org.junit.jupiter.api.Test;
 
 /** Checks authentication, validation, and persistence for the Respond Friend use case. */

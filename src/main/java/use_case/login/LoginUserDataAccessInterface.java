@@ -1,6 +1,6 @@
 package use_case.login;
 
-import models.User;
+import entity.User;
 
 /**
  * Storage operations required for authentication.

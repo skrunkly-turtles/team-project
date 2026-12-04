@@ -1,6 +1,6 @@
 package use_case.profile;
 
-import models.User;
+import entity.User;
 
 /**
  * Narrow account-existence check needed for profile display.

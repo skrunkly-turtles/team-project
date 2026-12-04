@@ -3,10 +3,10 @@ package data_access.supabase;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import entity.Pin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import models.Pin;
 import use_case.friend_profile.FriendProfile;
 import use_case.friend_profile.FriendProfileGateway;
 

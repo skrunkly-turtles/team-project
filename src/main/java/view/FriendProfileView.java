@@ -1,5 +1,6 @@
 package view;
 
+import entity.Pin;
 import interface_adapter.friend_profile.FriendProfileController;
 import interface_adapter.friend_profile.FriendProfileViewModel;
 import java.awt.BorderLayout;
@@ -13,7 +14,6 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-import models.Pin;
 import use_case.friend_profile.FriendProfile;
 
 /**

@@ -1,8 +1,8 @@
 package interface_adapter.reader;
 
 import interface_adapter.ViewModel;
-import use_case.lookup.SearchInBookOutputBoundary;
-import use_case.lookup.SearchInBookOutputData;
+import use_case.search_in_book.SearchInBookOutputBoundary;
+import use_case.search_in_book.SearchInBookOutputData;
 
 /** Presenter that turns the search in book result into view state. */
 public class SearchInBookPresenter implements SearchInBookOutputBoundary {

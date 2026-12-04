@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.CommonUserFactory;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import models.CommonUserFactory;
 import org.junit.jupiter.api.Test;
 
 /** Exercises persistent account creation and password changes after reopening the DAO. */

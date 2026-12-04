@@ -1,8 +1,8 @@
 package data_access;
 
+import entity.User;
 import java.util.ArrayList;
 import java.util.Objects;
-import models.User;
 import use_case.account_settings.AccountSettings;
 import use_case.account_settings.AccountSettingsGateway;
 import use_case.friend_profile.FriendProfile;

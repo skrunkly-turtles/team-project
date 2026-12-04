@@ -4,17 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.Book;
 import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
 import interface_adapter.reader.LookUpBookPresenter;
 import interface_adapter.reader.LookUpBookState;
 import interface_adapter.reader.ReaderState;
 import java.util.ArrayList;
 import java.util.List;
-import models.Book;
 import org.junit.jupiter.api.Test;
-import use_case.lookup.LookUpBookOutputData;
-import use_case.lookup.LookUpBookReaderData;
-import view.ViewNames;
+import use_case.lookup_book.LookUpBookOutputData;
+import use_case.lookup_book.LookUpBookReaderData;
 
 class LookUpBookPresenterTest {
     private static final String PRIDE_ID = "prideprejudice00aust";

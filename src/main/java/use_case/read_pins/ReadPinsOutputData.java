@@ -1,8 +1,8 @@
 package use_case.read_pins;
 
+import entity.Pin.PinData;
 import java.util.ArrayList;
 import java.util.List;
-import models.Pin.PinData;
 
 /**
  * The pins the signed-in user is allowed to see.

@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
+import entity.Book;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin;
+import entity.User;
 import java.util.ArrayList;
 import java.util.List;
-import models.Book;
-import models.Coordinate;
-import models.Passage;
-import models.Pin;
-import models.User;
 import org.junit.jupiter.api.Test;
 
 /** Checks the access rules and contents for the Read Pins use case. */

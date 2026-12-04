@@ -1,5 +1,6 @@
 package view;
 
+import entity.Pin.PinData;
 import interface_adapter.edit_pin.EditPinController;
 import interface_adapter.edit_pin.EditPinState;
 import java.awt.BorderLayout;
@@ -18,7 +19,6 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import models.Pin.PinData;
 
 /**
  * Modal form for editing one of the signed-in user's own pins.

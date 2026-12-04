@@ -5,16 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.Book;
 import java.util.ArrayList;
 import java.util.List;
-import models.Book;
 import org.junit.jupiter.api.Test;
-import use_case.lookup.LookUpBookDataAccessInterface;
-import use_case.lookup.LookUpBookInputData;
-import use_case.lookup.LookUpBookInteractor;
-import use_case.lookup.LookUpBookOutputBoundary;
-import use_case.lookup.LookUpBookOutputData;
-import use_case.lookup.LookUpBookReaderData;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookInputData;
+import use_case.lookup_book.LookUpBookInteractor;
+import use_case.lookup_book.LookUpBookOutputBoundary;
+import use_case.lookup_book.LookUpBookOutputData;
+import use_case.lookup_book.LookUpBookReaderData;
 
 class LookUpBookInteractorTest {
     private static class FakeDao implements LookUpBookDataAccessInterface {

@@ -1,7 +1,7 @@
 package use_case.edit_pin;
 
-import models.Pin;
-import models.User;
+import entity.Pin;
+import entity.User;
 
 /** Data access operations needed by the edit pin user use case. */
 public interface EditPinUserDataAccessInterface {

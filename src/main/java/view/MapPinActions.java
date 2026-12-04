@@ -1,5 +1,6 @@
 package view;
 
+import entity.Pin.PinData;
 import interface_adapter.delete_pin.DeletePinController;
 import interface_adapter.edit_pin.EditPinController;
 import interface_adapter.edit_pin.EditPinViewModel;
@@ -9,7 +10,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.swing.JOptionPane;
-import models.Pin.PinData;
 
 /**
  * Reuses profile pin dialogs and use cases from a map entry point.

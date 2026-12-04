@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
 import data_access.Pbkdf2PasswordHasher;
-import models.CommonUserFactory;
+import entity.CommonUserFactory;
 import org.junit.jupiter.api.Test;
 
 /** Checks authentication, validation, and persistence for the Change Password use case. */

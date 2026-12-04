@@ -1,6 +1,6 @@
 package use_case.signup;
 
-import models.User;
+import entity.User;
 
 /**
  * Storage operations needed by signup, not tied to any particular database.

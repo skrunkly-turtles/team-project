@@ -172,18 +172,18 @@ class MapAccountIntegrationTest {
     Path file = directory.resolve("saved-pins.json");
     data_access.JsonUserDataAccessObject accounts = new data_access.JsonUserDataAccessObject(file);
     String hash = new data_access.Pbkdf2PasswordHasher().hash("testpassword123");
-    models.Passage passage =
-        new models.Passage(new models.Book("Title", "Author", 2020), "Passage", 1);
-    models.Pin own = new models.Pin(1, "alice", new models.Coordinate(-79.3957, 43.6629),
+    entity.Passage passage =
+        new entity.Passage(new entity.Book("Title", "Author", 2020), "Passage", 1);
+    entity.Pin own = new entity.Pin(1, "alice", new entity.Coordinate(-79.3957, 43.6629),
         passage, "Own pin", false);
-    models.Pin publicPin = new models.Pin(2, "bob", new models.Coordinate(-79.3457, 43.6629),
+    entity.Pin publicPin = new entity.Pin(2, "bob", new entity.Coordinate(-79.3457, 43.6629),
         passage, "Public pin", true);
-    models.Pin restricted = new models.Pin(3, "bob", new models.Coordinate(-79.4457, 43.6629),
+    entity.Pin restricted = new entity.Pin(3, "bob", new entity.Coordinate(-79.4457, 43.6629),
         passage, "Friends-only pin", false);
     accounts.save(
-        new models.User("alice", hash, new ArrayList<>(List.of(own)), new ArrayList<>(),
+        new entity.User("alice", hash, new ArrayList<>(List.of(own)), new ArrayList<>(),
             new ArrayList<>(), false));
-    accounts.save(new models.User("bob", hash, new ArrayList<>(List.of(publicPin, restricted)),
+    accounts.save(new entity.User("bob", hash, new ArrayList<>(List.of(publicPin, restricted)),
         new ArrayList<>(), new ArrayList<>(), false));
     SwingUtilities.invokeAndWait(() -> {
       ViewManager screens = new AppBuilder().accountFile(file).mapboxToken("pk.test")
@@ -228,19 +228,19 @@ class MapAccountIntegrationTest {
   void readerSelectionCompletesThePinFlow() throws Exception {
     Path file = directory.resolve("reader-create.json");
     data_access.JsonUserDataAccessObject accounts = new data_access.JsonUserDataAccessObject(file);
-    accounts.save(new models.CommonUserFactory().create("reader",
+    accounts.save(new entity.CommonUserFactory().create("reader",
         new data_access.Pbkdf2PasswordHasher().hash("testpassword123")));
-    models.Book book = new models.Book("Selected title", "Selected author", 2020, "book-id");
+    entity.Book book = new entity.Book("Selected title", "Selected author", 2020, "book-id");
     book.setText("word ".repeat(251));
-    use_case.lookup.LookUpBookDataAccessInterface provider =
-        new use_case.lookup.LookUpBookDataAccessInterface() {
+    use_case.lookup_book.LookUpBookDataAccessInterface provider =
+        new use_case.lookup_book.LookUpBookDataAccessInterface() {
       /** Returns a known book without internet access. */
-      public List<models.Book> searchByTitle(String query) {
+      public List<entity.Book> searchByTitle(String query) {
         return List.of(book);
       }
 
       /** Returns the text used by both the reader and selection validator. */
-      public models.Book getById(String id) {
+      public entity.Book getById(String id) {
         return book;
       }
     };
@@ -289,7 +289,7 @@ class MapAccountIntegrationTest {
           .findFirst().orElseThrow().doClick(0);
       click(details, "Create Pin");
     });
-    models.Pin saved = new data_access.JsonUserDataAccessObject(file).get("reader").getPins()
+    entity.Pin saved = new data_access.JsonUserDataAccessObject(file).get("reader").getPins()
         .get(0);
     assertEquals("Selected title", saved.getPassage().getBook().getTitle());
     assertEquals("Selected author", saved.getPassage().getBook().getAuthor());
@@ -316,7 +316,7 @@ class MapAccountIntegrationTest {
   void completedPassageCanSaveAndAnOldCompletionCannotReviveTheDraft() throws Exception {
     Path file = directory.resolve("create-ui.json");
     data_access.JsonUserDataAccessObject accounts = new data_access.JsonUserDataAccessObject(file);
-    accounts.save(new models.CommonUserFactory().create("creator",
+    accounts.save(new entity.CommonUserFactory().create("creator",
         new data_access.Pbkdf2PasswordHasher().hash("testpassword123")));
     SwingUtilities.invokeAndWait(() -> {
       ViewManager screens = new AppBuilder().accountFile(file).mapboxToken("pk.test")
@@ -366,7 +366,7 @@ class MapAccountIntegrationTest {
       Container profile = visibleScreen(screens);
       assertTrue(fields(profile, javax.swing.JList.class).stream().anyMatch(list ->
           list.getModel().getSize() == 1
-              && list.getModel().getElementAt(0) instanceof models.Pin.PinData));
+              && list.getModel().getElementAt(0) instanceof entity.Pin.PinData));
     });
   }
 
@@ -375,7 +375,7 @@ class MapAccountIntegrationTest {
   void storageErrorKeepsDetailsAvailableForRetry() throws Exception {
     Path file = directory.resolve("retry-ui.json");
     var accounts = new data_access.JsonUserDataAccessObject(file);
-    accounts.save(new models.CommonUserFactory().create("retryuser",
+    accounts.save(new entity.CommonUserFactory().create("retryuser",
         new data_access.Pbkdf2PasswordHasher().hash("testpassword123")));
     ViewManager[] screens = new ViewManager[1];
     SwingUtilities.invokeAndWait(() -> {
@@ -411,7 +411,7 @@ class MapAccountIntegrationTest {
   }
 
   /** Renders overlays alone so marker assertions never fetch external map imagery. */
-  private static boolean hasSavedMarker(JXMapViewer viewer, models.Coordinate coordinate) {
+  private static boolean hasSavedMarker(JXMapViewer viewer, entity.Coordinate coordinate) {
     java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(
         800, 600, java.awt.image.BufferedImage.TYPE_INT_ARGB);
     java.awt.Graphics2D graphics = image.createGraphics();

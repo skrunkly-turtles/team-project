@@ -1,7 +1,7 @@
 package use_case.friend_profile;
 
+import entity.User;
 import java.util.Objects;
-import models.User;
 import use_case.profile.ProfileUserDataAccessInterface;
 import use_case.session.CurrentUserSession;
 

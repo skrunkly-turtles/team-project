@@ -1,11 +1,11 @@
 package data_access;
 
+import entity.Book;
+import entity.Passage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import models.Book;
-import models.Passage;
-import use_case.lookup.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
 import use_case.select_passage.SelectPassageDataAccessInterface;
 
 /**

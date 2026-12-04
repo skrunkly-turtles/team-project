@@ -1,7 +1,7 @@
 package interface_adapter.reader;
 
-import use_case.lookup.SearchInBookInputBoundary;
-import use_case.lookup.SearchInBookInputData;
+import use_case.search_in_book.SearchInBookInputBoundary;
+import use_case.search_in_book.SearchInBookInputData;
 
 /** Controller that passes search in book requests from the view to the use case. */
 public class SearchInBookController {

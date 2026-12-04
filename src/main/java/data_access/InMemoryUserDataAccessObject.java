@@ -1,11 +1,11 @@
 package data_access;
 
+import entity.Pin;
+import entity.User;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import models.Pin;
-import models.User;
 import use_case.add_friend.AddFriendUserDataAccessInterface;
 import use_case.change_password.ChangePasswordUserDataAccessInterface;
 import use_case.create_pin.CreatePinDataAccessInterface;

@@ -1,10 +1,10 @@
 package use_case.edit_pin;
 
-import models.Book;
-import models.Coordinate;
-import models.Passage;
-import models.Pin;
-import models.User;
+import entity.Book;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin;
+import entity.User;
 import use_case.session.CurrentUserSession;
 
 /**

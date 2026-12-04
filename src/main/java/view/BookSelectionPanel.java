@@ -2,6 +2,7 @@ package view;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
 import interface_adapter.reader.LookUpBookController;
 import interface_adapter.reader.LookUpBookPresenter;
 import interface_adapter.reader.LookUpBookState;
@@ -16,8 +17,8 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import use_case.lookup.LookUpBookDataAccessInterface;
-import use_case.lookup.LookUpBookInteractor;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookInteractor;
 import use_case.pin_details.SelectedPassage;
 import use_case.select_location.SelectedLocation;
 
@@ -110,7 +111,7 @@ public final class BookSelectionPanel extends JPanel {
                             new data_access.InMemoryPassageDataAccessObject(library),
                                 selectionOutput));
             var searchController = new interface_adapter.reader.SearchInBookController(
-                    new use_case.lookup.SearchInBookInteractor(
+                    new use_case.search_in_book.SearchInBookInteractor(
                             new interface_adapter.reader.SearchInBookPresenter(readerModel)));
             libraryCards.add(new LookUpBookView(controller, searchModel), ViewNames.LOOKUP_VIEW);
             libraryCards.add(

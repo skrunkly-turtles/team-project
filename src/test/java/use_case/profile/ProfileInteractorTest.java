@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
-import models.CommonUserFactory;
+import entity.CommonUserFactory;
 import org.junit.jupiter.api.Test;
 
 /** Verifies that the general profile is restricted to the authenticated user. */

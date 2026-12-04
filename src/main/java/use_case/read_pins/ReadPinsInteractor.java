@@ -1,13 +1,13 @@
 package use_case.read_pins;
 
+import entity.Book;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin;
+import entity.User;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import models.Book;
-import models.Coordinate;
-import models.Passage;
-import models.Pin;
-import models.User;
 import use_case.session.CurrentUserSession;
 
 /**

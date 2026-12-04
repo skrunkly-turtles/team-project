@@ -1,8 +1,8 @@
 package interface_adapter.read_pins;
 
+import entity.Pin.PinData;
 import java.util.ArrayList;
 import java.util.List;
-import models.Pin.PinData;
 
 /**
  * Immutable display state for the pins list.

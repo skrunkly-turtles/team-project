@@ -1,9 +1,9 @@
 package use_case.signup;
 
+import entity.CommonUserFactory;
+import entity.User;
+import entity.UserFactory;
 import java.util.regex.Pattern;
-import models.CommonUserFactory;
-import models.User;
-import models.UserFactory;
 import use_case.security.PasswordHasher;
 
 /**

@@ -1,9 +1,9 @@
 package data_access;
 
+import entity.Pin;
+import entity.User;
 import java.util.ArrayList;
 import java.util.List;
-import models.Pin;
-import models.User;
 
 /**
  * Adapter delegating the shared storage contract to the existing JSON DAO.

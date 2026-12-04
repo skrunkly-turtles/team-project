@@ -1,7 +1,7 @@
 package use_case.select_passage;
 
-import models.Book;
-import models.Passage;
+import entity.Book;
+import entity.Passage;
 
 /** Interactor that implements the select passage use case. */
 public class SelectPassageInteractor implements SelectPassageInputBoundary {

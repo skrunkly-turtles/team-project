@@ -1,5 +1,6 @@
 package view;
 
+import entity.Pin.PinData;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dialog;
@@ -15,7 +16,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
-import models.Pin.PinData;
 
 /**
  * Modal dialog showing everything stored on one pin.

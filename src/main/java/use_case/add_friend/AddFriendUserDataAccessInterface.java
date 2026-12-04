@@ -1,6 +1,6 @@
 package use_case.add_friend;
 
-import models.User;
+import entity.User;
 
 /** Data access operations needed by the add friend user use case. */
 public interface AddFriendUserDataAccessInterface {

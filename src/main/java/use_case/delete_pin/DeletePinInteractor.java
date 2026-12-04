@@ -1,7 +1,7 @@
 package use_case.delete_pin;
 
-import models.Pin;
-import models.User;
+import entity.Pin;
+import entity.User;
 import use_case.session.CurrentUserSession;
 
 /** Interactor that implements the delete pin use case. */
