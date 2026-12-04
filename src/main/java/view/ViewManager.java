@@ -9,11 +9,14 @@ import interface_adapter.ViewManagerModel;
 
 /** Replaces one Swing screen with another when the view manager model changes. */
 public final class ViewManager extends JPanel implements PropertyChangeListener {
+    static { Theme.install(); }
+
     private final CardLayout cards = new CardLayout();
 
     /** Connects a CardLayout to the observable navigation model. */
     public ViewManager(ViewManagerModel viewManager) {
         setLayout(cards);
+        setBackground(Theme.BACKGROUND);
         viewManager.addPropertyChangeListener(this);
     }
 

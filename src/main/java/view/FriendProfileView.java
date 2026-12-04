@@ -19,39 +19,56 @@ import use_case.friend_profile.FriendProfile;
 
 /** Read-only friend profile with avatar, bio and currently shared passages. */
 public final class FriendProfileView extends JPanel {
+  static { Theme.install(); }
+
   private final JLabel avatar = new JLabel("No photo", JLabel.CENTER);
   private final JLabel identity = new JLabel("", JLabel.LEFT);
   private final JTextArea bio = new JTextArea();
   private final DefaultListModel<String> sharedPins = new DefaultListModel<>();
 
   public FriendProfileView(FriendProfileController controller, FriendProfileViewModel model) {
+    Theme.page(this);
     setLayout(new BorderLayout(18, 14));
     setBorder(BorderFactory.createEmptyBorder(24, 35, 24, 35));
     JPanel header = new JPanel(new BorderLayout());
-    JButton back = new JButton("Back to my profile");
+    header.setOpaque(false);
+    JButton back = Theme.ghost(new JButton("Back to my profile"));
     back.addActionListener(e -> controller.backToProfile());
     header.add(back, BorderLayout.WEST);
-    header.add(new JLabel("Friend Profile", JLabel.RIGHT), BorderLayout.EAST);
+    header.add(Theme.asTitle(new JLabel("Friend Profile", JLabel.RIGHT)), BorderLayout.EAST);
     add(header, BorderLayout.NORTH);
 
     JPanel central = new JPanel(new BorderLayout(15, 12));
-    JPanel information = new JPanel(new BorderLayout(16, 8));
+    central.setOpaque(false);
+    JPanel information = new Theme.Card(new BorderLayout(16, 8), 16);
     avatar.setPreferredSize(new Dimension(90, 90));
+    avatar.setOpaque(true);
+    avatar.setBackground(Theme.PRIMARY_SOFT);
+    avatar.setForeground(Theme.MUTED);
+    avatar.setFont(Theme.SMALL);
+    avatar.setBorder(new Theme.RoundedBorder(Theme.BORDER, 16));
     information.add(avatar, BorderLayout.WEST);
-    identity.setFont(identity.getFont().deriveFont(Font.BOLD, 19f));
+    identity.setFont(Theme.SUBHEADING.deriveFont(Font.BOLD, 20f));
+    identity.setForeground(Theme.TEXT);
     information.add(identity, BorderLayout.CENTER);
     central.add(information, BorderLayout.NORTH);
     JPanel middle = new JPanel(new BorderLayout(8, 8));
+    middle.setOpaque(false);
     bio.setEditable(false);
     bio.setOpaque(false);
+    bio.setBackground(new java.awt.Color(0, 0, 0, 0));   // Nimbus still paints a white box otherwise
+    bio.setBorder(BorderFactory.createEmptyBorder(4, 2, 4, 2));
     bio.setLineWrap(true);
     bio.setWrapStyleWord(true);
     bio.setRows(3);
+    bio.setFont(Theme.BODY);
+    bio.setForeground(Theme.MUTED);
     middle.add(bio, BorderLayout.NORTH);
     JPanel pins = new JPanel(new BorderLayout(6, 6));
-    pins.setBorder(BorderFactory.createTitledBorder("Shared pins"));
-    JList<String> list = new JList<>(sharedPins);
-    pins.add(new JScrollPane(list), BorderLayout.CENTER);
+    pins.setOpaque(false);
+    pins.setBorder(Theme.titled("Shared pins"));
+    JList<String> list = Theme.list(new JList<>(sharedPins));
+    pins.add(Theme.scroll(new JScrollPane(list)), BorderLayout.CENTER);
     middle.add(pins, BorderLayout.CENTER);
     central.add(middle, BorderLayout.CENTER);
     add(central, BorderLayout.CENTER);

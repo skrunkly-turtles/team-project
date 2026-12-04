@@ -4,6 +4,7 @@ import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginState;
 import interface_adapter.login.LoginViewModel;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.beans.PropertyChangeEvent;
@@ -18,10 +19,12 @@ import javax.swing.JTextField;
 
 /** Login uses username locally and verified email in Supabase mode. */
 public final class LoginView extends JPanel implements PropertyChangeListener {
+  static { Theme.install(); }
+
   private final LoginController controller;
-  private final JTextField usernameField = new JTextField(20);
-  private final JPasswordField passwordField = new JPasswordField(20);
-  private final JLabel status = new JLabel(" ");
+  private final JTextField usernameField = Theme.field(new JTextField(20));
+  private final JPasswordField passwordField = Theme.field(new JPasswordField(20));
+  private final JLabel status = Theme.asStatus(new JLabel(" "));
 
   public LoginView(LoginController controller, LoginViewModel viewModel) {
     this(controller, viewModel, false);
@@ -30,29 +33,31 @@ public final class LoginView extends JPanel implements PropertyChangeListener {
   public LoginView(LoginController controller, LoginViewModel viewModel, boolean online) {
     this.controller = controller;
     viewModel.addPropertyChangeListener(this);
-    setLayout(new BorderLayout(8, 8));
-    setBorder(BorderFactory.createEmptyBorder(40, 50, 40, 50));
-    JLabel heading = new JLabel("Passage Map — Log in");
-    heading.setHorizontalAlignment(JLabel.CENTER);
-    add(heading, BorderLayout.NORTH);
+    setLayout(new BorderLayout());
 
-    JPanel fields = new JPanel(new GridLayout(2, 2, 10, 12));
-    fields.add(new JLabel(online ? "Email:" : "Username:"));
-    fields.add(usernameField);
-    fields.add(new JLabel("Password:"));
-    fields.add(passwordField);
-    JPanel loginForm = new JPanel(new BorderLayout(0, 4));
-    loginForm.add(fields, BorderLayout.CENTER);
+    Theme.Card card = new Theme.Card(new BorderLayout(0, 16), 30);
+    JPanel header = new JPanel(new BorderLayout(0, 2));
+    header.setOpaque(false);
+    header.add(Theme.brand(), BorderLayout.NORTH);
+    header.add(Theme.title("Log in"), BorderLayout.CENTER);
+    card.add(header, BorderLayout.NORTH);
+
+    JPanel loginForm = new JPanel(new BorderLayout(0, 8));
+    loginForm.setOpaque(false);
+    loginForm.add(Theme.form(online ? "Email" : "Username", usernameField,
+        "Password", passwordField), BorderLayout.CENTER);
     JPanel passwordOptions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    passwordOptions.setOpaque(false);
     passwordOptions.add(PasswordVisibility.make(passwordField));
     loginForm.add(passwordOptions, BorderLayout.SOUTH);
-    add(loginForm, BorderLayout.CENTER);
+    card.add(loginForm, BorderLayout.CENTER);
 
-    JPanel footer = new JPanel(new BorderLayout());
-    status.setHorizontalAlignment(JLabel.CENTER);
+    JPanel footer = new JPanel(new BorderLayout(0, 8));
+    footer.setOpaque(false);
     footer.add(status, BorderLayout.NORTH);
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
-    JButton loginButton = new JButton("Log in");
+    JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 8));
+    buttons.setOpaque(false);
+    JButton loginButton = Theme.primary(new JButton("Log in"));
     JButton signupButton = new JButton("Create account");
     loginButton.addActionListener(event -> submit());
     passwordField.addActionListener(event -> submit());
@@ -60,12 +65,14 @@ public final class LoginView extends JPanel implements PropertyChangeListener {
     buttons.add(loginButton);
     buttons.add(signupButton);
     if (online) {
-      JButton forgotButton = new JButton("Forgot password?");
+      JButton forgotButton = Theme.ghost(new JButton("Forgot password?"));
       forgotButton.addActionListener(event -> controller.showPasswordRecovery());
       buttons.add(forgotButton);
     }
-    footer.add(buttons, BorderLayout.SOUTH);
-    add(footer, BorderLayout.SOUTH);
+    footer.add(buttons, BorderLayout.CENTER);
+    card.add(footer, BorderLayout.SOUTH);
+    card.setPreferredSize(new Dimension(420, card.getPreferredSize().height));
+    add(Theme.centered(card), BorderLayout.CENTER);
   }
 
   private void submit() {
@@ -81,6 +88,6 @@ public final class LoginView extends JPanel implements PropertyChangeListener {
   @Override
   public void propertyChange(PropertyChangeEvent event) {
     LoginState state = (LoginState) event.getNewValue();
-    status.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
+    Theme.message(status, state.getMessage());
   }
 }

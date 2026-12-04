@@ -25,8 +25,10 @@ import view.ViewNames;
  * Library components are reused from #37.
  */
 public final class BookSelectionPanel extends JPanel {
+  static { Theme.install(); }
+
   private final Supplier<LookUpBookDataAccessInterface> libraryFactory;
-  private final JLabel locationLabel = new JLabel();
+  private final JLabel locationLabel = Theme.asMuted(new JLabel());
   private JPanel libraryCards;
   private final java.util.function.Consumer<use_case.pin_details.SelectedPassage> onSelected;
 
@@ -47,17 +49,29 @@ public final class BookSelectionPanel extends JPanel {
     super(new BorderLayout(8, 8));
     this.onSelected = Objects.requireNonNull(onSelected, "onSelected");
     this.libraryFactory = Objects.requireNonNull(libraryFactory, "libraryFactory");
-    JPanel header = new JPanel(new BorderLayout());
-    header.add(new JLabel("Choose a book and select a passage (up to 250 words)"), BorderLayout.NORTH);
-    header.add(locationLabel, BorderLayout.CENTER);
-    JPanel actions = new JPanel();
+    Theme.page(this);
+    setLayout(new BorderLayout(0, 0));
+    JPanel header = new JPanel(new BorderLayout(12, 4));
+    header.setOpaque(true);
+    header.setBackground(Theme.SURFACE);
+    header.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+        javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
+        javax.swing.BorderFactory.createEmptyBorder(12, 20, 12, 20)));
+    JPanel words = new JPanel(new BorderLayout(0, 2));
+    words.setOpaque(false);
+    words.add(Theme.asSubheading(new JLabel("Choose a book and select a passage (up to 250 words)")),
+        BorderLayout.NORTH);
+    words.add(locationLabel, BorderLayout.CENTER);
+    header.add(words, BorderLayout.CENTER);
+    JPanel actions = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+    actions.setOpaque(false);
     JButton back = new JButton("Back to location");
-    JButton cancel = new JButton("Cancel Add Pin");
+    JButton cancel = Theme.danger(new JButton("Cancel Add Pin"));
     back.addActionListener(event -> onBack.run());
     cancel.addActionListener(event -> onCancel.run());
     actions.add(back);
     actions.add(cancel);
-    header.add(actions, BorderLayout.SOUTH);
+    header.add(actions, BorderLayout.EAST);
     add(header, BorderLayout.NORTH);
   }
 

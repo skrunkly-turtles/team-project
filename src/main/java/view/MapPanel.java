@@ -23,6 +23,8 @@ import org.jxmapviewer.viewer.GeoPosition;
 
 /** Displays Mapbox imagery with drag, wheel, and button navigation. */
 public class MapPanel extends JPanel {
+    static { Theme.install(); }
+
     private final JXMapViewer mapViewer;
     /**
      * Builds the interactive map, or setup instructions when no token is supplied.
@@ -33,8 +35,12 @@ public class MapPanel extends JPanel {
         super(new BorderLayout());
         if (tileFactory == null) {
             mapViewer = null;
-            add(new JLabel("<html>Mapbox setup required.<br>Set MAPBOX_ACCESS_TOKEN "
-                    + "in your IntelliJ run configuration, then restart.</html>"), BorderLayout.CENTER);
+            JLabel setup = new JLabel("<html><div style='text-align:center'>Mapbox setup required.<br>"
+                    + "Set MAPBOX_ACCESS_TOKEN in your IntelliJ run configuration, then restart.</div></html>",
+                    javax.swing.SwingConstants.CENTER);
+            Theme.asSubheading(setup);
+            setup.setForeground(Theme.MUTED);
+            add(setup, BorderLayout.CENTER);
             return;
         }
         mapViewer = new JXMapViewer();
@@ -50,16 +56,22 @@ public class MapPanel extends JPanel {
         mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursor(mapViewer));
         add(mapViewer, BorderLayout.CENTER);
 
-        JPanel controls = new JPanel();
+        JPanel controls = new Theme.Card(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 8, 0), 6);
         JButton zoomIn = new JButton("+");
+        zoomIn.setPreferredSize(new java.awt.Dimension(38, 34));
+        zoomIn.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        zoomIn.setFont(Theme.HEADING.deriveFont(18f));
         zoomIn.setToolTipText("Zoom in");
         zoomIn.addActionListener(event -> mapViewer.setZoom(Math.max(tileFactory.getInfo().getMinimumZoomLevel(), mapViewer.getZoom() - 1)));
         JButton zoomOut = new JButton("−");
+        zoomOut.setPreferredSize(new java.awt.Dimension(38, 34));
+        zoomOut.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        zoomOut.setFont(Theme.HEADING.deriveFont(18f));
         zoomOut.setToolTipText("Zoom out");
         zoomOut.addActionListener(event -> mapViewer.setZoom(Math.min(tileFactory.getInfo().getMaximumZoomLevel(), mapViewer.getZoom() + 1)));
         controls.add(zoomIn);
         controls.add(zoomOut);
-        controls.add(new JLabel("Drag to move | Scroll to zoom"));
+        controls.add(Theme.asMuted(new JLabel("Drag to move | Scroll to zoom")));
         // Keep the controls above the map at its bottom-right edge as it resizes.
         mapViewer.setLayout(new GridBagLayout());
         GridBagConstraints controlPosition = new GridBagConstraints();
@@ -69,6 +81,8 @@ public class MapPanel extends JPanel {
         controlPosition.insets = new Insets(12, 12, 12, 12);
         mapViewer.add(controls, controlPosition);
         JPanel attribution = new JPanel(new BorderLayout());
+        attribution.setOpaque(true);
+        attribution.setBackground(Theme.SURFACE);
         attribution.add(new JLabel(new ImageIcon(
                 MapPanel.class.getResource("/mapbox-logo.png"))), BorderLayout.WEST);
         JEditorPane credits = new JEditorPane("text/html",

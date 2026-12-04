@@ -17,6 +17,8 @@ import models.Pin.PinData;
 
 /** Modal dialog showing everything stored on one pin. */
 public final class PinDetailsDialogue {
+    static { Theme.install(); }
+
     private PinDetailsDialogue() { }
 
     public static void show(Component parent, PinData pin) {
@@ -40,7 +42,7 @@ public final class PinDetailsDialogue {
         JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(parent),
                 "Pin #" + pin.id(), Dialog.ModalityType.APPLICATION_MODAL);
 
-        JPanel facts = new JPanel(new GridLayout(0, 2, 8, 6));
+        JPanel facts = new Theme.Card(new GridLayout(0, 2, 8, 6), 14);
         addRow(facts, "Created by", "@" + pin.owner());
         addRow(facts, "Visibility", pin.visible() ? "Public" : "Friends only");
         addRow(facts, "Book", pin.passage().getBook().getTitle());
@@ -51,10 +53,11 @@ public final class PinDetailsDialogue {
         addRow(facts, "Longitude", String.valueOf(pin.coordinate().getLongitude()));
 
         JPanel texts = new JPanel(new GridLayout(0, 1, 0, 8));
+        texts.setOpaque(false);
         texts.add(makeTextArea("Description", pin.description()));
         texts.add(makeTextArea("Passage", pin.passage().getText()));
         if (pin.imagePath() != null) {
-            JLabel photo = new JLabel("Loading photo…", JLabel.CENTER);
+            JLabel photo = Theme.asMuted(new JLabel("Loading photo…", JLabel.CENTER));
             texts.add(photo);
             new javax.swing.SwingWorker<java.awt.image.BufferedImage, Void>() {
                 /** Reads the bounded local photo away from Swing's event thread. */
@@ -73,9 +76,10 @@ public final class PinDetailsDialogue {
 
         JButton close = new JButton("Close");
         close.addActionListener(event -> dialog.dispose());
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        buttons.setOpaque(false);
         if (onEdit != null) {
-            JButton edit = new JButton("Edit");
+            JButton edit = Theme.primary(new JButton("Edit"));
             edit.addActionListener(event -> {
                 dialog.dispose();
                 onEdit.run();
@@ -83,7 +87,7 @@ public final class PinDetailsDialogue {
             buttons.add(edit);
         }
         if (onDelete != null) {
-            JButton delete = new JButton("Delete");
+            JButton delete = Theme.danger(new JButton("Delete"));
             delete.addActionListener(event -> {
                 dialog.dispose();
                 onDelete.run();
@@ -92,7 +96,7 @@ public final class PinDetailsDialogue {
         }
         buttons.add(close);
 
-        JPanel content = new JPanel(new BorderLayout(10, 10));
+        JPanel content = Theme.page(new JPanel(new BorderLayout(10, 10)));
         content.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         content.add(facts, BorderLayout.NORTH);
         content.add(texts, BorderLayout.CENTER);
@@ -106,8 +110,8 @@ public final class PinDetailsDialogue {
 
     /** Adds a label and value pair to the facts grid. */
     private static void addRow(JPanel panel, String label, String value) {
-        panel.add(new JLabel(label + ":"));
-        panel.add(new JLabel(value));
+        panel.add(Theme.asMuted(new JLabel(label)));
+        panel.add(Theme.asCaption(new JLabel(value)));
     }
 
     /** Builds a read-only, wrapping, scrollable text box with a titled border. */
@@ -116,8 +120,12 @@ public final class PinDetailsDialogue {
         area.setEditable(false);
         area.setLineWrap(true);
         area.setWrapStyleWord(true);
+        area.setFont("Passage".equals(title) ? Theme.READER.deriveFont(15f) : Theme.BODY);
+        area.setBackground("Passage".equals(title) ? Theme.PAPER : Theme.SURFACE);
+        area.setMargin(new java.awt.Insets(6, 10, 6, 10));
         JScrollPane scroll = new JScrollPane(area);
-        scroll.setBorder(BorderFactory.createTitledBorder(title));
+        scroll.setBorder(Theme.titled(title));
+        scroll.setOpaque(false);
         return scroll;
     }
 }

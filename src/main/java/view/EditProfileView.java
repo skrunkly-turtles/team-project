@@ -22,37 +22,51 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 /** Edit the current account's optional display name, bio and profile photo. */
 public final class EditProfileView extends JPanel {
+  static { Theme.install(); }
+
   private final AccountSettingsController controller;
-  private final JTextField displayName = new JTextField(28);
+  private final JTextField displayName = Theme.field(new JTextField(28));
   private final JTextArea bio = new JTextArea(4, 28);
   private final JLabel photo = new JLabel("No photo", JLabel.CENTER);
-  private final JLabel status = new JLabel(" ", JLabel.CENTER);
+  private final JLabel status = Theme.asStatus(new JLabel(" ", JLabel.CENTER));
   private boolean dirty;
   private boolean syncing;
 
   public EditProfileView(AccountSettingsController controller, AccountSettingsViewModel model) {
     this.controller = controller;
-    setLayout(new BorderLayout(14, 14));
-    setBorder(BorderFactory.createEmptyBorder(28, 38, 28, 38));
-    JLabel title = new JLabel("Edit Profile");
-    title.setFont(title.getFont().deriveFont(23f));
-    add(title, BorderLayout.NORTH);
+    setLayout(new BorderLayout());
+    Theme.Card card = new Theme.Card(new BorderLayout(0, 14), 28);
+    JPanel header = new JPanel(new BorderLayout(0, 2));
+    header.setOpaque(false);
+    header.add(Theme.brand(), BorderLayout.NORTH);
+    header.add(Theme.title("Edit Profile"), BorderLayout.CENTER);
+    card.add(header, BorderLayout.NORTH);
+    photo.setOpaque(true);
+    photo.setBackground(Theme.PRIMARY_SOFT);
+    photo.setForeground(Theme.MUTED);
+    photo.setFont(Theme.SMALL);
+    photo.setBorder(new Theme.RoundedBorder(Theme.BORDER, 16));
+    bio.setFont(Theme.BODY);
+    bio.setForeground(Theme.TEXT);
+    bio.setMargin(new Insets(8, 10, 8, 10));
 
     JPanel fields = new JPanel(new GridBagLayout());
+    fields.setOpaque(false);
     GridBagConstraints c = new GridBagConstraints();
     c.gridx = 0; c.gridy = 0; c.weightx = 1;
     c.anchor = GridBagConstraints.WEST; c.fill = GridBagConstraints.HORIZONTAL;
     c.insets = new Insets(4, 5, 8, 5);
-    fields.add(new JLabel("Display name (up to 60 characters)"), c);
+    fields.add(Theme.caption("Display name (up to 60 characters)"), c);
     c.gridy++; fields.add(displayName, c);
-    c.gridy++; fields.add(new JLabel("Bio (up to 280 characters)"), c);
+    c.gridy++; fields.add(Theme.caption("Bio (up to 280 characters)"), c);
     bio.setLineWrap(true);
     bio.setWrapStyleWord(true);
-    JScrollPane bioScroll = new JScrollPane(bio);
-    bioScroll.setPreferredSize(new Dimension(300, 86));
+    JScrollPane bioScroll = Theme.scroll(new JScrollPane(bio));
+    bioScroll.setPreferredSize(new Dimension(300, 112));
     c.gridy++; fields.add(bioScroll, c);
-    c.gridy++; fields.add(new JLabel("Profile picture"), c);
+    c.gridy++; fields.add(Theme.caption("Profile picture"), c);
     JPanel pictureRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 2));
+    pictureRow.setOpaque(false);
     photo.setPreferredSize(new Dimension(100, 100));
     pictureRow.add(photo);
     JButton choose = new JButton("Choose photo");
@@ -62,14 +76,16 @@ public final class EditProfileView extends JPanel {
     pictureRow.add(choose);
     pictureRow.add(remove);
     c.gridy++; fields.add(pictureRow, c);
-    add(fields, BorderLayout.CENTER);
+    card.add(fields, BorderLayout.CENTER);
 
-    JPanel footer = new JPanel(new BorderLayout());
+    JPanel footer = new JPanel(new BorderLayout(0, 6));
+    footer.setOpaque(false);
     footer.add(status, BorderLayout.NORTH);
-    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+    actions.setOpaque(false);
     JButton cancel = new JButton("Back to profile");
     cancel.addActionListener(event -> controller.showProfile());
-    JButton save = new JButton("Save profile");
+    JButton save = Theme.primary(new JButton("Save profile"));
     save.addActionListener(event -> {
       dirty = false;
       controller.saveProfile(displayName.getText(), bio.getText());
@@ -78,7 +94,8 @@ public final class EditProfileView extends JPanel {
     actions.add(cancel);
     actions.add(save);
     footer.add(actions, BorderLayout.SOUTH);
-    add(footer, BorderLayout.SOUTH);
+    card.add(footer, BorderLayout.SOUTH);
+    add(Theme.centeredPage(card), BorderLayout.CENTER);
 
     javax.swing.event.DocumentListener changed = new javax.swing.event.DocumentListener() {
       @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { markDirty(); }
@@ -111,7 +128,7 @@ public final class EditProfileView extends JPanel {
       }
     }
     AvatarRenderer.display(photo, state.details().avatarPng(), 88);
-    status.setText(state.message().isBlank() ? " " : state.message());
+    Theme.message(status, state.message());
   }
 
   private void choosePhoto() {

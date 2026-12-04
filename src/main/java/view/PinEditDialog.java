@@ -22,16 +22,18 @@ import models.Pin.PinData;
 
 /** Modal form for editing one of the signed-in user's own pins. */
 public final class PinEditDialog {
+    static { Theme.install(); }
+
     private final EditPinController controller;
-    private final JTextField name = new JTextField(20);
-    private final JTextField latitude = new JTextField(20);
-    private final JTextField longitude = new JTextField(20);
-    private final JTextField bookTitle = new JTextField(20);
-    private final JTextField author = new JTextField(20);
-    private final JTextField year = new JTextField(20);
+    private final JTextField name = Theme.field(new JTextField(20));
+    private final JTextField latitude = Theme.field(new JTextField(20));
+    private final JTextField longitude = Theme.field(new JTextField(20));
+    private final JTextField bookTitle = Theme.field(new JTextField(20));
+    private final JTextField author = Theme.field(new JTextField(20));
+    private final JTextField year = Theme.field(new JTextField(20));
     private final JTextArea description = new JTextArea(3, 20);
     private final JTextArea passage = new JTextArea(5, 20);
-    private final JLabel status = new JLabel(" ", SwingConstants.CENTER);
+    private final JLabel status = Theme.asStatus(new JLabel(" ", SwingConstants.CENTER));
     private JDialog dialog;
     private int pinId;
 
@@ -54,7 +56,8 @@ public final class PinEditDialog {
 
         dialog = new JDialog(SwingUtilities.getWindowAncestor(parent), "Edit pin #" + pin.id(),
                 Dialog.ModalityType.APPLICATION_MODAL);
-        JPanel fields = new JPanel(new GridLayout(0, 2, 8, 6));
+        JPanel fields = new JPanel(new GridLayout(0, 2, 10, 8));
+        fields.setOpaque(false);
         addRow(fields, "Latitude", latitude);
         addRow(fields, "Longitude", longitude);
         addRow(fields, "Book", bookTitle);
@@ -62,23 +65,26 @@ public final class PinEditDialog {
         addRow(fields, "Year", year);
 
         JPanel texts = new JPanel(new GridLayout(2, 1, 0, 8));
+        texts.setOpaque(false);
         texts.add(titled("Description", description));
         texts.add(titled("Passage", passage));
 
-        JButton save = new JButton("Save");
+        JButton save = Theme.primary(new JButton("Save"));
         save.addActionListener(event -> controller.execute(pinId, pin.owner(),
                 description.getText(), latitude.getText(), longitude.getText(), passage.getText(),
                 bookTitle.getText(), author.getText(), year.getText()));
         JButton cancel = new JButton("Cancel");
         cancel.addActionListener(event -> dialog.dispose());
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        buttons.add(save);
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        buttons.setOpaque(false);
         buttons.add(cancel);
+        buttons.add(save);
 
-        JPanel south = new JPanel(new BorderLayout());
+        JPanel south = new JPanel(new BorderLayout(0, 6));
+        south.setOpaque(false);
         south.add(status, BorderLayout.NORTH);
         south.add(buttons, BorderLayout.SOUTH);
-        JPanel content = new JPanel(new BorderLayout(10, 10));
+        JPanel content = Theme.page(new JPanel(new BorderLayout(10, 10)));
         content.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         content.add(fields, BorderLayout.NORTH);
         content.add(texts, BorderLayout.CENTER);
@@ -97,21 +103,24 @@ public final class PinEditDialog {
         if (state.isSuccess()) {
             dialog.dispose();
         } else {
-            status.setForeground(Color.RED);
-            status.setText(state.getMessage());
+            Theme.message(status, state.getMessage());
+            status.setForeground(Theme.DANGER);
         }
     }
 
     private static void addRow(JPanel panel, String label, JTextField field) {
-        panel.add(new JLabel(label + ":"));
+        panel.add(Theme.caption(label));
         panel.add(field);
     }
 
     private static JScrollPane titled(String title, JTextArea area) {
         area.setLineWrap(true);
         area.setWrapStyleWord(true);
+        area.setFont(Theme.BODY);
+        area.setMargin(new java.awt.Insets(6, 10, 6, 10));
         JScrollPane scroll = new JScrollPane(area);
-        scroll.setBorder(BorderFactory.createTitledBorder(title));
+        scroll.setBorder(Theme.titled(title));
+        scroll.setOpaque(false);
         return scroll;
     }
 }

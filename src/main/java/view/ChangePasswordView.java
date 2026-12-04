@@ -4,6 +4,7 @@ import interface_adapter.change_password.ChangePasswordController;
 import interface_adapter.change_password.ChangePasswordState;
 import interface_adapter.change_password.ChangePasswordViewModel;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.beans.PropertyChangeEvent;
@@ -17,40 +18,42 @@ import javax.swing.JPasswordField;
 
 /** A Java Swing form to change the current authenticated account's password. */
 public final class ChangePasswordView extends JPanel implements PropertyChangeListener {
+  static { Theme.install(); }
+
   private final ChangePasswordController controller;
-  private final JPasswordField currentPassword = new JPasswordField(20);
-  private final JPasswordField newPassword = new JPasswordField(20);
-  private final JPasswordField confirmPassword = new JPasswordField(20);
-  private final JLabel message = new JLabel(" ");
+  private final JPasswordField currentPassword = Theme.field(new JPasswordField(20));
+  private final JPasswordField newPassword = Theme.field(new JPasswordField(20));
+  private final JPasswordField confirmPassword = Theme.field(new JPasswordField(20));
+  private final JLabel message = Theme.asStatus(new JLabel(" "));
 
   /** Connects the form to its controller and observable UI state. */
   public ChangePasswordView(ChangePasswordController controller,
       ChangePasswordViewModel viewModel) {
     this.controller = controller;
     viewModel.addPropertyChangeListener(this);
-    setLayout(new BorderLayout(14, 14));
-    setBorder(BorderFactory.createEmptyBorder(35, 45, 35, 45));
-    JLabel title = new JLabel("Change Password");
-    title.setHorizontalAlignment(JLabel.CENTER);
-    add(title, BorderLayout.NORTH);
-    JPanel inputs = new JPanel(new GridLayout(3, 2, 12, 15));
-    inputs.add(new JLabel("Current password:"));
-    inputs.add(currentPassword);
-    inputs.add(new JLabel("New password:"));
-    inputs.add(newPassword);
-    inputs.add(new JLabel("Confirm new password:"));
-    inputs.add(confirmPassword);
-    JPanel inputArea = new JPanel(new BorderLayout(0, 5));
-    inputArea.add(inputs, BorderLayout.CENTER);
+    setLayout(new BorderLayout());
+    Theme.Card card = new Theme.Card(new BorderLayout(0, 16), 30);
+    JPanel header = new JPanel(new BorderLayout(0, 2));
+    header.setOpaque(false);
+    header.add(Theme.brand(), BorderLayout.NORTH);
+    header.add(Theme.title("Change Password"), BorderLayout.CENTER);
+    card.add(header, BorderLayout.NORTH);
+    JPanel inputArea = new JPanel(new BorderLayout(0, 8));
+    inputArea.setOpaque(false);
+    inputArea.add(Theme.form("Current password", currentPassword,
+        "New password", newPassword, "Confirm new password", confirmPassword),
+        BorderLayout.CENTER);
     JPanel passwordOptions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    passwordOptions.setOpaque(false);
     passwordOptions.add(PasswordVisibility.make(currentPassword, newPassword, confirmPassword));
     inputArea.add(passwordOptions, BorderLayout.SOUTH);
-    add(inputArea, BorderLayout.CENTER);
-    JPanel bottom = new JPanel(new BorderLayout());
-    message.setHorizontalAlignment(JLabel.CENTER);
+    card.add(inputArea, BorderLayout.CENTER);
+    JPanel bottom = new JPanel(new BorderLayout(0, 8));
+    bottom.setOpaque(false);
     bottom.add(message, BorderLayout.NORTH);
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
-    JButton save = new JButton("Update Password");
+    JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 8));
+    buttons.setOpaque(false);
+    JButton save = Theme.primary(new JButton("Update Password"));
     JButton cancel = new JButton("Cancel");
     save.addActionListener(event -> submit());
     cancel.addActionListener(event -> {
@@ -59,8 +62,10 @@ public final class ChangePasswordView extends JPanel implements PropertyChangeLi
     });
     buttons.add(save);
     buttons.add(cancel);
-    bottom.add(buttons, BorderLayout.SOUTH);
-    add(bottom, BorderLayout.SOUTH);
+    bottom.add(buttons, BorderLayout.CENTER);
+    card.add(bottom, BorderLayout.SOUTH);
+    card.setPreferredSize(new Dimension(420, card.getPreferredSize().height));
+    add(Theme.centeredPage(card), BorderLayout.CENTER);
   }
 
   /** Submits three credentials, then overwrites the temporary password arrays. */
@@ -89,6 +94,6 @@ public final class ChangePasswordView extends JPanel implements PropertyChangeLi
   @Override
   public void propertyChange(PropertyChangeEvent event) {
     ChangePasswordState state = (ChangePasswordState) event.getNewValue();
-    message.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
+    Theme.message(message, state.getMessage());
   }
 }

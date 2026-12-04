@@ -29,10 +29,12 @@ import models.Pin.PinData;
 
 /** Lists only the signed-in user's own pins by id; clicking one opens its details. */
 public final class PinView extends JPanel {
+    static { Theme.install(); }
+
     private final ReadPinsController controller;
     private final DefaultListModel<PinData> model = new DefaultListModel<>();
-    private final JList<PinData> list = new JList<>(model);
-    private final JLabel statusLabel = new JLabel(" ", SwingConstants.CENTER);
+    private final JList<PinData> list = Theme.list(new JList<>(model));
+    private final JLabel statusLabel = Theme.asMuted(new JLabel(" ", SwingConstants.CENTER));
     private final PinEditDialog editDialog;
     private final DeletePinController deleteController;
     private String currentUsername;
@@ -58,10 +60,11 @@ public final class PinView extends JPanel {
         this.currentUsername = profileModel.getState().getUsername();
         this.editDialog = new PinEditDialog(editController);
         this.deleteController = deleteController;
+        setOpaque(false);
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
 
-        list.setCellRenderer(new DefaultListCellRenderer() {
+        list.setCellRenderer(new Theme.RowRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> source, Object value,
                                                           int index, boolean selected, boolean focused) {
@@ -85,7 +88,7 @@ public final class PinView extends JPanel {
             }
         });
 
-        add(new JScrollPane(list), BorderLayout.CENTER);
+        add(Theme.scroll(new JScrollPane(list)), BorderLayout.CENTER);
         add(statusLabel, BorderLayout.SOUTH);
 
         pinsModel.addPropertyChangeListener(

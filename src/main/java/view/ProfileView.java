@@ -18,6 +18,7 @@ import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -38,18 +39,20 @@ import javax.swing.SwingConstants;
  * corresponding feature owners. This view does not implement their use cases.
  */
 public final class ProfileView extends JPanel implements PropertyChangeListener {
+  static { Theme.install(); }
+
   private final ProfileController controller;
   private final LogoutController logoutController;
-  private final JLabel usernameLabel = new JLabel("", SwingConstants.CENTER);
-  private final JLabel statusLabel = new JLabel(" ", SwingConstants.CENTER);
+  private final JLabel usernameLabel = Theme.asMuted(new JLabel("", SwingConstants.CENTER));
+  private final JLabel statusLabel = Theme.asStatus(new JLabel(" ", SwingConstants.CENTER));
   private final JPanel friendsSlot = new JPanel(new BorderLayout());
   private final JPanel pinsSlot = new JPanel(new BorderLayout());
   private final AddFriendController addFriendController;
   private final RespondFriendController respondController;
   private final DefaultListModel<String> friendsModel = new DefaultListModel<>();
-  private final JList<String> friendsList = new JList<>(friendsModel);
+  private final JList<String> friendsList = Theme.list(new JList<>(friendsModel));
   private final DefaultListModel<String> requestsModel = new DefaultListModel<>();
-  private final JList<String> requestsList = new JList<>(requestsModel);
+  private final JList<String> requestsList = Theme.list(new JList<>(requestsModel));
   private AccountSettingsController accountSettingsController;
   private FriendProfileController friendProfileController;
   private final JLabel displayNameLabel = new JLabel("", SwingConstants.LEFT);
@@ -72,6 +75,9 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     this.removeFriendController = removeFriendController;
     this.respondController = respondController;
     profileViewModel.addPropertyChangeListener(this);
+    friendsSlot.setOpaque(false);
+    pinsSlot.setOpaque(false);
+    Theme.page(this);
     setLayout(new BorderLayout(16, 16));
     setBorder(BorderFactory.createEmptyBorder(24, 30, 24, 30));
     add(makeHeader(), BorderLayout.NORTH);
@@ -83,8 +89,8 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   /** Builds the upper row with account name and the account-actions dropdown. */
   private JPanel makeHeader() {
     JPanel header = new JPanel(new BorderLayout(12, 12));
-    JLabel heading = new JLabel("My Profile");
-    heading.setFont(heading.getFont().deriveFont(22f));
+    header.setOpaque(false);
+    JLabel heading = Theme.asTitle(new JLabel("My Profile"));
     header.add(heading, BorderLayout.WEST);
     JButton back = new JButton("Back to map");
     back.addActionListener(event -> controller.showHome());
@@ -100,7 +106,8 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     menu.addSeparator();
     menu.add(logout);
     accountMenu.addActionListener(event -> menu.show(accountMenu, 0, accountMenu.getHeight()));
-    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+    actions.setOpaque(false);
     actions.add(back);
     actions.add(accountMenu);
     header.add(actions, BorderLayout.EAST);
@@ -110,23 +117,32 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   /** Builds identity display and two injection points for other members' features. */
   private JPanel makeContent() {
     JPanel content = new JPanel(new BorderLayout(14, 14));
-    JPanel identity = new JPanel(new BorderLayout(18, 8));
+    content.setOpaque(false);
+    JPanel identity = new Theme.Card(new BorderLayout(18, 8), 14);
     JPanel names = new JPanel(new GridLayout(3, 1, 0, 4));
-    displayNameLabel.setFont(displayNameLabel.getFont().deriveFont(18f));
+    names.setOpaque(false);
+    displayNameLabel.setFont(Theme.SUBHEADING.deriveFont(Font.BOLD, 20f));
+    displayNameLabel.setForeground(Theme.TEXT);
+    bioLabel.setFont(Theme.BODY);
+    bioLabel.setForeground(Theme.TEXT);
     names.add(displayNameLabel);
     usernameLabel.setHorizontalAlignment(SwingConstants.LEFT);
     names.add(usernameLabel);
     names.add(bioLabel);
     avatarLabel.setPreferredSize(new Dimension(88, 88));
+    avatarLabel.setOpaque(true);
+    avatarLabel.setBackground(Theme.PRIMARY_SOFT);
+    avatarLabel.setForeground(Theme.MUTED);
+    avatarLabel.setFont(Theme.SMALL);
+    avatarLabel.setBorder(new Theme.RoundedBorder(Theme.BORDER, 16));
     identity.add(avatarLabel, BorderLayout.WEST);
     identity.add(names, BorderLayout.CENTER);
-    identity.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createEtchedBorder(), BorderFactory.createEmptyBorder(14, 10, 14, 10)));
     content.add(identity, BorderLayout.NORTH);
 
     JPanel features = new JPanel(new GridLayout(1, 2, 16, 0));
-    friendsSlot.setBorder(BorderFactory.createTitledBorder("Friends"));
-    pinsSlot.setBorder(BorderFactory.createTitledBorder("My Pins"));
+    features.setOpaque(false);
+    friendsSlot.setBorder(Theme.titled("Friends"));
+    pinsSlot.setBorder(Theme.titled("My Pins"));
     setFriendsComponent(makeFriendsPanel());;
     setPinsComponent(new JLabel("Katelyn's saved-pins component goes here",
             SwingConstants.CENTER));
@@ -139,7 +155,8 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   /** Builds the friends list with an add button, and the incoming requests below it. */
   private JPanel makeFriendsPanel() {
     JPanel panel = new JPanel(new BorderLayout(8, 8));
-    JButton add = new JButton("Add friend");
+    panel.setOpaque(false);
+    JButton add = Theme.primary(new JButton("Add friend"));
     JButton remove = new JButton("Remove");
     JButton viewFriend = new JButton("View profile");
     viewFriend.addActionListener(event -> openFriendProfile());
@@ -151,7 +168,8 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
       }
     });
     add.addActionListener(event -> openAddFriend());
-    JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+    buttonRow.setOpaque(false);
     buttonRow.add(add);
     remove.addActionListener(event -> openRemoveFriend());
     buttonRow.add(remove);
@@ -159,7 +177,8 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
     panel.add(buttonRow, BorderLayout.NORTH);
 
     JPanel lists = new JPanel(new GridLayout(2, 1, 0, 8));
-    lists.add(new JScrollPane(friendsList));
+    lists.setOpaque(false);
+    lists.add(Theme.scroll(new JScrollPane(friendsList)));
     lists.add(makeRequestsPanel());
     panel.add(lists, BorderLayout.CENTER);
     return panel;
@@ -180,8 +199,9 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   /** Builds the incoming-requests list with Accept and Decline buttons. */
   private JPanel makeRequestsPanel() {
     JPanel panel = new JPanel(new BorderLayout(4, 4));
-    panel.setBorder(BorderFactory.createTitledBorder("Friend requests"));
-    JButton accept = new JButton("Accept");
+    panel.setOpaque(false);
+    panel.setBorder(Theme.titled("Friend requests"));
+    JButton accept = Theme.primary(new JButton("Accept"));
     JButton decline = new JButton("Decline");
     accept.addActionListener(event -> {
       String selected = requestsList.getSelectedValue();
@@ -195,10 +215,11 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
         respondController.decline(selected);
       }
     });
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+    buttons.setOpaque(false);
     buttons.add(accept);
     buttons.add(decline);
-    panel.add(new JScrollPane(requestsList), BorderLayout.CENTER);
+    panel.add(Theme.scroll(new JScrollPane(requestsList)), BorderLayout.CENTER);
     panel.add(buttons, BorderLayout.SOUTH);
     return panel;
   }
@@ -284,7 +305,7 @@ public final class ProfileView extends JPanel implements PropertyChangeListener 
   public void propertyChange(PropertyChangeEvent event) {
     ProfileState state = (ProfileState) event.getNewValue();
     usernameLabel.setText(state.getUsername() == null ? "" : "@" + state.getUsername());
-    statusLabel.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
+    Theme.message(statusLabel, state.getMessage());
     friendsModel.clear();
     for (String friend : state.getFriends()) {
       friendsModel.addElement(friend);

@@ -23,6 +23,8 @@ import javax.swing.SwingWorker;
 
 /** Modal password-reset form shown only after a valid email recovery callback. */
 public final class PasswordResetPopup {
+  static { Theme.install(); }
+
   private PasswordResetPopup() { }
 
   /** Launches a password update without attaching recovery credentials to app login. */
@@ -38,32 +40,33 @@ public final class PasswordResetPopup {
     }
     JDialog dialog = new JDialog(owner, "Reset Passage Map Password",
         Dialog.ModalityType.APPLICATION_MODAL);
-    JPasswordField password = new JPasswordField(22);
-    JPasswordField confirm = new JPasswordField(22);
-    JLabel message = new JLabel("Recovery link verified for " + email);
-    JButton save = new JButton("Update password");
+    JPasswordField password = Theme.field(new JPasswordField(22));
+    JPasswordField confirm = Theme.field(new JPasswordField(22));
+    JLabel message = Theme.asStatus(new JLabel(" "));
+    Theme.message(message, "Recovery link verified for " + email);
+    message.setHorizontalAlignment(JLabel.LEFT);
+    JButton save = Theme.primary(new JButton("Update password"));
     JButton cancel = new JButton("Cancel");
-    JPanel fields = new JPanel(new GridLayout(2, 2, 10, 10));
-    fields.add(new JLabel("New password:"));
-    fields.add(password);
-    fields.add(new JLabel("Confirm new password:"));
-    fields.add(confirm);
-    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    JPanel fields = Theme.form("New password", password, "Confirm new password", confirm);
+    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+    actions.setOpaque(false);
     actions.add(cancel);
     actions.add(save);
-    JPanel content = new JPanel(new BorderLayout(12, 14));
-    content.setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
+    JPanel content = Theme.page(new JPanel(new BorderLayout(12, 14)));
+    content.setBorder(BorderFactory.createEmptyBorder(22, 24, 22, 24));
     content.add(message, BorderLayout.NORTH);
-    JPanel inputArea = new JPanel(new BorderLayout(0, 4));
+    JPanel inputArea = new JPanel(new BorderLayout(0, 8));
+    inputArea.setOpaque(false);
     inputArea.add(fields, BorderLayout.CENTER);
     JPanel passwordOptions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    passwordOptions.setOpaque(false);
     passwordOptions.add(PasswordVisibility.make(password, confirm));
     inputArea.add(passwordOptions, BorderLayout.SOUTH);
     content.add(inputArea, BorderLayout.CENTER);
     content.add(actions, BorderLayout.SOUTH);
     dialog.setContentPane(content);
     dialog.pack();
-    dialog.setMinimumSize(new java.awt.Dimension(420, 205));
+    dialog.setMinimumSize(new java.awt.Dimension(440, 300));
     dialog.setLocationRelativeTo(owner);
     dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
     // Popups are opened once per locally validated recovery session.
@@ -74,7 +77,8 @@ public final class PasswordResetPopup {
       if (finished[0] || !dialog.isDisplayable()) {
         return;
       }
-      message.setText(state.message());
+      Theme.message(message, state.message());
+      message.setHorizontalAlignment(JLabel.LEFT);
       if (state.finished()) {
         finished[0] = true;
         controller.showLogin();

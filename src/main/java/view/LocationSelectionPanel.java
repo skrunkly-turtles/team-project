@@ -21,6 +21,8 @@ import use_case.select_location.SelectLocationOutputData.Stage;
 
 /** Controls an unsaved marker and adapts map gestures to geographic coordinates. */
 public class LocationSelectionPanel extends JPanel {
+    static { Theme.install(); }
+
     /**
      * Connects selection controls and marker rendering to the map.
      * @param viewer interactive map widget
@@ -29,9 +31,15 @@ public class LocationSelectionPanel extends JPanel {
      */
     public LocationSelectionPanel(JXMapViewer viewer, LocationSelectionController controller,
                                   LocationSelectionViewModel viewModel) {
-        JButton confirm = new JButton("Continue");
+        super(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 0));
+        setOpaque(true);
+        setBackground(Theme.SURFACE);
+        setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
+                javax.swing.BorderFactory.createEmptyBorder(8, 14, 8, 14)));
+        JButton confirm = Theme.primary(new JButton("Continue"));
         JButton cancel = new JButton("Cancel");
-        JLabel status = new JLabel("Choose a location for a new pin.");
+        JLabel status = Theme.asCaption(new JLabel("Choose a location for a new pin."));
         confirm.setEnabled(false);
         cancel.setEnabled(false);
         setVisible(false);
@@ -56,6 +64,7 @@ public class LocationSelectionPanel extends JPanel {
                 markerPainter.setWaypoints(Collections.singleton(new DefaultWaypoint(
                         location.getLatitude(), location.getLongitude())));
             }
+            status.setForeground(state.getError().isEmpty() ? Theme.TEXT : Theme.DANGER);
             if (!state.getError().isEmpty()) {
                 status.setText(state.getError());
             } else if (state.getStage() == Stage.CONFIRMED) {

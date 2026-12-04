@@ -17,28 +17,28 @@ import javax.swing.JTextField;
 
 /** Account-only username editor; email and login credentials remain unchanged. */
 public final class ChangeUsernameView extends JPanel {
-  private final JTextField requested = new JTextField(22);
-  private final JLabel status = new JLabel(" ");
-  private final JButton save = new JButton("Change username");
+  static { Theme.install(); }
+
+  private final JTextField requested = Theme.field(new JTextField(22));
+  private final JLabel status = Theme.asStatus(new JLabel(" "));
+  private final JButton save = Theme.primary(new JButton("Change username"));
   private boolean pending;
 
   public ChangeUsernameView(UsernameChangeController controller, UsernameChangeViewModel model,
       ProfileController profileController) {
-    setLayout(new BorderLayout(15, 15));
-    setBorder(BorderFactory.createEmptyBorder(35, 45, 35, 45));
-    add(new JLabel("Change Username", JLabel.CENTER), BorderLayout.NORTH);
-    JPanel form = new JPanel(new GridBagLayout());
-    GridBagConstraints c = new GridBagConstraints();
-    c.gridx = 0; c.gridy = 0; c.fill = GridBagConstraints.HORIZONTAL;
-    c.insets = new Insets(8, 8, 8, 8);
-    form.add(new JLabel("New username (3–24 characters):"), c);
-    c.gridy++;
-    form.add(requested, c);
-    add(form, BorderLayout.CENTER);
-    JPanel footer = new JPanel(new BorderLayout());
-    status.setHorizontalAlignment(JLabel.CENTER);
+    setLayout(new BorderLayout());
+    Theme.Card card = new Theme.Card(new BorderLayout(0, 16), 30);
+    JPanel header = new JPanel(new BorderLayout(0, 2));
+    header.setOpaque(false);
+    header.add(Theme.brand(), BorderLayout.NORTH);
+    header.add(Theme.title("Change Username"), BorderLayout.CENTER);
+    card.add(header, BorderLayout.NORTH);
+    card.add(Theme.form("New username (3–24 characters)", requested), BorderLayout.CENTER);
+    JPanel footer = new JPanel(new BorderLayout(0, 8));
+    footer.setOpaque(false);
     footer.add(status, BorderLayout.NORTH);
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    JPanel buttons = new JPanel(new java.awt.GridLayout(0, 1, 0, 8));
+    buttons.setOpaque(false);
     save.addActionListener(e -> {
       if (pending) { return; }
       pending = true;
@@ -50,13 +50,15 @@ public final class ChangeUsernameView extends JPanel {
     cancel.addActionListener(e -> controller.backToSettings());
     buttons.add(save);
     buttons.add(cancel);
-    footer.add(buttons, BorderLayout.SOUTH);
-    add(footer, BorderLayout.SOUTH);
+    footer.add(buttons, BorderLayout.CENTER);
+    card.add(footer, BorderLayout.SOUTH);
+    card.setPreferredSize(new java.awt.Dimension(420, card.getPreferredSize().height));
+    add(Theme.centeredPage(card), BorderLayout.CENTER);
     model.addPropertyChangeListener(event -> {
       pending = false;
       save.setEnabled(true);
       UsernameChangeState next = (UsernameChangeState) event.getNewValue();
-      status.setText(next.message());
+      Theme.message(status, next.message());
       if (next.success()) {
         requested.setText("");
         profileController.execute();

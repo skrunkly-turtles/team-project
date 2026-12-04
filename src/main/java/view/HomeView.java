@@ -10,6 +10,8 @@ import javax.swing.SwingConstants;
 
 /** Displays the map and shared sidebar. */
 public class HomeView extends JPanel {
+  static { Theme.install(); }
+
   /**
    * Creates the reusable map screen.
    * @param mapPanel configured map component
@@ -26,7 +28,8 @@ public class HomeView extends JPanel {
    * @param sidebar shared navigation, or null for a map-only screen
    */
   public HomeView(MapPanel mapPanel, MapController controller, HomeSidebar sidebar) {
-    super(new BorderLayout(8, 8));
+    super(new BorderLayout(0, 0));
+    Theme.page(this);
     if (sidebar != null) { add(sidebar, BorderLayout.WEST); }
     add(mapPanel, BorderLayout.CENTER);
     controller.displayMap();
@@ -42,8 +45,13 @@ public class HomeView extends JPanel {
   public HomeView(MapPanel mapPanel, MapController controller, HomeSidebar sidebar,
       HomeViewModel homeViewModel) {
     this(mapPanel, controller, sidebar);
-    JLabel heading = new JLabel("Welcome", SwingConstants.CENTER);
-    heading.setFont(heading.getFont().deriveFont(22f));
+    JLabel heading = new JLabel("Welcome", SwingConstants.LEFT);
+    Theme.asSubheading(heading);
+    heading.setOpaque(true);
+    heading.setBackground(Theme.SURFACE);
+    heading.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+        javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
+        javax.swing.BorderFactory.createEmptyBorder(12, 22, 12, 22)));
     add(heading, BorderLayout.NORTH);
     homeViewModel.addPropertyChangeListener(event -> {
       HomeState state = (HomeState) event.getNewValue();

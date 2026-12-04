@@ -22,30 +22,32 @@ import java.util.List;
  * a search box for finding text inside the book, and a button to keep the selected text as a passage.
  */
 public class ReaderView extends JPanel implements PropertyChangeListener {
+    static { Theme.install(); }
+
     private static final Highlighter.HighlightPainter MATCH_PAINTER =
-            new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 235, 130));     // every match
+            new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 232, 150));     // every match
     private static final Highlighter.HighlightPainter CURRENT_PAINTER =
-            new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 160, 60));      // the match we are on
+            new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 170, 70));      // the match we are on
     private static final Highlighter.HighlightPainter PASSAGE_PAINTER =
-            new DefaultHighlighter.DefaultHighlightPainter(new Color(190, 130, 255));      // the match we are on
+            new DefaultHighlighter.DefaultHighlightPainter(new Color(204, 178, 255));      // the saved passage
 
     private final ViewModel<ReaderState> viewModel;
-    private final JLabel titleLabel = new JLabel();
-    private final JButton backButton = new JButton("Back to search");
+    private final JLabel titleLabel = Theme.asSubheading(new JLabel());
+    private final JButton backButton = Theme.ghost(new JButton("Back to search"));
     private final JTextArea textArea = new JTextArea();
 
     private final SearchInBookController searchController;          // null if searching inside the book is not wired up
     private final SelectPassageController selectPassageController;  // null if selecting passages is not wired up
-    private final JTextField searchField = new JTextField(20);
-    private final JButton searchButton = new JButton("Find");
+    private final JTextField searchField = Theme.field(new JTextField(20));
+    private final JButton searchButton = Theme.primary(new JButton("Find"));
     private final JButton previousButton = new JButton("Previous");
     private final JButton nextButton = new JButton("Next");
-    private final JLabel matchCountLabel = new JLabel();               // for example "2 of 12"
+    private final JLabel matchCountLabel = Theme.asMuted(new JLabel());   // for example "2 of 12"
     private final DefaultListModel<String> snippetModel = new DefaultListModel<>();
-    private final JList<String> snippetList = new JList<>(snippetModel);   // the top matches with surrounding text
-    private final JScrollPane snippetScroll = new JScrollPane(snippetList);
-    private final JButton selectPassageButton = new JButton("Select passage");
-    private final JLabel messageLabel = new JLabel(" ");                // search and passage feedback
+    private final JList<String> snippetList = Theme.list(new JList<>(snippetModel));   // the top matches with surrounding text
+    private final JScrollPane snippetScroll = Theme.scroll(new JScrollPane(snippetList));
+    private final JButton selectPassageButton = Theme.primary(new JButton("Select passage"));
+    private final JLabel messageLabel = Theme.asStatus(new JLabel(" "));   // search and passage feedback
     private int shownSavedStart = -1;   // the saved passage already painted purple, so it is painted only once
     private int shownSavedEnd = -1;
     private String shownText = "";        // the book text currently in textArea, so a search does not reload it
@@ -88,16 +90,24 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
         textArea.setEditable(false);
         textArea.setLineWrap(true);
         textArea.setWrapStyleWord(true);
-        textArea.setFont(new Font(Font.SERIF, Font.PLAIN, 16));
-        textArea.setMargin(new Insets(12, 16, 12, 16));
+        textArea.setFont(Theme.READER);
+        textArea.setBackground(Theme.PAPER);
+        textArea.setForeground(Theme.TEXT);
+        textArea.setMargin(new Insets(28, 64, 28, 64));
+        textArea.setSelectionColor(new Color(204, 178, 255));
+        textArea.setSelectedTextColor(Theme.TEXT);
 
-        JPanel top = new JPanel(new BorderLayout());
+        // Top bar: back button, book title, and the main action.
+        JPanel top = new JPanel(new BorderLayout(12, 0));
+        top.setOpaque(false);
         top.add(backButton, BorderLayout.WEST);
         top.add(titleLabel, BorderLayout.CENTER);
         top.add(selectPassageButton, BorderLayout.EAST);
 
-        JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchRow.add(new JLabel("Find in book:"));
+        // Search row: label, box, and match navigation.
+        JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        searchRow.setOpaque(false);
+        searchRow.add(Theme.asCaption(new JLabel("Find in book")));
         searchRow.add(searchField);
         searchRow.add(searchButton);
         searchRow.add(previousButton);
@@ -106,27 +116,41 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
 
         snippetList.setVisibleRowCount(3);
         snippetList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        snippetScroll.setPreferredSize(new Dimension(0, 66));   // room for the three snippets
-        snippetScroll.setVisible(false);                        // only shown when there are matches
+        snippetScroll.setPreferredSize(new Dimension(0, 108));   // room for the three snippets
+        snippetScroll.setVisible(false);                         // only shown when there are matches
 
-        JPanel searchArea = new JPanel(new BorderLayout());
+        JPanel searchArea = new JPanel(new BorderLayout(0, 8));
+        searchArea.setOpaque(false);
         searchArea.add(searchRow, BorderLayout.NORTH);
         searchArea.add(snippetScroll, BorderLayout.CENTER);
 
-        JPanel north = new JPanel(new BorderLayout());
+        JPanel north = new JPanel(new BorderLayout(0, 12));
+        north.setOpaque(true);
+        north.setBackground(Theme.SURFACE);
+        north.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
+                BorderFactory.createEmptyBorder(12, 20, 12, 20)));
         north.add(top, BorderLayout.NORTH);
         north.add(searchArea, BorderLayout.CENTER);
 
-        messageLabel.setBorder(BorderFactory.createEmptyBorder(4, 8, 0, 8));
-        JLabel note = new JLabel("Scanned (OCR) text - it may contain errors or missing pages.");
-        note.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+        messageLabel.setBorder(BorderFactory.createEmptyBorder(6, 8, 0, 8));
+        JLabel note = Theme.asMuted(new JLabel("Scanned (OCR) text - it may contain errors or missing pages."));
+        note.setHorizontalAlignment(SwingConstants.CENTER);
+        note.setBorder(BorderFactory.createEmptyBorder(2, 8, 8, 8));
         JPanel south = new JPanel(new BorderLayout());
+        south.setOpaque(true);
+        south.setBackground(Theme.BACKGROUND);
         south.add(messageLabel, BorderLayout.NORTH);
         south.add(note, BorderLayout.SOUTH);
 
+        JScrollPane textScroll = new JScrollPane(textArea);
+        textScroll.setBorder(null);
+        textScroll.getVerticalScrollBar().setUnitIncrement(24);
+
+        Theme.page(this);
         setLayout(new BorderLayout());
         add(north, BorderLayout.NORTH);
-        add(new JScrollPane(textArea), BorderLayout.CENTER);
+        add(textScroll, BorderLayout.CENTER);
         add(south, BorderLayout.SOUTH);
     }
 
@@ -185,7 +209,7 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
 
         snippetScroll.setVisible(count > 0);
         matchCountLabel.setText(count > 0 ? "  " + (state.getCurrentMatch() + 1) + " of " + count : "");
-        messageLabel.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
+        Theme.message(messageLabel, state.getMessage());
         previousButton.setEnabled(count > 1);
         nextButton.setEnabled(count > 1);
         revalidate();

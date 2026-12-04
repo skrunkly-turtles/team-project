@@ -18,14 +18,16 @@ import use_case.pin_details.PinDetailsOutputData;
 
 /** Optional image/thoughts and audience form beside the selected map location. */
 public class PinDetailsPanel extends JPanel {
+    static { Theme.install(); }
+
     private final PinDetailsController controller;
     private final PinDetailsViewModel viewModel;
     private final JTextArea thoughts = new JTextArea(5, 22);
-    private final JLabel location = new JLabel();
-    private final JLabel source = new JLabel();
+    private final JLabel location = Theme.asMuted(new JLabel());
+    private final JLabel source = Theme.asCaption(new JLabel());
     private final JTextArea passageText = new JTextArea(5, 22);
-    private final JLabel imagePreview = new JLabel("No image attached");
-    private final JLabel imageStatus = new JLabel("PNG/JPEG • up to 10 MB • 20 MP");
+    private final JLabel imagePreview = Theme.asMuted(new JLabel("No image attached"));
+    private final JLabel imageStatus = Theme.asMuted(new JLabel("PNG/JPEG • up to 10 MB • 20 MP"));
     private final ButtonGroup audience = new ButtonGroup();
     private final JRadioButton publicChoice = new JRadioButton("Public — everyone");
     private final JRadioButton friendsChoice = new JRadioButton("Friends only — you and friends");
@@ -36,8 +38,8 @@ public class PinDetailsPanel extends JPanel {
     private boolean saving;
     private final java.util.Map<Component, Boolean> enabledBeforeSave = new java.util.IdentityHashMap<>();
     private final java.util.function.Consumer<PinCreationDraft> onCreate;
-    private final JButton create = new JButton("Create Pin");
-    private final JLabel saveStatus = new JLabel(" ");
+    private final JButton create = Theme.primary(new JButton("Create Pin"));
+    private final JLabel saveStatus = Theme.asStatus(new JLabel(" "));
 
     /**
      * Builds the draft form and observes presentation state.
@@ -59,29 +61,43 @@ public class PinDetailsPanel extends JPanel {
         this.onCreate = onCreate;
         this.controller = controller;
         this.viewModel = viewModel;
-        setBorder(BorderFactory.createEmptyBorder(14, 12, 14, 12));
+        Theme.page(this);
+        setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 1, 0, 0, Theme.BORDER),
+                BorderFactory.createEmptyBorder(16, 16, 16, 16)));
         setPreferredSize(new Dimension(350, 0));
         JPanel form = new JPanel();
+        form.setOpaque(false);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.add(new JLabel("Pin details"));
+        form.add(Theme.asSubheading(new JLabel("Pin details")));
+        form.add(Box.createVerticalStrut(4));
         form.add(location);
+        form.add(Box.createVerticalStrut(10));
         form.add(source);
+        form.add(Box.createVerticalStrut(6));
         passageText.setEditable(false);
         passageText.setLineWrap(true);
         passageText.setWrapStyleWord(true);
-        JScrollPane passageScroll = new JScrollPane(passageText);
+        passageText.setFont(Theme.READER.deriveFont(15f));
+        passageText.setBackground(Theme.PAPER);
+        passageText.setMargin(new java.awt.Insets(8, 10, 8, 10));
+        JScrollPane passageScroll = Theme.scroll(new JScrollPane(passageText));
         passageScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
         form.add(passageScroll);
-        form.add(Box.createVerticalStrut(14));
-        form.add(new JLabel("Your thoughts (optional)"));
+        form.add(Box.createVerticalStrut(16));
+        form.add(Theme.caption("Your thoughts (optional)"));
+        form.add(Box.createVerticalStrut(5));
         thoughts.setLineWrap(true);
         thoughts.setWrapStyleWord(true);
-        JScrollPane thoughtsScroll = new JScrollPane(thoughts);
+        thoughts.setFont(Theme.BODY);
+        thoughts.setMargin(new java.awt.Insets(8, 10, 8, 10));
+        JScrollPane thoughtsScroll = Theme.scroll(new JScrollPane(thoughts));
         thoughtsScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
         form.add(thoughtsScroll);
-        form.add(Box.createVerticalStrut(14));
-        form.add(new JLabel("Location photo (optional)"));
-        JPanel imageActions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        form.add(Box.createVerticalStrut(16));
+        form.add(Theme.caption("Location photo (optional)"));
+        JPanel imageActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 6));
+        imageActions.setOpaque(false);
         JButton attach = new JButton("Attach image");
         JButton remove = new JButton("Remove image");
         attach.addActionListener(event -> chooseImage());
@@ -95,13 +111,17 @@ public class PinDetailsPanel extends JPanel {
             flushDraft();
         });
         imageActions.add(attach);
+        imageActions.add(javax.swing.Box.createHorizontalStrut(8));
         imageActions.add(remove);
         form.add(imageActions);
         form.add(imagePreview);
         form.add(imageStatus);
-        form.add(Box.createVerticalStrut(14));
-        form.add(new JLabel("Who can see this pin?"));
+        form.add(Box.createVerticalStrut(16));
+        form.add(Theme.caption("Who can see this pin?"));
         for (JRadioButton choice : new JRadioButton[] {publicChoice, friendsChoice}) {
+            choice.setOpaque(false);
+            choice.setFont(Theme.BODY);
+            choice.setFocusPainted(false);
             audience.add(choice);
             form.add(choice);
             choice.addActionListener(event -> { if (!rendering) { flushDraft(); } });
@@ -115,8 +135,11 @@ public class PinDetailsPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(form);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
         add(scroll, BorderLayout.CENTER);
-        JPanel actions = new JPanel();
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
         JButton back = new JButton("Back");
         JButton cancel = new JButton("Cancel");
         create.setEnabled(false);
@@ -130,7 +153,8 @@ public class PinDetailsPanel extends JPanel {
         actions.add(back);
         actions.add(cancel);
         actions.add(create);
-        JPanel footer = new JPanel(new BorderLayout());
+        JPanel footer = new JPanel(new BorderLayout(0, 6));
+        footer.setOpaque(false);
         footer.add(saveStatus, BorderLayout.NORTH);
         footer.add(actions, BorderLayout.SOUTH);
         add(footer, BorderLayout.SOUTH);
@@ -192,7 +216,7 @@ public class PinDetailsPanel extends JPanel {
     /** Shows validation/storage feedback without clearing any draft entries.
      * @param message latest save result
      */
-    public void showSaveMessage(String message) { saveStatus.setText(message); }
+    public void showSaveMessage(String message) { Theme.message(saveStatus, message); }
 
     /** Locks form controls while an online save is in progress, preserving draft entries. */
     public void setSaving(boolean active) {

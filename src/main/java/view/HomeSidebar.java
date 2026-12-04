@@ -1,5 +1,6 @@
 package view;
 
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import javax.swing.BorderFactory;
@@ -11,9 +12,11 @@ import javax.swing.JPanel;
 
 /** Home navigation layout with injected feature actions. */
 public class HomeSidebar extends JPanel {
+    static { Theme.install(); }
+
     private final javax.swing.JComboBox<use_case.filter_pins.PinFilter> pinFilter =
         new javax.swing.JComboBox<>(use_case.filter_pins.PinFilter.values());
-    private final JButton addPin = new JButton("Add Pin");
+    private final JButton addPin = Theme.style(new JButton("Add Pin"), Theme.ACCENT_STYLE);
 
     /**
      * Builds sidebar buttons; application wiring supplies their actions.
@@ -24,16 +27,26 @@ public class HomeSidebar extends JPanel {
      */
     public HomeSidebar(Runnable onAddPin, Runnable onFilterPins, Runnable onProfile, Runnable onLogout) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBorder(BorderFactory.createEmptyBorder(18, 12, 18, 12));
+        setOpaque(true);
+        setBackground(Theme.PRIMARY_DARK);
+        setBorder(BorderFactory.createEmptyBorder(22, 16, 22, 16));
         // Include the dropdown arrow and sidebar padding using the current platform font.
-        int sidebarWidth = Math.max(180, pinFilter.getPreferredSize().width + 36);
+        int sidebarWidth = Math.max(200, pinFilter.getPreferredSize().width + 40);
         setPreferredSize(new Dimension(sidebarWidth, 0));
         JLabel title = new JLabel("Passage Map");
+        title.setFont(Theme.HEADING.deriveFont(21f));
+        title.setForeground(Color.WHITE);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(title);
-        add(Box.createVerticalStrut(24));
-        JButton profile = new JButton("Profile");
-        JButton logout = new JButton("Log Out");
+        JLabel tagline = new JLabel("Pin the passages you love");
+        tagline.setFont(Theme.SMALL);
+        tagline.setForeground(new Color(255, 255, 255, 170));
+        tagline.setAlignmentX(Component.LEFT_ALIGNMENT);
+        add(Box.createVerticalStrut(2));
+        add(tagline);
+        add(Box.createVerticalStrut(28));
+        JButton profile = Theme.style(new JButton("Profile"), Theme.SIDEBAR_STYLE);
+        JButton logout = Theme.style(new JButton("Log Out"), Theme.SIDEBAR_STYLE);
         addPin.addActionListener(event -> onAddPin.run());
         pinFilter.addActionListener(event -> onFilterPins.run());
         profile.addActionListener(event -> onProfile.run());
@@ -44,7 +57,10 @@ public class HomeSidebar extends JPanel {
             add(button);
             add(Box.createVerticalStrut(10));
         }
-        JLabel filterLabel = new JLabel("Filter by");
+        add(Box.createVerticalStrut(14));
+        JLabel filterLabel = new JLabel("FILTER PINS");
+        filterLabel.setFont(Theme.LABEL.deriveFont(11f));
+        filterLabel.setForeground(new Color(255, 255, 255, 170));
         filterLabel.setLabelFor(pinFilter);
         filterLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(filterLabel);

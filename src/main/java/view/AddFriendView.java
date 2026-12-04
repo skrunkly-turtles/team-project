@@ -17,8 +17,10 @@ import javax.swing.SwingConstants;
 
 /** Form for adding a friend by username, shown inside FriendsView's modal dialog. */
 public final class AddFriendView extends JPanel implements PropertyChangeListener {
+    static { Theme.install(); }
+
     private final AddFriendController controller;
-    private final JTextField usernameField = new JTextField(14);
+    private final JTextField usernameField = Theme.field(new JTextField(14));
     private final JLabel statusLabel = new JLabel(" ", SwingConstants.CENTER);
 
     /**
@@ -33,12 +35,12 @@ public final class AddFriendView extends JPanel implements PropertyChangeListene
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-        JButton addButton = new JButton("Add friend");
+        JButton addButton = Theme.primary(new JButton("Add friend"));
         addButton.addActionListener(event -> submit());
         usernameField.addActionListener(event -> submit());
 
-        JPanel inputRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        inputRow.add(new JLabel("Username:"));
+        JPanel inputRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
+        inputRow.add(Theme.caption("Username"));
         inputRow.add(usernameField);
         inputRow.add(addButton);
 
@@ -56,7 +58,7 @@ public final class AddFriendView extends JPanel implements PropertyChangeListene
     public void propertyChange(PropertyChangeEvent event) {
         AddFriendState state = (AddFriendState) event.getNewValue();
         statusLabel.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
-        statusLabel.setForeground(state.isSuccess() ? new Color(0, 128, 0) : Color.RED);
+        statusLabel.setForeground(state.isSuccess() ? Theme.SUCCESS : Theme.DANGER);
         if (state.isSuccess()) {
             usernameField.setText("");
         }

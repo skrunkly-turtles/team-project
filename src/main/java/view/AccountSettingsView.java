@@ -18,10 +18,12 @@ import javax.swing.JPanel;
 
 /** Dedicated, functional Account Settings page. */
 public final class AccountSettingsView extends JPanel {
+  static { Theme.install(); }
+
   private final AccountSettingsController controller;
   private final LogoutController logout;
   private final JCheckBox confirmLogout = new JCheckBox("Ask before logging out", true);
-  private final JLabel status = new JLabel(" ");
+  private final JLabel status = Theme.asStatus(new JLabel(" "));
   private boolean updating;
 
   public AccountSettingsView(AccountSettingsController controller,
@@ -29,11 +31,14 @@ public final class AccountSettingsView extends JPanel {
       UsernameChangeController usernameChangeController) {
     this.controller = controller;
     this.logout = logout;
-    setLayout(new BorderLayout(12, 12));
+    Theme.page(this);
+    setLayout(new BorderLayout(12, 14));
     setBorder(BorderFactory.createEmptyBorder(24, 40, 24, 40));
+    confirmLogout.setOpaque(false);
+    confirmLogout.setFont(Theme.BODY);
     JPanel header = new JPanel(new BorderLayout());
-    JLabel title = new JLabel("Account Settings");
-    title.setFont(title.getFont().deriveFont(23f));
+    header.setOpaque(false);
+    JLabel title = Theme.asTitle(new JLabel("Account Settings"));
     header.add(title, BorderLayout.WEST);
     JButton back = new JButton("Back to profile");
     back.addActionListener(event -> controller.showProfile());
@@ -41,6 +46,7 @@ public final class AccountSettingsView extends JPanel {
     add(header, BorderLayout.NORTH);
 
     JPanel sections = new JPanel();
+    sections.setOpaque(false);
     sections.setLayout(new BoxLayout(sections, BoxLayout.Y_AXIS));
     sections.add(section("Profile", "Edit display name, bio and profile picture",
         "Edit profile", controller::showEditProfile));
@@ -48,14 +54,19 @@ public final class AccountSettingsView extends JPanel {
         "Change username", usernameChangeController::open));
     sections.add(section("Security", "Manage your account password",
         "Change password", controller::showChangePassword));
-    JPanel preferences = new JPanel(new BorderLayout());
-    preferences.setBorder(BorderFactory.createTitledBorder("Preferences"));
-    preferences.add(confirmLogout, BorderLayout.WEST);
+    JPanel preferences = new Theme.Card(new BorderLayout(12, 4), 12);
+    JPanel preferenceWords = new JPanel(new java.awt.GridLayout(2, 1));
+    preferenceWords.setOpaque(false);
+    preferenceWords.add(Theme.asSubheading(new JLabel("Preferences")));
+    preferenceWords.add(confirmLogout);
+    preferences.add(preferenceWords, BorderLayout.CENTER);
     confirmLogout.addActionListener(event -> {
       if (!updating) { controller.saveConfirmLogout(confirmLogout.isSelected()); }
     });
-    preferences.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 75));
+    preferences.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 92));
+    preferences.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
     sections.add(preferences);
+    sections.add(javax.swing.Box.createVerticalStrut(6));
     sections.add(section("Session", "End your current session",
         "Log out", this::requestLogout));
     add(sections, BorderLayout.CENTER);
@@ -65,25 +76,26 @@ public final class AccountSettingsView extends JPanel {
       updating = true;
       try { confirmLogout.setSelected(value.details().confirmLogout()); }
       finally { updating = false; }
-      status.setText(value.message().isBlank() ? " " : value.message());
+      Theme.message(status, value.message());
     });
   }
 
   private static JPanel section(String title, String description, String action, Runnable callback) {
-    JPanel panel = new JPanel(new BorderLayout(12, 5));
-    panel.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 110));
-    panel.setBorder(BorderFactory.createCompoundBorder(
-        BorderFactory.createTitledBorder(title),
-        BorderFactory.createEmptyBorder(9, 12, 9, 12)));
+    JPanel panel = new Theme.Card(new BorderLayout(12, 5), 12);
+    panel.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 92));
     JPanel words = new JPanel(new GridLayout(2, 1));
-    words.add(new JLabel(title));
-    words.add(new JLabel(description));
+    words.setOpaque(false);
+    words.add(Theme.asSubheading(new JLabel(title)));
+    words.add(Theme.asMuted(new JLabel(description)));
     panel.add(words, BorderLayout.CENTER);
     JButton button = new JButton(action);
+    if ("Log out".equals(action)) { Theme.danger(button); }
     button.addActionListener(event -> callback.run());
-    JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 6));
+    right.setOpaque(false);
     right.add(button);
     panel.add(right, BorderLayout.EAST);
+    panel.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
     return panel;
   }
 
