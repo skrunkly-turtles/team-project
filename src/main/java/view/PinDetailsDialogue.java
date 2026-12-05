@@ -45,7 +45,6 @@ public final class PinDetailsDialogue {
         addRow(facts, "Visibility", pin.visible() ? "Public" : "Friends only");
         addRow(facts, "Book", pin.passage().getBook().getTitle());
         addRow(facts, "Author", pin.passage().getBook().getAuthor());
-        addRow(facts, "Year", String.valueOf(pin.passage().getBook().getYear()));
         addRow(facts, "Word count", String.valueOf(pin.passage().getWordCount()));
         addRow(facts, "Latitude", String.valueOf(pin.coordinate().getLatitude()));
         addRow(facts, "Longitude", String.valueOf(pin.coordinate().getLongitude()));

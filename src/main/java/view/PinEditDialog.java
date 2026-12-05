@@ -28,7 +28,6 @@ public final class PinEditDialog {
     private final JTextField longitude = new JTextField(20);
     private final JTextField bookTitle = new JTextField(20);
     private final JTextField author = new JTextField(20);
-    private final JTextField year = new JTextField(20);
     private final JTextArea description = new JTextArea(3, 20);
     private final JTextArea passage = new JTextArea(5, 20);
     private final JLabel status = new JLabel(" ", SwingConstants.CENTER);
@@ -47,7 +46,6 @@ public final class PinEditDialog {
         longitude.setText(String.valueOf(pin.coordinate().getLongitude()));
         bookTitle.setText(pin.passage().getBook().getTitle());
         author.setText(pin.passage().getBook().getAuthor());
-        year.setText(String.valueOf(pin.passage().getBook().getYear()));
         description.setText(pin.description());
         passage.setText(pin.passage().getText());
         status.setText(" ");
@@ -59,7 +57,6 @@ public final class PinEditDialog {
         addRow(fields, "Longitude", longitude);
         addRow(fields, "Book", bookTitle);
         addRow(fields, "Author", author);
-        addRow(fields, "Year", year);
 
         JPanel texts = new JPanel(new GridLayout(2, 1, 0, 8));
         texts.add(titled("Description", description));
@@ -68,7 +65,7 @@ public final class PinEditDialog {
         JButton save = new JButton("Save");
         save.addActionListener(event -> controller.execute(pinId, pin.owner(),
                 description.getText(), latitude.getText(), longitude.getText(), passage.getText(),
-                bookTitle.getText(), author.getText(), year.getText()));
+                bookTitle.getText(), author.getText(), String.valueOf(pin.passage().getBook().getYear())));
         JButton cancel = new JButton("Cancel");
         cancel.addActionListener(event -> dialog.dispose());
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
