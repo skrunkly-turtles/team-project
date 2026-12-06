@@ -22,14 +22,15 @@ the world, or their friends whom they may add.
 5. I want to be able to select passages from texts I have been reading - Taysen (Library)
 6. I want to easily search for the book I want - Taysen (Library)
 7. I want to be able to place the pin anywhere I wish - John (Maps)
-8. I want to set the pin as public, private, or to friends only - John (Maps)
+8. I want to set the pin as public or friends only - John (Maps)
 9. I want to be able to edit or delete my pins - John (Maps)
 10. I want to click on any pin available to me (friends' pins, my own pins, public pins) and
 read its passage, see the place, and read the users thoughts. - Katelyn (Profile)
-11. I want to be able to attach an excerpt, my thoughts, and a photo of the location to any given pin - John & Katelyn (Profile and Maps)
-12. I want to be able to edit my profile to add/remove friends and pins - Katelyn (Profile)
+11. I want to create a pin by choosing a location and a passage from a book, and optionally add my thoughts and a photo, so I can share what the place means to me. - John & Katelyn (Profile and Maps)
+12. I want to be able to edit my profile to add/remove friends - Katelyn (Profile)
+13. I want to be able to edit/remove pins from my profile- Katelyn (Profile)
 
-### User Cases
+### Use Cases
 #### Add a new Friend
 **Primary Actor:** The User adding a new User as a friend
 
@@ -47,7 +48,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 **Extensions:**
 1. The system can not record the Friend request
 
-#### Remove a Frined
+#### Remove a Friend
 **Primary Actor:** The User removing another User
 
 **Preconditions:** The User must be logged in, there must be an existing connection between the two Users
@@ -57,9 +58,8 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 **Success Outcome:** There is no longer a connection between the two 
 
 **Main Success Scenario**:
-1. The User chooses another User to remove a connection wth
+1. The User chooses another User to remove a connection with
 2. The User successfully changes the status of their connection such that they can no longer view each others' private Pins.
-3. The other User receives a notification that a connection is deleteed
 
 **Extensions:**
 1. There is no connection between the two Users
@@ -70,7 +70,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 #### Add a new Pin
 **Primary Actor:** The User adding a new Pin on their profile
 
-**Preconditions:** The User must be logged into their account, there must not be a Pin with the same description and information. 
+**Preconditions:** The User must be logged into their account, they must have filled out a viable location, picked a passage, and chosen a visibility.
 
 **Trigger:** The User clicks Create Pin. 
 
@@ -87,7 +87,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 1. Not all required fields were inputted to create the Pin.
 2. A Pin was created despite incorrectly inputted fields.
 3. The Pin was not saved to correspond to the (correct) User.
-4. Not all the information was correctly saved to to the Pin.
+4. Not all the information was correctly saved to the Pin.
 5. The Pin is not visible on the map or on the User's profile to the correct subset of people.
 
 #### Remove a Pin
@@ -97,12 +97,12 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 
 **Trigger:** The User chooses to delete the Pin which they have created.
 
-**Success Outcome:** There Pin no longer exists on the User's profile or on the map for anyone. The information is erased from database.  
+**Success Outcome:** The Pin no longer exists on the User's profile or on the map for anyone. The information is erased from database.  
 
 **Main Success Scenario**:
 1. The User chooses a Pin to remove.
 2. The User deletes the Pin.
-3. The Pin and its information is removed from the databsae.
+3. The Pin and its information is removed from the database.
 4. The Pin is no longer visible by anyone.
 
 **Extensions:**
@@ -122,8 +122,8 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 
 **Main Success Scenario:**
 1. The User asks the system to retrieve a Pin.
-2. The system finds the Pin and its corresponding informaiton.
-3. The information is formatted and displayed on the screen and can not be edited by the User.
+2. The system finds the Pin and its corresponding information.
+3. The information is formatted and displayed on the screen. If the User is the Pin owner, they have a choice to edit. Otherwise, they do not.
 
 **Extensions:**
 1. The system can not find the Pin.
