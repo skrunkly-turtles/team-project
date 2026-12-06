@@ -1,31 +1,37 @@
 package use_case.delete_pin;
 
-import models.Pin;
-import models.User;
+import entity.Pin;
+import entity.User;
 import use_case.session.CurrentUserSession;
 
+/** Interactor that implements the delete pin use case. */
 public final class DeletePinInteractor implements DeletePinInputBoundary {
     private final DeletePinUserDataAccessInterface accounts;
     private final DeletePinOutputBoundary presenter;
     private final CurrentUserSession session;
     private final use_case.pin_image.PinImageStorage images;
 
+    /** Creates the interactor for the delete pin use case. */
     public DeletePinInteractor(DeletePinUserDataAccessInterface accounts,
                                DeletePinOutputBoundary presenter, CurrentUserSession session) {
         this(accounts, presenter, session, null);
     }
 
-    /** Connects optional managed-photo cleanup after a successful deletion. */
+    /**
+     * Connects optional managed-photo cleanup after a successful deletion.
+     */
     public DeletePinInteractor(DeletePinUserDataAccessInterface accounts,
-            DeletePinOutputBoundary presenter, CurrentUserSession session,
-            use_case.pin_image.PinImageStorage images) {
+                               DeletePinOutputBoundary presenter, CurrentUserSession session,
+                               use_case.pin_image.PinImageStorage images) {
         this.images = images;
         this.accounts = accounts;
         this.presenter = presenter;
         this.session = session;
     }
 
-    /** Checks ownership, then removes the pin from the user's account. */
+    /**
+     * Checks ownership, then removes the pin from the user's account.
+     */
     @Override
     public void execute(DeletePinInputData input) {
         String username = session.getCurrentUsername();
@@ -41,7 +47,7 @@ public final class DeletePinInteractor implements DeletePinInputBoundary {
         boolean owned = false;
         String imagePath = null;
         for (Pin pin : current.getPins()) {
-            if (pin.getId() == input.getPinId()) {
+            if (pin.getId() == input.pinId()) {
                 owned = true;
                 imagePath = pin.getImagePath();
             }
@@ -51,9 +57,11 @@ public final class DeletePinInteractor implements DeletePinInputBoundary {
             return;
         }
         try {
-            accounts.deletePin(username, input.getPinId());
-            if (images != null) { images.discard(imagePath); }
-            presenter.prepareSuccessView(new DeletePinOutputData(username, input.getPinId()),
+            accounts.deletePin(username, input.pinId());
+            if (images != null) {
+                images.discard(imagePath);
+            }
+            presenter.prepareSuccessView(new DeletePinOutputData(username, input.pinId()),
                     "Pin deleted.");
         } catch (IllegalStateException exception) {
             presenter.prepareFailureView("Could not delete pin. Please try again.");

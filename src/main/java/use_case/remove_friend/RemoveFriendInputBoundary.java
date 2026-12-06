@@ -1,7 +1,7 @@
 package use_case.remove_friend;
 
-import use_case.add_friend.AddFriendInputData;
-
+/** Input boundary for the remove friend use case. */
 public interface RemoveFriendInputBoundary {
+    /** Runs the remove friend use case. */
     void execute(RemoveFriendInputData input);
 }

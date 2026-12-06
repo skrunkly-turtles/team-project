@@ -1,23 +1,27 @@
 package use_case.lookup_book;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import entity.Book;
+import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
 import interface_adapter.reader.LookUpBookPresenter;
-import models.Book;
-import use_case.lookup.LookUpBookOutputData;
-import use_case.lookup.LookUpBookReaderData;
-import org.junit.jupiter.api.Test;
 import interface_adapter.reader.LookUpBookState;
 import interface_adapter.reader.ReaderState;
-import interface_adapter.ViewModel;
-import view.ViewNames;
-
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import use_case.lookup_book.LookUpBookOutputData;
+import use_case.lookup_book.LookUpBookReaderData;
 
 class LookUpBookPresenterTest {
     private static final String PRIDE_ID = "prideprejudice00aust";
-    private static final String PRIDE_TEXT = "\"I must think your language too strong in speaking of both,\" replied Jane; \"and I hope you will be convinced of it by seeing them happy together. But enough of this. You alluded to something else. ";
+    private static final String PRIDE_TEXT =
+        "\"I must think your language too strong in speaking of both,\" replied Jane; \"and I "
+            + "hope you will be convinced of it by seeing them happy together. But enough of "
+                + "this. You alluded to something else. ";
 
     private final ViewModel<LookUpBookState> searchViewModel =
             new ViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
@@ -53,7 +57,10 @@ class LookUpBookPresenterTest {
 
     @Test
     void successViewWithLongEntry_isTruncatedButKeepsYear() {
-        String longEntry = new Book("Preventing “Stupid” Deaths: A Comparative Analysis of Policy Failures in Pandemic Response",
+        String longEntry =
+            new Book(
+                "Preventing “Stupid” Deaths: A Comparative Analysis of Policy Failures in "
+                    + "Pandemic Response",
                 "Joy Fitzgibbon", 2050, "fitzgibbon#300pandemics").toString();
         assertTrue(longEntry.length() > 60);
 
@@ -79,7 +86,8 @@ class LookUpBookPresenterTest {
 
     @Test
     void readerView_setsReaderStateAndSwitchesScreen() {
-        fullyWiredPresenter().prepareReaderView(new LookUpBookReaderData("Pride and Prejudice", PRIDE_TEXT));
+        fullyWiredPresenter()
+            .prepareReaderView(new LookUpBookReaderData("Pride and Prejudice", PRIDE_TEXT));
 
         assertEquals("Pride and Prejudice", readerViewModel.getState().getTitle());
         assertEquals(PRIDE_TEXT, readerViewModel.getState().getText());
@@ -91,7 +99,8 @@ class LookUpBookPresenterTest {
         LookUpBookPresenter presenter = fullyWiredPresenter();
         presenter.prepareSuccessView(prideResult());
         searchViewModel.setState(new LookUpBookState(
-                searchViewModel.getState().getResults(), searchViewModel.getState().getBookIds(), "Opening book..."));
+                searchViewModel.getState().getResults(), searchViewModel.getState().getBookIds(),
+                    "Opening book..."));
 
         presenter.prepareReaderView(new LookUpBookReaderData("Pride and Prejudice", PRIDE_TEXT));
 

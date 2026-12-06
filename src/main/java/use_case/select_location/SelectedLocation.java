@@ -1,23 +1,35 @@
 package use_case.select_location;
 
-/** Immutable coordinates carried between pin-creation steps. */
-public final class SelectedLocation {
-    private final double latitude;
-    private final double longitude;
-
+/**
+ * Immutable coordinates carried between pin-creation steps.
+ */
+public record SelectedLocation(double latitude, double longitude) {
     /**
      * Stores a validated location passed by the selection use case.
-     * @param latitude latitude in degrees
+     *
+     * @param latitude  latitude in degrees
      * @param longitude longitude in degrees
      */
-    public SelectedLocation(double latitude, double longitude) {
-        this.latitude = latitude;
-        this.longitude = longitude;
+    public SelectedLocation {
     }
 
-    /** @return latitude in degrees */
-    public double getLatitude() { return latitude; }
+        /**
+     * Returns the latitude in degrees.
+     *
+     * @return latitude in degrees
+     */
+    @Override
+    public double latitude() {
+        return latitude;
+    }
 
-    /** @return longitude in degrees */
-    public double getLongitude() { return longitude; }
+        /**
+     * Returns the longitude in degrees.
+     *
+     * @return longitude in degrees
+     */
+    @Override
+    public double longitude() {
+        return longitude;
+    }
 }

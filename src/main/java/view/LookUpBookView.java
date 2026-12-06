@@ -3,15 +3,23 @@ package view;
 import interface_adapter.ViewModel;
 import interface_adapter.reader.LookUpBookController;
 import interface_adapter.reader.LookUpBookState;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 
+/** Screen where the user searches for a book by title and opens it in the reader. */
 public class LookUpBookView extends JPanel implements PropertyChangeListener {
     LookUpBookController controller;
     private final ViewModel<LookUpBookState> viewModel;
@@ -23,13 +31,14 @@ public class LookUpBookView extends JPanel implements PropertyChangeListener {
     private final JLabel statusLabel = new JLabel();
 
 
+    /** Creates the look up book screen. */
     public LookUpBookView(LookUpBookController controller, ViewModel<LookUpBookState> viewModel) {
         this.controller = controller;
         this.viewModel = viewModel;
         viewModel.addPropertyChangeListener(this);
 
         setLayout(new BorderLayout());
-        JPanel top = new JPanel();
+        final JPanel top = new JPanel();
 
         searchButton.addActionListener(event -> search());
         searchField.addActionListener(event -> search());
@@ -39,7 +48,7 @@ public class LookUpBookView extends JPanel implements PropertyChangeListener {
         top.add(searchButton);
         top.add(openButton);
 
-        for(String book: viewModel.getState().getResults()) {
+        for (String book : viewModel.getState().getResults()) {
             listModel.addElement(book);
         }
 

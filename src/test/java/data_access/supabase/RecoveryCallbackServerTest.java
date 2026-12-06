@@ -54,7 +54,7 @@ class RecoveryCallbackServerTest {
   @Test
   void rejectsCallbacksWithoutPendingRecovery() throws Exception {
     try (RecoveryCallbackServer callback = new RecoveryCallbackServer(0, token -> "x@y.z")) {
-      callback.setOnRecovered((email, token) -> { });
+      callback.setOnRecovered((email, token) -> {});
       URI page = URI.create(callback.prepare("x@y.z"));
       URI stale = URI.create(page.toString().replace("/recover/", "/complete/"));
       callback.prepare("x@y.z"); // Requests invalidate the previous one.

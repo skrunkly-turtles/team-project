@@ -1,44 +1,51 @@
 package integration;
 
-import interface_adapter.reader.LookUpBookController;
-import models.Book;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import interface_adapter.reader.LookUpBookPresenter;
-import use_case.lookup.LookUpBookDataAccessInterface;
-import use_case.lookup.LookUpBookInteractor;
-import interface_adapter.reader.LookUpBookState;
-import view.LookUpBookView;
-import interface_adapter.reader.ReaderState;
-import view.ReaderView;
-import interface_adapter.ViewManagerModel;
-import view.ViewManager;
-import interface_adapter.ViewModel;
-import view.ViewNames;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import javax.swing.SwingUtilities;
+import entity.Book;
+import interface_adapter.ViewManagerModel;
+import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
+import interface_adapter.reader.LookUpBookController;
+import interface_adapter.reader.LookUpBookPresenter;
+import interface_adapter.reader.LookUpBookState;
+import interface_adapter.reader.ReaderState;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import javax.swing.SwingUtilities;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookInteractor;
+import view.LookUpBookView;
+import view.ReaderView;
+import view.ViewManager;
 
 /**
- * Tests the controller, interactor, presenter, view models and screens together. Data access is faked
+ * Tests the controller, interactor, presenter, view models and screens together. Data access is
+ * faked
  * to avoid making API calls
  */
 class LookUpBookIntegrationTest {
     private static final String PRIDE_ID = "prideprejudice00aust";
     private static final String POWER_ID = "poweringlobalgov5";
     private static final String SHADOWS_ID = "deibert25shadows";
-    private static final String PRIDE_TEXT = "\"I must think your language too strong in speaking of both,\" replied Jane; \"and I hope you will be convinced of it by seeing them happy together. But enough of this. You alluded to something else. ";
+    private static final String PRIDE_TEXT =
+        "\"I must think your language too strong in speaking of both,\" replied Jane; \"and I "
+            + "hope you will be convinced of it by seeing them happy together. But enough of "
+                + "this. You alluded to something else. ";
 
     private static class FakeDao implements LookUpBookDataAccessInterface {
         private final List<Book> books;
         boolean shouldThrow = false;
         int searches = 0;
 
-        FakeDao(List<Book> books) { this.books = books; }
+        FakeDao(List<Book> books) {
+            this.books = books;
+        }
 
         @Override public List<Book> searchByTitle(String title) {
             searches++;
@@ -47,6 +54,7 @@ class LookUpBookIntegrationTest {
             }
             return books;
         }
+
         @Override public Book getById(String bookId) {
             if (shouldThrow) {
                 throw new RuntimeException("Could not reach archive.org");
@@ -70,8 +78,12 @@ class LookUpBookIntegrationTest {
     void setUp() {
         Book pride = new Book("Pride and Prejudice", "Jane Austen", 1813, PRIDE_ID);
         pride.setText(PRIDE_TEXT);
-        Book power = new Book("Power in Global Governance", "Michael Barnett", 2005, POWER_ID);   // no text yet
-        Book shadows = new Book("Preventing “Stupid” Deaths: A Comparative Analysis of Policy Failures in Pandemic Response",
+        // no text yet
+        Book power = new Book("Power in Global Governance", "Michael Barnett", 2005, POWER_ID);
+        Book shadows =
+            new Book(
+                "Preventing “Stupid” Deaths: A Comparative Analysis of Policy Failures in "
+                    + "Pandemic Response",
                 "Joy Fitzgibbon", 2050, SHADOWS_ID);
         shadows.setText(PRIDE_TEXT);
         dao = new FakeDao(List.of(pride, power, shadows));
@@ -79,13 +91,15 @@ class LookUpBookIntegrationTest {
         searchViewModel = new ViewModel<>(new LookUpBookState(new ArrayList<>(), ""));
         readerViewModel = new ViewModel<>(new ReaderState());
         navViewModel = new ViewManagerModel();
-        navViewModel.setState(ViewNames.LOOKUP_VIEW);   // the real navigation model starts on the login screen
-        LookUpBookPresenter presenter = new LookUpBookPresenter(searchViewModel, readerViewModel, navViewModel);
+        // the real navigation model starts on the login screen
+        navViewModel.setState(ViewNames.LOOKUP_VIEW);
+        LookUpBookPresenter presenter =
+            new LookUpBookPresenter(searchViewModel, readerViewModel, navViewModel);
         controller = new LookUpBookController(new LookUpBookInteractor(dao, presenter));
     }
 
     private static void waitForSwing() throws InterruptedException, InvocationTargetException {
-        SwingUtilities.invokeAndWait(() -> { });
+        SwingUtilities.invokeAndWait(() -> {});
     }
 
     @Test
@@ -95,7 +109,8 @@ class LookUpBookIntegrationTest {
         LookUpBookState state = searchViewModel.getState();
         assertEquals("", state.getError());
         assertEquals("Pride and Prejudice by Jane Austen (1813)", state.getResults().get(0));
-        assertEquals("Power in Global Governance by Michael Barnett (2005)", state.getResults().get(1));
+        assertEquals("Power in Global Governance by Michael Barnett (2005)",
+            state.getResults().get(1));
         assertEquals(List.of(PRIDE_ID, POWER_ID, SHADOWS_ID), state.getBookIds());
     }
 
@@ -137,7 +152,8 @@ class LookUpBookIntegrationTest {
         controller.execute("pride");
 
         assertTrue(searchViewModel.getState().getResults().isEmpty());
-        assertEquals("Could not reach the library, please try again", searchViewModel.getState().getError());
+        assertEquals("Could not reach the library, please try again",
+            searchViewModel.getState().getError());
     }
 
     @Test
@@ -150,7 +166,8 @@ class LookUpBookIntegrationTest {
         assertEquals(PRIDE_TEXT, readerViewModel.getState().getText());
         assertEquals(ViewNames.READER_VIEW, navViewModel.getState());
         assertEquals("", searchViewModel.getState().getError());
-        assertEquals(3, searchViewModel.getState().getResults().size());   // kept for when the user goes back
+        // kept for when the user goes back
+        assertEquals(3, searchViewModel.getState().getResults().size());
     }
 
     @Test
@@ -161,7 +178,8 @@ class LookUpBookIntegrationTest {
         controller.openBook(PRIDE_ID);
 
         assertEquals(ViewNames.LOOKUP_VIEW, navViewModel.getState());
-        assertEquals("Could not load this book's text, please try again", searchViewModel.getState().getError());
+        assertEquals("Could not load this book's text, please try again",
+            searchViewModel.getState().getError());
         assertEquals(3, searchViewModel.getState().getResults().size());
     }
 

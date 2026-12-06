@@ -1,7 +1,6 @@
 package data_access;
 
-import models.Book;
-
+import entity.Book;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -10,19 +9,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-
-import use_case.lookup.LookUpBookDataAccessInterface;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
 
 /**
  * Talks to two services:
- *  - Open Library (search.json) to find freely readable books.
- *  - The Internet Archive (archive.org/download) to get the scanned text of a chosen book.
+ * - Open Library (search.json) to find freely readable books.
+ * - The Internet Archive (archive.org/download) to get the scanned text of a chosen book.
  */
 public class LibraryApiDataAccessObject implements LookUpBookDataAccessInterface {
     private static final String SEARCH_URL = "https://openlibrary.org/search.json";
@@ -30,10 +28,13 @@ public class LibraryApiDataAccessObject implements LookUpBookDataAccessInterface
     private static final String USER_AGENT = "CSC207 Library App (taysen.victory@mail.utoronto.ca)";
     private static final int RESULT_LIMIT = 15;
     private static final int MAX_TEXT_BYTES = 20_000_000;
-    private static final int MAX_ATTEMPTS = 2; // tries when the server says it is busy (503's often)
-    private static final String SAFE_ID = "[A-Za-z0-9._-]+"; // ids go into a URL, so allow only safe characters
+    // tries when the server says it is busy (503's often)
+    private static final int MAX_ATTEMPTS = 2;
+    // ids go into a URL, so allow only safe characters
+    private static final String SAFE_ID = "[A-Za-z0-9._-]+";
 
-    private final OkHttpClient client = new OkHttpClient.Builder().readTimeout(30, TimeUnit.SECONDS).build();
+    private final OkHttpClient client = new OkHttpClient.Builder().readTimeout(30, TimeUnit.SECONDS)
+        .build();
 
     // The books from the most recent search, by id, so getById knows which book an id refers to.
     private final Map<String, Book> lastResults = new ConcurrentHashMap<>();
@@ -42,7 +43,9 @@ public class LibraryApiDataAccessObject implements LookUpBookDataAccessInterface
     public List<Book> searchByTitle(String title) {
         // Keep letters, digits and spaces only, so the text cannot break the search syntax.
         String searchTerm = title.replaceAll("[^\\p{L}\\p{N}\\s]", "").trim();
-        if (searchTerm.isEmpty()) { return new ArrayList<>(); }
+        if (searchTerm.isEmpty()) {
+            return new ArrayList<>();
+        }
 
         // "ebook_access:public" keeps only books that can be read freely.
         final HttpUrl finalUrl = HttpUrl.parse(SEARCH_URL).newBuilder()
@@ -82,7 +85,9 @@ public class LibraryApiDataAccessObject implements LookUpBookDataAccessInterface
         return books;
     }
 
-    /** The first Internet Archive id in the list that is safe to put in a URL, or null. */
+    /**
+     * The first Internet Archive id in the list that is safe to put in a URL, or null.
+     */
     private String firstSafeId(JSONArray ids) {
         for (int i = 0; ids != null && i < ids.length(); i++) {
             String id = ids.getString(i);
@@ -93,7 +98,9 @@ public class LibraryApiDataAccessObject implements LookUpBookDataAccessInterface
         return null;
     }
 
-    /** Returns the book from the last search with its text loaded (downloading it the first time). */
+    /**
+     * Returns the book from the last search with its text loaded (downloading it the first time).
+     */
     @Override
     public Book getById(String bookId) {
         Book book = (bookId == null) ? null : lastResults.get(bookId);
@@ -107,7 +114,9 @@ public class LibraryApiDataAccessObject implements LookUpBookDataAccessInterface
         return book;
     }
 
-    /** GETs a URL and returns the body as text; waits and retries if the server is busy. */
+    /**
+     * GETs a URL and returns the body as text; waits and retries if the server is busy.
+     */
     private String fetch(HttpUrl url) {
         for (int attempt = 1; ; attempt++) {
             final Request request = new Request.Builder()
@@ -124,20 +133,27 @@ public class LibraryApiDataAccessObject implements LookUpBookDataAccessInterface
                     pause(1500L * attempt);   // wait before trying again
                     continue;
                 }
-                throw new RuntimeException("Request to " + url.host() + " failed with code " + code);
+                throw new RuntimeException("Request to " + url.host() + " failed with code "
+                    + code);
             } catch (IOException e) {
                 throw new RuntimeException("Could not reach " + url.host(), e);
             }
         }
     }
 
-    /** Reads the response body as text, stopping at MAX_TEXT_BYTES. */
+    /**
+     * Reads the response body as text, stopping at MAX_TEXT_BYTES.
+     */
     private String readLimited(Response response) throws IOException {
         try (InputStream in = response.body().byteStream()) {
             byte[] data = in.readNBytes(MAX_TEXT_BYTES + 1);
             boolean tooLarge = data.length > MAX_TEXT_BYTES;
-            String text = new String(data, 0, Math.min(data.length, MAX_TEXT_BYTES), StandardCharsets.UTF_8);
-            return tooLarge ? text + "\n\n[The text was cut off here: the file is larger than the download limit.]" : text;
+            String text =
+                new String(data, 0, Math.min(data.length, MAX_TEXT_BYTES), StandardCharsets.UTF_8);
+            return tooLarge
+                ? text
+                    + "\n\n[The text was cut off here: the file is larger than the download "
+                        + "limit.]" : text;
         }
     }
 
@@ -157,10 +173,13 @@ public class LibraryApiDataAccessObject implements LookUpBookDataAccessInterface
     private static String clean(String text) {
         text = text.replace("\r", "");
         text = text.replaceAll("(\\w)-\\n(\\w)", "$1$2");        // rejoin words split across lines
-        text = text.replaceAll("(?m)^[^\\p{L}\\p{N}]*$", "");    // blank out lines with no letters or digits
-        text = text.replaceAll("(?<!\\n)\\n(?!\\n)", " ");       // single line breaks inside a paragraph -> space
+        // blank out lines with no letters or digits
+        text = text.replaceAll("(?m)^[^\\p{L}\\p{N}]*$", "");
+        // single line breaks inside a paragraph -> space
+        text = text.replaceAll("(?<!\\n)\\n(?!\\n)", " ");
         text = text.replaceAll("[ \\t]{2,}", " ");               // collapse repeated spaces
-        text = text.replaceAll("\\n{3,}", "\n\n");               // at most one blank line between paragraphs
+        // at most one blank line between paragraphs
+        text = text.replaceAll("\\n{3,}", "\n\n");
         return text.trim();
     }
 }

@@ -1,8 +1,10 @@
 package use_case.delete_pin;
 
-import models.User;
+import entity.User;
 
+/** Data access operations needed by the delete pin user use case. */
 public interface DeletePinUserDataAccessInterface {
+    /** Returns the account with the given username. */
     User get(String username);
 
     /**

@@ -1,8 +1,10 @@
 package use_case.logout;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemoryCurrentUserSession;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests logout state changes. */
 class LogoutInteractorTest {

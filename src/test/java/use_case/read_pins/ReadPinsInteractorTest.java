@@ -1,18 +1,19 @@
 package use_case.read_pins;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
-import models.Book;
-import models.Coordinate;
-import models.Passage;
-import models.Pin;
-import models.User;
-import org.junit.jupiter.api.Test;
-
+import entity.Book;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin;
+import entity.User;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 /** Checks the access rules and contents for the Read Pins use case. */
 class ReadPinsInteractorTest {
@@ -32,7 +33,7 @@ class ReadPinsInteractorTest {
         }
 
         private List<String> labels() {
-            return success.getPins().stream().map(p -> p.owner() + "#" + p.id()).toList();
+            return success.pins().stream().map(p -> p.owner() + "#" + p.id()).toList();
         }
     }
 
@@ -85,7 +86,8 @@ class ReadPinsInteractorTest {
     void seesPrivatePinsOfFriends() {
         Fixture fixture = new Fixture();
         fixture.addUser("alice", List.of("bob"), List.of());
-        fixture.addUser("bob", List.of("alice"), List.of(pin(1, "bob", true), pin(2, "bob", false)));
+        fixture.addUser("bob", List.of("alice"),
+            List.of(pin(1, "bob", true), pin(2, "bob", false)));
         fixture.readAs("alice");
         assertEquals(List.of("bob#1", "bob#2"), fixture.output.labels());
     }
@@ -119,7 +121,7 @@ class ReadPinsInteractorTest {
         fixture.addUser("bob", List.of(), List.of(pin(7, "bob", true)));
         fixture.addUser("alice", List.of(), List.of());
         fixture.readAs("alice");
-        Pin.PinData data = fixture.output.success.getPins().get(0);
+        Pin.PinData data = fixture.output.success.pins().get(0);
         assertEquals(7, data.id());
         assertEquals("bob", data.owner());
         assertEquals("desc 7", data.description());
@@ -140,7 +142,7 @@ class ReadPinsInteractorTest {
         fixture.addUser("alice", List.of(),
                 List.of(new Pin(1, "alice", null, null, null, true)));
         fixture.readAs("alice");
-        Pin.PinData data = fixture.output.success.getPins().get(0);
+        Pin.PinData data = fixture.output.success.pins().get(0);
         assertNull(data.description());
         assertNull(data.passage());
     }
@@ -152,7 +154,7 @@ class ReadPinsInteractorTest {
         fixture.addUser("alice", List.of(), List.of());
         fixture.readAs("alice");
         assertNull(fixture.output.error);
-        assertTrue(fixture.output.success.getPins().isEmpty());
+        assertTrue(fixture.output.success.pins().isEmpty());
     }
 
     /** Reading pins requires an authenticated session. */

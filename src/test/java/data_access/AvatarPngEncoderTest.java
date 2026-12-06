@@ -28,7 +28,8 @@ class AvatarPngEncoderTest {
   @Test
   void rejectsNonImagesAndLargeInputs() {
     AvatarPngEncoder encoder = new AvatarPngEncoder();
-    assertThrows(IllegalArgumentException.class, () -> encoder.encode(new byte[] {1,2,3}));
-    assertThrows(IllegalArgumentException.class, () -> encoder.encode(new byte[4 * 1024 * 1024 + 1]));
+    assertThrows(IllegalArgumentException.class, () -> encoder.encode(new byte[] {1, 2, 3}));
+    assertThrows(IllegalArgumentException.class,
+        () -> encoder.encode(new byte[4 * 1024 * 1024 + 1]));
   }
 }

@@ -4,12 +4,15 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import org.jxmapviewer.viewer.TileFactoryInfo;
 
-/** Adapts Mapbox street tiles to JXMapViewer's reversed zoom convention. */
+/**
+ * Adapts Mapbox street tiles to JXMapViewer's reversed zoom convention.
+ */
 public class MapboxTileFactoryInfo extends TileFactoryInfo {
     private final String accessToken;
 
     /**
      * Configures 256-pixel tiles at Mapbox zoom levels zero through nineteen.
+     *
      * @param token public Mapbox access token
      * @throws IllegalArgumentException when the token is missing
      */
@@ -25,8 +28,9 @@ public class MapboxTileFactoryInfo extends TileFactoryInfo {
 
     /**
      * Converts viewer coordinates into an authenticated Mapbox tile URL.
-     * @param x tile column
-     * @param y tile row
+     *
+     * @param x    tile column
+     * @param y    tile row
      * @param zoom viewer zoom, where zero is most detailed
      * @return URL for the corresponding street tile
      */

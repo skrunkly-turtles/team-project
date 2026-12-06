@@ -1,3 +1,5 @@
 package interface_adapter.change_username;
 
-public record UsernameChangeState(String message, boolean success) { }
+/** State of the username change view. */
+public record UsernameChangeState(String message, boolean success) {
+}

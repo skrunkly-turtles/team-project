@@ -1,11 +1,14 @@
 package use_case.login;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
 import data_access.Pbkdf2PasswordHasher;
-import models.CommonUserFactory;
+import entity.CommonUserFactory;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests authentication and active-user session behavior. */
 class LoginInteractorTest {
@@ -13,8 +16,14 @@ class LoginInteractorTest {
     private static final class Output implements LoginOutputBoundary {
         LoginOutputData success;
         String error;
-        @Override public void prepareSuccessView(LoginOutputData data) { success = data; }
-        @Override public void prepareFailView(String message) { error = message; }
+
+        @Override public void prepareSuccessView(LoginOutputData data) {
+            success = data;
+        }
+
+        @Override public void prepareFailView(String message) {
+            error = message;
+        }
     }
 
     /** Authenticates valid credentials and opens a session. */
@@ -27,7 +36,7 @@ class LoginInteractorTest {
         Output output = new Output();
         new LoginInteractor(db, output, hasher, session)
                 .execute(new LoginInputData("reader123", "password123"));
-        assertEquals("reader123", output.success.getUsername());
+        assertEquals("reader123", output.success.username());
         assertEquals("reader123", session.getCurrentUsername());
     }
 

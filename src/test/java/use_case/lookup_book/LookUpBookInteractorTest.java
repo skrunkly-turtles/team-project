@@ -1,25 +1,29 @@
 package use_case.lookup_book;
 
-import models.Book;
-import use_case.lookup.LookUpBookInputData;
-import use_case.lookup.LookUpBookOutputBoundary;
-import use_case.lookup.LookUpBookOutputData;
-import use_case.lookup.LookUpBookReaderData;
-import org.junit.jupiter.api.Test;
-import use_case.lookup.LookUpBookDataAccessInterface;
-import use_case.lookup.LookUpBookInteractor;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.Book;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.lookup_book.LookUpBookInputData;
+import use_case.lookup_book.LookUpBookInteractor;
+import use_case.lookup_book.LookUpBookOutputBoundary;
+import use_case.lookup_book.LookUpBookOutputData;
+import use_case.lookup_book.LookUpBookReaderData;
 
 class LookUpBookInteractorTest {
     private static class FakeDao implements LookUpBookDataAccessInterface {
         private final List<Book> books;
         boolean shouldThrow = false;
 
-        FakeDao(List<Book> books) { this.books = books; }
+        FakeDao(List<Book> books) {
+            this.books = books;
+        }
 
         @Override public List<Book> searchByTitle(String title) {
             if (shouldThrow) {
@@ -27,6 +31,7 @@ class LookUpBookInteractorTest {
             }
             return books;
         }
+
         @Override public Book getById(String bookId) {
             if (shouldThrow) {
                 throw new RuntimeException("Could not reach archive.org");
@@ -46,10 +51,21 @@ class LookUpBookInteractorTest {
         LookUpBookReaderData readerData;
         String openFailMessage;
 
-        @Override public void prepareSuccessView(LookUpBookOutputData data) { success = data; }
-        @Override public void prepareFailView(String error) { failMessage = error; }
-        @Override public void prepareReaderView(LookUpBookReaderData data) { readerData = data; }
-        @Override public void prepareOpenFailView(String error) { openFailMessage = error; }
+        @Override public void prepareSuccessView(LookUpBookOutputData data) {
+            success = data;
+        }
+
+        @Override public void prepareFailView(String error) {
+            failMessage = error;
+        }
+
+        @Override public void prepareReaderView(LookUpBookReaderData data) {
+            readerData = data;
+        }
+
+        @Override public void prepareOpenFailView(String error) {
+            openFailMessage = error;
+        }
     }
 
     private static void assertContains(String expected, String actual) {
@@ -115,16 +131,23 @@ class LookUpBookInteractorTest {
     @Test
     void searchWithSeveralResults_keepsListsInSync() {
         Book pride = new Book("Pride and Prejudice", "Jane Austen", 1813, "prideprejudice00aust");
-        Book power = new Book("Power in Global Governance", "Michael Barnett", 2005, "poweringlobalgov5");
-        Book taekwondo = new Book("Taekwondo: Ancient Wisdom for the Modern Warrior", "Doug Cook", 2001, "taekwondo00cook");
+        Book power =
+            new Book("Power in Global Governance", "Michael Barnett", 2005, "poweringlobalgov5");
+        Book taekwondo =
+            new Book("Taekwondo: Ancient Wisdom for the Modern Warrior", "Doug Cook", 2001,
+                "taekwondo00cook");
         Book wonder = new Book("Wonder", "R. J. Palacio", 2012, "wonder0000pala");
-        Book zen = new Book("Zen and the Art of Motorcycle Maintenance", "Robert M. Pirsig", 1974, "zenartofmotorcyc00pirs");
+        Book zen =
+            new Book("Zen and the Art of Motorcycle Maintenance", "Robert M. Pirsig", 1974,
+                "zenartofmotorcyc00pirs");
         Book chasingShadows = new Book("Chasing Shadows", "Ron Deibert", 2025, "deibert25shadows");
         Book nineteenEightyFour = new Book("1984", "George Orwell", 1949, "nineteeneightyfo00orwe");
         Book fahrenheit = new Book("Fahrenheit 451", "Ray Bradbury", 1953, "fahrenheit451000brad");
         RecordingPresenter presenter = new RecordingPresenter();
         LookUpBookInteractor interactor = new LookUpBookInteractor(
-                new FakeDao(List.of(pride, power, taekwondo, wonder, zen, chasingShadows, nineteenEightyFour, fahrenheit)),
+                new FakeDao(
+                    List.of(pride, power, taekwondo, wonder, zen, chasingShadows,
+                        nineteenEightyFour, fahrenheit)),
                 presenter);
 
         interactor.execute(new LookUpBookInputData("power"));
@@ -145,7 +168,10 @@ class LookUpBookInteractorTest {
     @Test
     void openBook_sendsTitleAndTextToPresenter() {
         Book pride = new Book("Pride and Prejudice", "Jane Austen", 1813, "prideprejudice00aust");
-        String text = "\"I must think your language too strong in speaking of both,\" replied Jane; \"and I hope you will be convinced of it by seeing them happy together. But enough of this. You alluded to something else. ";
+        String text =
+            "\"I must think your language too strong in speaking of both,\" replied Jane; \"and "
+                + "I hope you will be convinced of it by seeing them happy together. But enough "
+                    + "of this. You alluded to something else. ";
         pride.setText(text);
         RecordingPresenter presenter = new RecordingPresenter();
         LookUpBookInteractor interactor =
@@ -153,8 +179,8 @@ class LookUpBookInteractorTest {
 
         interactor.openBook("prideprejudice00aust");
 
-        assertEquals("Pride and Prejudice", presenter.readerData.getTitle());
-        assertEquals(pride.getText(), presenter.readerData.getText());
+        assertEquals("Pride and Prejudice", presenter.readerData.title());
+        assertEquals(pride.getText(), presenter.readerData.text());
         assertEquals(text, pride.getText());
         assertNull(presenter.openFailMessage);
     }
@@ -185,7 +211,9 @@ class LookUpBookInteractorTest {
 
     @Test
     void openBookWithNoText_failsWithNotAvailableMessage() {
-        Book power = new Book("Power in Global Governance", "Michael Barnett", 2005, "poweringlobalgov0000unse");
+        Book power =
+            new Book("Power in Global Governance", "Michael Barnett", 2005,
+                "poweringlobalgov0000unse");
         RecordingPresenter presenter = new RecordingPresenter();
         LookUpBookInteractor interactor =
                 new LookUpBookInteractor(new FakeDao(List.of(power)), presenter);

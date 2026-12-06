@@ -1,5 +1,17 @@
 package view;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import interface_adapter.map.LocationSelectionController;
+import interface_adapter.map.LocationSelectionPresenter;
+import interface_adapter.map.LocationSelectionViewModel;
+import interface_adapter.map.MapController;
+import interface_adapter.map.MapViewModel;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.util.ArrayList;
@@ -7,9 +19,8 @@ import java.util.List;
 import javax.swing.JButton;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
-import interface_adapter.map.*;
-import use_case.select_location.*;
-import static org.junit.jupiter.api.Assertions.*;
+import use_case.select_location.SelectLocationInteractor;
+import use_case.select_location.SelectLocationOutputData;
 
 /** Verifies navigation callbacks and Add Pin integration. */
 class HomeSidebarTest {
@@ -18,10 +29,14 @@ class HomeSidebarTest {
     void routesActionsAndDisablesDuplicateDrafts() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             int[] calls = {0, 0, 0, 0};
-            HomeSidebar sidebar = new HomeSidebar(() -> calls[0]++, () -> calls[1]++, () -> calls[2]++, () -> calls[3]++);
+            HomeSidebar sidebar =
+                new HomeSidebar(() -> calls[0]++, () -> calls[1]++, () -> calls[2]++,
+                    () -> calls[3]++);
             List<JButton> buttons = new ArrayList<>();
             for (Component component : sidebar.getComponents()) {
-                if (component instanceof JButton) { buttons.add((JButton) component); }
+                if (component instanceof JButton) {
+                    buttons.add((JButton) component);
+                }
             }
             assertEquals(3, buttons.size());
             assertEquals("Add Pin", buttons.get(0).getText());
@@ -39,7 +54,9 @@ class HomeSidebarTest {
             filter.setSelectedItem(use_case.filter_pins.PinFilter.FRIENDS);
             assertEquals(List.of(use_case.filter_pins.PinFilter.FRIENDS), selections);
             assertTrue(filter.isVisible());
-            for (JButton button : buttons) { button.doClick(0); }
+            for (JButton button : buttons) {
+                button.doClick(0);
+            }
             assertArrayEquals(new int[] {1, 1, 1, 1}, calls);
             sidebar.resetPinFilter();
             assertEquals(use_case.filter_pins.PinFilter.ALL, filter.getSelectedItem());
@@ -59,25 +76,31 @@ class HomeSidebarTest {
         SwingUtilities.invokeAndWait(() -> {
             LocationSelectionViewModel selection = new LocationSelectionViewModel();
             LocationSelectionController selectionController = new LocationSelectionController(
-                    new SelectLocationInteractor(new LocationSelectionPresenter(selection, location -> { })));
-            HomeSidebar sidebar = new HomeSidebar(selectionController::start, () -> { }, () -> { }, () -> { });
+                    new SelectLocationInteractor(
+                        new LocationSelectionPresenter(selection, location -> {})));
+            HomeSidebar sidebar =
+                new HomeSidebar(selectionController::start, () -> {}, () -> {}, () -> {});
             selection.addPropertyChangeListener(event -> sidebar.setCreationActive(
-                    selection.getState().getStage() != SelectLocationOutputData.Stage.INACTIVE));
+                    selection.getState().stage() != SelectLocationOutputData.Stage.INACTIVE));
             MapPanel map = new MapPanel(null, new MapViewModel());
             int[] initialDisplays = {0};
-            HomeView home = new HomeView(map, new MapController(() -> initialDisplays[0]++), sidebar);
-            assertSame(sidebar, ((BorderLayout) home.getLayout()).getLayoutComponent(BorderLayout.WEST));
-            assertSame(map, ((BorderLayout) home.getLayout()).getLayoutComponent(BorderLayout.CENTER));
+            HomeView home =
+                new HomeView(map, new MapController(() -> initialDisplays[0]++), sidebar);
+            assertSame(sidebar,
+                ((BorderLayout) home.getLayout()).getLayoutComponent(BorderLayout.WEST));
+            assertSame(map,
+                ((BorderLayout) home.getLayout()).getLayoutComponent(BorderLayout.CENTER));
             assertEquals(1, initialDisplays[0]);
             JButton addPin = null;
             for (Component component : sidebar.getComponents()) {
-                if (component instanceof JButton && ((JButton) component).getText().equals("Add Pin")) {
+                if (component instanceof JButton
+                    && ((JButton) component).getText().equals("Add Pin")) {
                     addPin = (JButton) component;
                 }
             }
             assertNotNull(addPin);
             addPin.doClick(0);
-            assertEquals(SelectLocationOutputData.Stage.SELECTING, selection.getState().getStage());
+            assertEquals(SelectLocationOutputData.Stage.SELECTING, selection.getState().stage());
             assertFalse(addPin.isEnabled());
             selectionController.cancel();
             assertTrue(addPin.isEnabled());

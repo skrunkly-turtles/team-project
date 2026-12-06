@@ -1,7 +1,8 @@
 package data_access.supabase;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -11,26 +12,26 @@ public class SupabaseTwoAccountTest {
   void friendRequestAcrossTwoAccounts() {
     String url = System.getenv("SUPABASE_URL");
     String key = System.getenv("SUPABASE_PUBLISHABLE_KEY");
-    String aEmail = System.getenv("SUPABASE_TEST_EMAIL");
-    String aPassword = System.getenv("SUPABASE_TEST_PASSWORD");
-    String bEmail = System.getenv("SUPABASE_TEST_EMAIL_B");
-    String bPassword = System.getenv("SUPABASE_TEST_PASSWORD_B");
-    Assumptions.assumeTrue(url != null && key != null && aEmail != null
-        && aPassword != null && bEmail != null && bPassword != null,
+    String emailA = System.getenv("SUPABASE_TEST_EMAIL");
+    String passwordA = System.getenv("SUPABASE_TEST_PASSWORD");
+    String emailB = System.getenv("SUPABASE_TEST_EMAIL_B");
+    String passwordB = System.getenv("SUPABASE_TEST_PASSWORD_B");
+    Assumptions.assumeTrue(url != null && key != null && emailA != null
+        && passwordA != null && emailB != null && passwordB != null,
         "Skip live integration test without two explicit TEST accounts");
 
     SupabaseHttp http = new SupabaseHttp(new SupabaseConfig(url, key));
     SupabaseAuthClient auth = new SupabaseAuthClient(http);
-    var aCredentials = auth.signIn(aEmail, aPassword);
-    var bCredentials = auth.signIn(bEmail, bPassword);
-    SupabaseSession aSession = new SupabaseSession(auth);
-    SupabaseSession bSession = new SupabaseSession(auth);
-    SupabaseUserDataAccessObject aliceDao = new SupabaseUserDataAccessObject(http, aSession);
-    SupabaseUserDataAccessObject bobDao = new SupabaseUserDataAccessObject(http, bSession);
-    String alice = aliceDao.usernameForId(aCredentials.userId(), aCredentials.accessToken());
-    String bob = bobDao.usernameForId(bCredentials.userId(), bCredentials.accessToken());
-    aSession.activate(alice, aCredentials);
-    bSession.activate(bob, bCredentials);
+    var credentialsA = auth.signIn(emailA, passwordA);
+    var credentialsB = auth.signIn(emailB, passwordB);
+    SupabaseSession sessionA = new SupabaseSession(auth);
+    SupabaseSession sessionB = new SupabaseSession(auth);
+    SupabaseUserDataAccessObject aliceDao = new SupabaseUserDataAccessObject(http, sessionA);
+    SupabaseUserDataAccessObject bobDao = new SupabaseUserDataAccessObject(http, sessionB);
+    String alice = aliceDao.usernameForId(credentialsA.userId(), credentialsA.accessToken());
+    String bob = bobDao.usernameForId(credentialsB.userId(), credentialsB.accessToken());
+    sessionA.activate(alice, credentialsA);
+    sessionB.activate(bob, credentialsB);
 
     // Idempotent after first run; do not modify real teammates' accounts.
     if (!aliceDao.get(alice).getFriends().contains(bob)) {

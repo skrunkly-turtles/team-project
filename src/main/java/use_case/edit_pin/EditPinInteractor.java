@@ -1,29 +1,36 @@
 package use_case.edit_pin;
 
-import models.Book;
-import models.Coordinate;
-import models.Passage;
-import models.Pin;
-import models.User;
+import entity.Book;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin;
+import entity.User;
 import use_case.session.CurrentUserSession;
 
-/** Applies validated edits to a pin owned by the signed-in user. */
+/**
+ * Applies validated edits to a pin owned by the signed-in user.
+ */
 public final class EditPinInteractor implements EditPinInputBoundary {
     private final EditPinUserDataAccessInterface accounts;
     private final EditPinOutputBoundary presenter;
     private final CurrentUserSession session;
     private final int maxPassageWords;
 
-    /** Creates the interactor with only inward-facing interfaces and the passage limit. */
+    /**
+     * Creates the interactor with only inward-facing interfaces and the passage limit.
+     */
     public EditPinInteractor(EditPinUserDataAccessInterface accounts,
-                             EditPinOutputBoundary presenter, CurrentUserSession session, int maxPassageWords) {
+                             EditPinOutputBoundary presenter, CurrentUserSession session,
+                                 int maxPassageWords) {
         this.accounts = accounts;
         this.presenter = presenter;
         this.session = session;
         this.maxPassageWords = maxPassageWords;
     }
 
-    /** Validates the request and replaces the pin with its edited version. */
+    /**
+     * Validates the request and replaces the pin with its edited version.
+     */
     @Override
     public void execute(EditPinInputData input) {
         String username = session.getCurrentUsername();
@@ -38,7 +45,7 @@ public final class EditPinInteractor implements EditPinInputBoundary {
         }
         Pin existing = null;
         for (Pin pin : current.getPins()) {
-            if (pin.getId() == input.getPinId()) {
+            if (pin.getId() == input.pinId()) {
                 existing = pin;
             }
         }
@@ -46,7 +53,7 @@ public final class EditPinInteractor implements EditPinInputBoundary {
             presenter.prepareFailureView("You can only edit pins you created.");
             return;
         }
-        String text = trimmed(input.getPassageText());
+        String text = trimmed(input.passageText());
         if (text.isEmpty()) {
             presenter.prepareFailureView("Passage is required.");
             return;
@@ -59,8 +66,8 @@ public final class EditPinInteractor implements EditPinInputBoundary {
         double latitude;
         double longitude;
         try {
-            latitude = Double.parseDouble(trimmed(input.getLatitude()));
-            longitude = Double.parseDouble(trimmed(input.getLongitude()));
+            latitude = Double.parseDouble(trimmed(input.latitude()));
+            longitude = Double.parseDouble(trimmed(input.longitude()));
         } catch (NumberFormatException exception) {
             presenter.prepareFailureView("Latitude and longitude must be numbers.");
             return;
@@ -74,7 +81,7 @@ public final class EditPinInteractor implements EditPinInputBoundary {
             return;
         }
         int year = 0;
-        String yearText = trimmed(input.getYear());
+        String yearText = trimmed(input.year());
         if (!yearText.isEmpty()) {
             try {
                 year = Integer.parseInt(yearText);
@@ -85,9 +92,9 @@ public final class EditPinInteractor implements EditPinInputBoundary {
         }
         Pin updated = new Pin(existing.getId(), username,
                 new Coordinate(longitude, latitude),
-                new Passage(new Book(trimmed(input.getBookTitle()), trimmed(input.getAuthor()), year),
+                new Passage(new Book(trimmed(input.bookTitle()), trimmed(input.author()), year),
                         text, wordCount),
-                trimmed(input.getDescription()), existing.isVisible(), existing.getImagePath());
+                trimmed(input.description()), existing.isVisible(), existing.getImagePath());
         try {
             accounts.updatePin(username, updated);
             presenter.prepareSuccessView(new EditPinOutputData(username, updated.getId()),

@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import data_access.InMemoryCurrentUserSession;
 import data_access.JsonUserDataAccessObject;
 import data_access.Pbkdf2PasswordHasher;
+import entity.CommonUserFactory;
 import java.nio.file.Path;
-import models.CommonUserFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import use_case.change_password.ChangePasswordInputData;
@@ -49,6 +49,7 @@ class JsonAccountFlowTest {
       public void prepareSuccessView(SignupOutputData data) {
         registered[0] = data;
       }
+
       @Override
       public void prepareFailView(String message) {
         throw new AssertionError(message);
@@ -64,12 +65,13 @@ class JsonAccountFlowTest {
       public void prepareSuccessView(LoginOutputData data) {
         loggedIn[0] = data;
       }
+
       @Override
       public void prepareFailView(String message) {
         throw new AssertionError(message);
       }
     }, hasher, session).execute(new LoginInputData("alice", "oldpassword123"));
-    assertEquals("alice", loggedIn[0].getUsername());
+    assertEquals("alice", loggedIn[0].username());
 
     final ProfileOutputData[] profile = new ProfileOutputData[1];
     new ProfileInteractor(session, reopened, new ProfileOutputBoundary() {
@@ -77,12 +79,13 @@ class JsonAccountFlowTest {
       public void prepareSuccessView(ProfileOutputData data) {
         profile[0] = data;
       }
+
       @Override
       public void prepareFailView(String message) {
         throw new AssertionError(message);
       }
     }).execute();
-    assertEquals("alice", profile[0].getUsername());
+    assertEquals("alice", profile[0].username());
 
     final ChangePasswordOutputData[] updated = new ChangePasswordOutputData[1];
     new ChangePasswordInteractor(reopened, new ChangePasswordOutputBoundary() {
@@ -90,6 +93,7 @@ class JsonAccountFlowTest {
       public void prepareSuccessView(ChangePasswordOutputData data) {
         updated[0] = data;
       }
+
       @Override
       public void prepareFailView(String message) {
         throw new AssertionError(message);
@@ -98,7 +102,7 @@ class JsonAccountFlowTest {
         "oldpassword123", "newpassword123", "newpassword123"));
     assertNotNull(updated[0]);
 
-    new LogoutInteractor(session, () -> { }).execute();
+    new LogoutInteractor(session, () -> {}).execute();
     assertNull(session.getCurrentUsername());
     String hash = new JsonUserDataAccessObject(file).get("alice").getPasswordHash();
     assertTrue(hasher.matches("newpassword123", hash));

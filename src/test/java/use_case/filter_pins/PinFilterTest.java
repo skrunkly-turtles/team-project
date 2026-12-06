@@ -1,9 +1,12 @@
 package use_case.filter_pins;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import entity.Pin.PinData;
 import java.util.List;
 import java.util.Set;
-import models.Pin.PinData;
 import org.junit.jupiter.api.Test;
 
 /** Checks category overlap and ensures filtering never expands authorized input. */

@@ -1,11 +1,13 @@
 package view;
 
+import entity.Pin.PinData;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -13,31 +15,34 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
-import models.Pin.PinData;
+import javax.swing.SwingWorker;
 
-/** Modal dialog showing everything stored on one pin. */
+/**
+ * Modal dialog showing everything stored on one pin.
+ */
 public final class PinDetailsDialogue {
-    private PinDetailsDialogue() { }
+    private PinDetailsDialogue() {
+    }
 
+    /** Shows the pin in a dialog without edit or delete actions. */
     public static void show(Component parent, PinData pin) {
         show(parent, pin, null, null);
     }
 
-    /** Shows the pin in a modal dialog over the window containing {@code parent}. */
+    /**
+     * Shows the pin in a modal dialog over the window containing {@code parent}.
+     */
     public static void show(Component parent, PinData pin, Runnable onEdit, Runnable onDelete) {
         show(parent, pin, onEdit, onDelete, PinDetailsDialogue::localPhoto);
     }
 
-    /** Reads a local photo with consistent preview validation. */
-    static java.awt.image.BufferedImage localPhoto(String reference) {
-        try { return LocalImagePreview.read(java.nio.file.Path.of(reference)); }
-        catch (java.io.IOException exception) { throw new IllegalStateException("Photo unavailable", exception); }
-    }
-
-    /** Shows details using the configured local or authenticated online photo reader. */
+    /**
+     * Shows details using the configured local or authenticated online photo reader.
+     */
     public static void show(Component parent, PinData pin, Runnable onEdit, Runnable onDelete,
-            java.util.function.Function<String, java.awt.image.BufferedImage> photoReader) {
-        JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(parent),
+                            java.util.function.Function<String,
+                                java.awt.image.BufferedImage> photoReader) {
+        final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(parent),
                 "Pin #" + pin.id(), Dialog.ModalityType.APPLICATION_MODAL);
 
         JPanel facts = new JPanel(new GridLayout(0, 2, 8, 6));
@@ -61,11 +66,16 @@ public final class PinDetailsDialogue {
                 protected java.awt.image.BufferedImage doInBackground() throws Exception {
                     return photoReader.apply(pin.imagePath());
                 }
+
                 /** Displays a preview or an unavailable message without blocking the dialog. */
                 @Override
                 protected void done() {
-                    try { photo.setIcon(new javax.swing.ImageIcon(get())); photo.setText(""); }
-                    catch (Exception exception) { photo.setText("Photo unavailable"); }
+                    try {
+                        photo.setIcon(new javax.swing.ImageIcon(get()));
+                        photo.setText("");
+                    } catch (Exception exception) {
+                        photo.setText("Photo unavailable");
+                    }
                 }
             }.execute();
         }
@@ -103,13 +113,28 @@ public final class PinDetailsDialogue {
         dialog.setVisible(true);
     }
 
-    /** Adds a label and value pair to the facts grid. */
+    /**
+     * Reads a local photo with consistent preview validation.
+     */
+    static java.awt.image.BufferedImage localPhoto(String reference) {
+        try {
+            return LocalImagePreview.read(java.nio.file.Path.of(reference));
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException("Photo unavailable", exception);
+        }
+    }
+
+    /**
+     * Adds a label and value pair to the facts grid.
+     */
     private static void addRow(JPanel panel, String label, String value) {
         panel.add(new JLabel(label + ":"));
         panel.add(new JLabel(value));
     }
 
-    /** Builds a read-only, wrapping, scrollable text box with a titled border. */
+    /**
+     * Builds a read-only, wrapping, scrollable text box with a titled border.
+     */
     private static JScrollPane makeTextArea(String title, String text) {
         JTextArea area = new JTextArea(text);
         area.setEditable(false);

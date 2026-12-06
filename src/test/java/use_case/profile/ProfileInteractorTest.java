@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
-import models.CommonUserFactory;
+import entity.CommonUserFactory;
 import org.junit.jupiter.api.Test;
 
 /** Verifies that the general profile is restricted to the authenticated user. */
@@ -38,7 +38,7 @@ class ProfileInteractorTest {
     accounts.save(new CommonUserFactory().create("alice", "hash"));
     Output output = new Output();
     new ProfileInteractor(session, accounts, output).execute();
-    assertEquals("alice", output.success.getUsername());
+    assertEquals("alice", output.success.username());
     assertNull(output.failure);
   }
 

@@ -7,17 +7,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.Book;
+import entity.CommonUserFactory;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin;
+import entity.User;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import models.Book;
-import models.CommonUserFactory;
-import models.Coordinate;
-import models.Passage;
-import models.Pin;
-import models.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

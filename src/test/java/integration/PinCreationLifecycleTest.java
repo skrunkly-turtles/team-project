@@ -1,14 +1,29 @@
 package integration;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import data_access.InMemoryCurrentUserSession;
 import data_access.JsonUserDataAccessObject;
 import data_access.LocalPinImageStore;
-import interface_adapter.create_pin.*;
-import interface_adapter.delete_pin.*;
-import interface_adapter.edit_pin.*;
-import interface_adapter.read_pins.*;
+import entity.Book;
+import entity.CommonUserFactory;
+import entity.Coordinate;
+import entity.Passage;
+import entity.Pin;
+import entity.User;
+import interface_adapter.create_pin.CreatePinPresenter;
+import interface_adapter.create_pin.CreatePinViewModel;
+import interface_adapter.delete_pin.DeletePinPresenter;
+import interface_adapter.delete_pin.DeletePinViewModel;
+import interface_adapter.edit_pin.EditPinPresenter;
+import interface_adapter.edit_pin.EditPinViewModel;
+import interface_adapter.read_pins.ReadPinsPresenter;
+import interface_adapter.read_pins.ReadPinsViewModel;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,21 +31,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import javax.imageio.ImageIO;
-import models.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import use_case.create_pin.*;
-import use_case.delete_pin.*;
-import use_case.edit_pin.*;
-import use_case.pin_details.*;
-import use_case.read_pins.*;
+import use_case.create_pin.CreatePinInteractor;
+import use_case.delete_pin.DeletePinInputData;
+import use_case.delete_pin.DeletePinInteractor;
+import use_case.edit_pin.EditPinInputData;
+import use_case.edit_pin.EditPinInteractor;
+import use_case.pin_details.PinCreationDraft;
+import use_case.pin_details.SelectedPassage;
+import use_case.read_pins.ReadPinsInteractor;
 import use_case.select_location.SelectedLocation;
 
-/** Exercises creation with Katelyn's shared read/edit/delete use cases and real JSON persistence. */
+/**
+ * Exercises creation with Katelyn's shared read/edit/delete use cases and real JSON persistence.
+ */
 class PinCreationLifecycleTest {
   @TempDir Path directory;
 
-  /** Created photos persist, read returns them, editing preserves them, and deletion cleans them up. */
+  /**
+   * Created photos persist, read returns them, editing preserves them, and deletion cleans them up.
+   */
   @Test
   void createdPinIsCompatibleWithReadEditAndDeleteAfterRestart() throws Exception {
     Path file = directory.resolve("users.json");
@@ -45,7 +66,8 @@ class PinCreationLifecycleTest {
     Path original = directory.resolve("original.png");
     ImageIO.write(new BufferedImage(10, 8, BufferedImage.TYPE_INT_RGB), "png", original.toFile());
     CreatePinViewModel created = new CreatePinViewModel();
-    CreatePinInteractor create = new CreatePinInteractor(accounts, images, session, new CreatePinPresenter(created));
+    CreatePinInteractor create =
+        new CreatePinInteractor(accounts, images, session, new CreatePinPresenter(created));
     create.execute(draft(original.toString(), PinCreationDraft.Visibility.FRIENDS_ONLY));
     assertEquals(1, created.getState().pinId());
     String photo = accounts.get("alice").getPins().get(0).getImagePath();
@@ -55,18 +77,20 @@ class PinCreationLifecycleTest {
     assertEquals(List.of("bob"), accounts.get("alice").getFriends());
     assertEquals(List.of("charlie"), accounts.get("alice").getFriendRequests());
     ReadPinsViewModel read = new ReadPinsViewModel();
-    ReadPinsInteractor reader = new ReadPinsInteractor(accounts, new ReadPinsPresenter(read), session);
+    ReadPinsInteractor reader =
+        new ReadPinsInteractor(accounts, new ReadPinsPresenter(read), session);
     session.signIn("stranger");
     reader.execute();
-    assertTrue(read.getState().getPins().isEmpty());
+    assertTrue(read.getState().pins().isEmpty());
     session.signIn("bob");
     reader.execute();
-    assertEquals(photo, read.getState().getPins().get(0).imagePath());
+    assertEquals(photo, read.getState().pins().get(0).imagePath());
     session.signIn("alice");
     EditPinViewModel edited = new EditPinViewModel();
     new EditPinInteractor(accounts, new EditPinPresenter(edited), session, 250).execute(
-        new EditPinInputData(1, "Edited thoughts", "44", "-80", "Edited passage", "Title", "Author", ""));
-    assertTrue(edited.getState().isSuccess());
+        new EditPinInputData(1, "Edited thoughts", "44", "-80", "Edited passage", "Title", "Author",
+            ""));
+    assertTrue(edited.getState().success());
     Pin afterEdit = new JsonUserDataAccessObject(file).get("alice").getPins().get(0);
     assertEquals(photo, afterEdit.getImagePath());
     assertFalse(afterEdit.isVisible());
@@ -74,7 +98,7 @@ class PinCreationLifecycleTest {
     DeletePinViewModel deleted = new DeletePinViewModel();
     new DeletePinInteractor(accounts, new DeletePinPresenter(deleted), session, images)
         .execute(new DeletePinInputData(1));
-    assertTrue(deleted.getState().isSuccess());
+    assertTrue(deleted.getState().success());
     assertTrue(new JsonUserDataAccessObject(file).get("alice").getPins().isEmpty());
     assertFalse(Files.exists(Path.of(photo)));
   }
@@ -93,7 +117,9 @@ class PinCreationLifecycleTest {
       var second = workers.submit(() -> accounts.addPin("alice", proposed));
       assertNotEquals(first.get(), second.get());
       assertEquals(2, new JsonUserDataAccessObject(file).get("alice").getPins().size());
-    } finally { workers.shutdownNow(); }
+    } finally {
+      workers.shutdownNow();
+    }
     assertThrows(IllegalStateException.class, () -> accounts.addPin("missing", proposed));
     accounts.save(new CommonUserFactory().create("bob", "hash"));
     assertThrows(IllegalStateException.class, () -> accounts.addPin("bob", proposed));
@@ -115,11 +141,14 @@ class PinCreationLifecycleTest {
     session.signIn("alice");
     CreatePinViewModel result = new CreatePinViewModel();
     new CreatePinInteractor(accounts, new LocalPinImageStore(directory.resolve("photos")), session,
-        new CreatePinPresenter(result)).execute(draft(source.toString(), PinCreationDraft.Visibility.PUBLIC));
+        new CreatePinPresenter(result))
+            .execute(draft(source.toString(), PinCreationDraft.Visibility.PUBLIC));
     assertNull(result.getState().pinId());
     assertTrue(accounts.get("alice").getPins().isEmpty());
     assertTrue(Files.exists(source));
-    try (var files = Files.list(directory.resolve("photos"))) { assertEquals(0, files.count()); }
+    try (var files = Files.list(directory.resolve("photos"))) {
+      assertEquals(0, files.count());
+    }
   }
 
   /** Exhausted integer IDs fail without overwriting a saved pin. */

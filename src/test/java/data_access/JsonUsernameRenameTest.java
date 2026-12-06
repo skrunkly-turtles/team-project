@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.Pin;
+import entity.User;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import models.Pin;
-import models.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import use_case.account_settings.AccountSettings;
@@ -20,7 +20,7 @@ class JsonUsernameRenameTest {
   @Test
   void changesReferencesAndPreservesDataAfterReload() {
     Path users = temp.resolve("users.json");
-    Path preferences = temp.resolve("account-settings.json");
+    final Path preferences = temp.resolve("account-settings.json");
     JsonUserDataAccessObject store = new JsonUserDataAccessObject(users);
     ArrayList<Pin> pins = new ArrayList<>();
     pins.add(new Pin(1, "oldname", null, null, "my passage", true));

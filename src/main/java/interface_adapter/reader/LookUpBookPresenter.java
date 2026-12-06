@@ -1,26 +1,29 @@
 package interface_adapter.reader;
 
-import use_case.lookup.LookUpBookOutputBoundary;
-import use_case.lookup.LookUpBookOutputData;
-import use_case.lookup.LookUpBookReaderData;
 import interface_adapter.ViewModel;
-import view.ViewNames;
-
+import interface_adapter.ViewNames;
 import java.util.ArrayList;
 import java.util.List;
+import use_case.lookup_book.LookUpBookOutputBoundary;
+import use_case.lookup_book.LookUpBookOutputData;
+import use_case.lookup_book.LookUpBookReaderData;
 
+/** Presenter that turns the look up book result into view state. */
 public class LookUpBookPresenter implements LookUpBookOutputBoundary {
     private static final int MAX_LENGTH = 60;
     private final ViewModel<LookUpBookState> viewModel;
     private final ViewModel<ReaderState> readerViewModel;     // null if only searching is wired up
     private final ViewModel<String> viewManagerModel;         // null if only searching is wired up
 
+    /** Creates the presenter that updates the look up book view model. */
     public LookUpBookPresenter(ViewModel<LookUpBookState> viewModel) {
         this(viewModel, null, null);
     }
 
     // Optional constructor: also lets the presenter show the reader screen.
-    public LookUpBookPresenter(ViewModel<LookUpBookState> viewModel, ViewModel<ReaderState> readerViewModel,
+    /** Creates the presenter that updates the look up book view model. */
+    public LookUpBookPresenter(ViewModel<LookUpBookState> viewModel,
+        ViewModel<ReaderState> readerViewModel,
                                ViewModel<String> viewManagerModel) {
         this.viewModel = viewModel;
         this.readerViewModel = readerViewModel;
@@ -49,7 +52,8 @@ public class LookUpBookPresenter implements LookUpBookOutputBoundary {
             return;   // the reader screen is not wired up
         }
         clearError();   // removes the "Opening..." message from the search screen
-        readerViewModel.setState(new ReaderState(readerData.getBookId(), readerData.getTitle(), readerData.getText()));
+        readerViewModel.setState(
+            new ReaderState(readerData.bookId(), readerData.title(), readerData.text()));
         viewManagerModel.setState(ViewNames.READER_VIEW);
     }
 

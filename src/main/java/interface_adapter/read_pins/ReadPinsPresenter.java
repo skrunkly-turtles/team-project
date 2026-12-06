@@ -4,18 +4,22 @@ import java.util.ArrayList;
 import use_case.read_pins.ReadPinsOutputBoundary;
 import use_case.read_pins.ReadPinsOutputData;
 
-/** Formats read-pins results for the view model. */
+/**
+ * Formats read-pins results for the view model.
+ */
 public final class ReadPinsPresenter implements ReadPinsOutputBoundary {
     private final ReadPinsViewModel viewModel;
 
-    /** Creates the presenter. */
+    /**
+     * Creates the presenter.
+     */
     public ReadPinsPresenter(ReadPinsViewModel viewModel) {
         this.viewModel = viewModel;
     }
 
     @Override
     public void prepareSuccessView(ReadPinsOutputData output) {
-        viewModel.setState(new ReadPinsState(output.getPins(), ""));
+        viewModel.setState(new ReadPinsState(output.pins(), ""));
     }
 
     @Override

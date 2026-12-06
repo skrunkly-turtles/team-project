@@ -1,12 +1,19 @@
 package use_case.pin_details;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import use_case.select_location.SelectedLocation;
 import use_case.pin_details.PinCreationDraft.Visibility;
 import use_case.pin_details.PinDetailsOutputData.Stage;
-import static org.junit.jupiter.api.Assertions.*;
+import use_case.select_location.SelectedLocation;
 
 /** Verifies draft lifecycle without Pin entities, storage, or UI dependencies. */
 class PinDetailsInteractorTest {
@@ -14,38 +21,38 @@ class PinDetailsInteractorTest {
     @Test
     void startsWithExplicitlyUnselectedAudience() {
         List<PinDetailsOutputData> results = new ArrayList<>();
-        PinDetailsInteractor input = new PinDetailsInteractor(results::add);
+        final PinDetailsInteractor input = new PinDetailsInteractor(results::add);
         assertThrows(NullPointerException.class, () -> input.open(null));
         SelectedLocation location = new SelectedLocation(43, -79);
         input.open(location);
-        PinCreationDraft draft = results.get(0).getDraft();
-        assertSame(location, draft.getLocation());
-        assertEquals("", draft.getThoughts());
-        assertNull(draft.getImagePath());
-        assertNull(draft.getVisibility());
-        assertEquals(Stage.EDITING, results.get(0).getStage());
+        PinCreationDraft draft = results.get(0).draft();
+        assertSame(location, draft.location());
+        assertEquals("", draft.thoughts());
+        assertNull(draft.imagePath());
+        assertNull(draft.visibility());
+        assertEquals(Stage.EDITING, results.get(0).stage());
     }
 
     /** Back retains optional entries and audience while a revised location replaces the old one. */
     @Test
     void backRetainsValuesAndAllowsLocationRevision() {
         List<PinDetailsOutputData> results = new ArrayList<>();
-        PinDetailsInteractor input = new PinDetailsInteractor(results::add);
+        final PinDetailsInteractor input = new PinDetailsInteractor(results::add);
         input.open(new SelectedLocation(1, 2));
         input.update("A thought", "/local/photo.png", Visibility.FRIENDS_ONLY);
-        PinCreationDraft before = results.get(1).getDraft();
+        PinCreationDraft before = results.get(1).draft();
         input.back();
-        assertEquals(Stage.BACK, results.get(2).getStage());
-        assertSame(before, results.get(2).getDraft());
+        assertEquals(Stage.BACK, results.get(2).stage());
+        assertSame(before, results.get(2).draft());
         input.update("ignored", null, Visibility.PUBLIC);
         assertEquals(3, results.size());
         SelectedLocation revised = new SelectedLocation(3, 4);
         input.open(revised);
-        PinCreationDraft after = results.get(3).getDraft();
-        assertSame(revised, after.getLocation());
-        assertEquals("A thought", after.getThoughts());
-        assertEquals("/local/photo.png", after.getImagePath());
-        assertEquals(Visibility.FRIENDS_ONLY, after.getVisibility());
+        PinCreationDraft after = results.get(3).draft();
+        assertSame(revised, after.location());
+        assertEquals("A thought", after.thoughts());
+        assertEquals("/local/photo.png", after.imagePath());
+        assertEquals(Visibility.FRIENDS_ONLY, after.visibility());
         assertNotSame(before, after);
     }
 
@@ -53,17 +60,17 @@ class PinDetailsInteractorTest {
     @Test
     void updatesAudienceAndOptionalFields() {
         List<PinDetailsOutputData> results = new ArrayList<>();
-        PinDetailsInteractor input = new PinDetailsInteractor(results::add);
+        final PinDetailsInteractor input = new PinDetailsInteractor(results::add);
         input.open(new SelectedLocation(1, 2));
         assertEquals(2, Visibility.values().length);
         assertTrue(Visibility.PUBLIC.isPublic());
         assertFalse(Visibility.FRIENDS_ONLY.isPublic());
         for (Visibility visibility : Visibility.values()) {
             input.update(null, "  ", visibility);
-            PinCreationDraft draft = results.get(results.size() - 1).getDraft();
-            assertEquals(visibility, draft.getVisibility());
-            assertEquals("", draft.getThoughts());
-            assertNull(draft.getImagePath());
+            PinCreationDraft draft = results.get(results.size() - 1).draft();
+            assertEquals(visibility, draft.visibility());
+            assertEquals("", draft.thoughts());
+            assertNull(draft.imagePath());
         }
     }
 
@@ -71,7 +78,7 @@ class PinDetailsInteractorTest {
     @Test
     void cancellationStartsNextPinFresh() {
         List<PinDetailsOutputData> results = new ArrayList<>();
-        PinDetailsInteractor input = new PinDetailsInteractor(results::add);
+        final PinDetailsInteractor input = new PinDetailsInteractor(results::add);
         input.update("ignored", null, null);
         input.back();
         input.cancel();
@@ -79,35 +86,38 @@ class PinDetailsInteractorTest {
         input.open(new SelectedLocation(1, 2));
         input.update("discard me", "photo.jpg", Visibility.FRIENDS_ONLY);
         input.cancel();
-        assertEquals(Stage.CANCELLED, results.get(2).getStage());
-        assertNull(results.get(2).getDraft());
+        assertEquals(Stage.CANCELLED, results.get(2).stage());
+        assertNull(results.get(2).draft());
         input.cancel();
         input.update("ignored", null, null);
         assertEquals(3, results.size());
         input.open(new SelectedLocation(5, 6));
-        assertEquals("", results.get(3).getDraft().getThoughts());
-        assertNull(results.get(3).getDraft().getVisibility());
-        assertNull(results.get(3).getDraft().getImagePath());
+        assertEquals("", results.get(3).draft().thoughts());
+        assertNull(results.get(3).draft().visibility());
+        assertNull(results.get(3).draft().imagePath());
     }
+
     /** A completed library result survives details edits and Back, but never cancellation. */
     @Test
     void keepsSourceUntilDraftIsDiscarded() {
         List<PinDetailsOutputData> results = new ArrayList<>();
-        PinDetailsInteractor input = new PinDetailsInteractor(results::add);
+        final PinDetailsInteractor input = new PinDetailsInteractor(results::add);
         SelectedPassage passage = new SelectedPassage(" Title ", null, " passage text ");
-        assertEquals("Title", passage.getBookTitle());
-        assertEquals("", passage.getAuthor());
-        assertEquals("passage text", passage.getText());
-        assertThrows(IllegalArgumentException.class, () -> new SelectedPassage("", "author", "text"));
-        assertThrows(IllegalArgumentException.class, () -> new SelectedPassage("title", "author", " "));
+        assertEquals("Title", passage.bookTitle());
+        assertEquals("", passage.author());
+        assertEquals("passage text", passage.text());
+        assertThrows(IllegalArgumentException.class,
+            () -> new SelectedPassage("", "author", "text"));
+        assertThrows(IllegalArgumentException.class,
+            () -> new SelectedPassage("title", "author", " "));
         input.open(new SelectedLocation(1, 2), passage);
         input.update("thoughts", null, Visibility.FRIENDS_ONLY);
         input.back();
         input.open(new SelectedLocation(3, 4));
-        assertSame(passage, results.get(results.size() - 1).getDraft().getPassage());
+        assertSame(passage, results.get(results.size() - 1).draft().passage());
         input.cancel();
         input.open(new SelectedLocation(5, 6));
-        assertNull(results.get(results.size() - 1).getDraft().getPassage());
+        assertNull(results.get(results.size() - 1).draft().passage());
     }
 
 }

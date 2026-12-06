@@ -1,16 +1,21 @@
 package use_case.create_pin;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import data_access.InMemoryCurrentUserSession;
 import data_access.InMemoryUserDataAccessObject;
+import entity.CommonUserFactory;
+import entity.Pin;
+import entity.User;
 import interface_adapter.create_pin.CreatePinController;
 import interface_adapter.create_pin.CreatePinPresenter;
 import interface_adapter.create_pin.CreatePinViewModel;
 import java.util.ArrayList;
-import models.CommonUserFactory;
-import models.Pin;
-import models.User;
 import org.junit.jupiter.api.Test;
 import use_case.pin_details.PinCreationDraft;
 import use_case.pin_details.PinCreationDraft.Visibility;
@@ -25,14 +30,20 @@ class CreatePinInteractorTest {
     private boolean fail;
     private int stored;
     private final ArrayList<String> discarded = new ArrayList<>();
+
     /** Stores a fake managed reference without filesystem access. */
     public String store(String source) {
-      if (fail) { throw new IllegalStateException("Photo failed"); }
+      if (fail) {
+        throw new IllegalStateException("Photo failed");
+      }
       stored++;
       return "managed-photo";
     }
+
     /** Records only explicitly discarded copies. */
-    public void discard(String reference) { discarded.add(reference); }
+    public void discard(String reference) {
+      discarded.add(reference);
+    }
   }
 
   /** Creates the real controller, interactor and presenter pipeline. */
@@ -42,12 +53,14 @@ class CreatePinInteractorTest {
     private final Images images = new Images();
     private final CreatePinViewModel model = new CreatePinViewModel();
     private CreatePinController controller;
+
     /** Starts with an authenticated account. */
     Fixture() {
       accounts.save(new CommonUserFactory().create("alice", "stored-hash"));
       session.signIn("alice");
       connect(accounts);
     }
+
     /** Replaces storage to simulate failure at the persistence boundary. */
     private void connect(CreatePinDataAccessInterface storage) {
       controller = new CreatePinController(new CreatePinInteractor(storage, images, session,
@@ -60,8 +73,13 @@ class CreatePinInteractorTest {
   void accountConnectionFailurePreservesTheDraft() {
     Fixture f = new Fixture();
     f.connect(new CreatePinDataAccessInterface() {
-      public User get(String username) { throw new IllegalStateException("Network unavailable"); }
-      public int addPin(String username, Pin pin) { throw new AssertionError("Must not save"); }
+      public User get(String username) {
+        throw new IllegalStateException("Network unavailable");
+      }
+
+      public int addPin(String username, Pin pin) {
+        throw new AssertionError("Must not save");
+      }
     });
     f.controller.execute(draft(Visibility.PUBLIC, "original.png"));
     assertNull(f.model.getState().pinId());
@@ -73,8 +91,10 @@ class CreatePinInteractorTest {
   @Test
   void onlinePresenterDispatchesToSwing() throws Exception {
     CreatePinViewModel model = new CreatePinViewModel();
-    model.addPropertyChangeListener(event -> assertTrue(javax.swing.SwingUtilities.isEventDispatchThread()));
-    CreatePinPresenter presenter = new CreatePinPresenter(model, javax.swing.SwingUtilities::invokeLater);
+    model.addPropertyChangeListener(event ->
+        assertTrue(javax.swing.SwingUtilities.isEventDispatchThread()));
+    CreatePinPresenter presenter =
+        new CreatePinPresenter(model, javax.swing.SwingUtilities::invokeLater);
     presenter.prepareSuccessView(new CreatePinOutputData("alice", 7));
     javax.swing.SwingUtilities.invokeAndWait(() -> assertEquals(7, model.getState().pinId()));
     presenter.prepareFailureView("Could not save");
@@ -114,9 +134,12 @@ class CreatePinInteractorTest {
     Fixture f = new Fixture();
     f.controller.execute(null);
     assertTrue(f.model.getState().message().contains("location"));
-    f.controller.execute(new PinCreationDraft(new SelectedLocation(Double.NaN, 0), "", null, Visibility.PUBLIC));
+    f.controller
+        .execute(
+            new PinCreationDraft(new SelectedLocation(Double.NaN, 0), "", null, Visibility.PUBLIC));
     assertTrue(f.model.getState().message().contains("valid"));
-    f.controller.execute(new PinCreationDraft(new SelectedLocation(1, 2), "", null, Visibility.PUBLIC));
+    f.controller
+        .execute(new PinCreationDraft(new SelectedLocation(1, 2), "", null, Visibility.PUBLIC));
     assertTrue(f.model.getState().message().contains("passage"));
     f.controller.execute(draft(null, null));
     assertTrue(f.model.getState().message().contains("Public"));
@@ -139,16 +162,21 @@ class CreatePinInteractorTest {
     Fixture f = new Fixture();
     f.connect(new CreatePinDataAccessInterface() {
       /** Uses the account fixture for authentication. */
-      public User get(String username) { return f.accounts.get(username); }
+      public User get(String username) {
+        return f.accounts.get(username);
+      }
+
       /** Simulates an unwritable account store. */
-      public int addPin(String username, Pin pin) { throw new IllegalStateException("Disk failed"); }
+      public int addPin(String username, Pin pin) {
+        throw new IllegalStateException("Disk failed");
+      }
     });
     PinCreationDraft input = draft(Visibility.FRIENDS_ONLY, "original.png");
     f.controller.execute(input);
     assertNull(f.model.getState().pinId());
     assertEquals(java.util.List.of("managed-photo"), f.images.discarded);
-    assertEquals("original.png", input.getImagePath());
-    assertEquals("  Thoughts  ", input.getThoughts());
+    assertEquals("original.png", input.imagePath());
+    assertEquals("  Thoughts  ", input.thoughts());
     f.connect(f.accounts);
     f.controller.execute(input);
     assertEquals(1, f.accounts.get("alice").getPins().size());
@@ -193,6 +221,7 @@ class CreatePinInteractorTest {
   /** Creates a complete draft with controllable optional fields. */
   private static PinCreationDraft draft(Visibility visibility, String image) {
     return new PinCreationDraft(new SelectedLocation(43, -79),
-        new SelectedPassage("Title", "Author", "Selected passage"), "  Thoughts  ", image, visibility);
+        new SelectedPassage("Title", "Author", "Selected passage"), "  Thoughts  ", image,
+            visibility);
   }
 }

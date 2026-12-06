@@ -1,65 +1,96 @@
 package view;
 
 import interface_adapter.ViewModel;
+import interface_adapter.ViewNames;
+import interface_adapter.reader.ReaderState;
 import interface_adapter.reader.SearchInBookController;
 import interface_adapter.reader.SelectPassageController;
-import interface_adapter.reader.ReaderState;
-
-import javax.swing.*;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.DefaultHighlighter;
-import javax.swing.text.Highlighter;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Insets;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DefaultHighlighter;
+import javax.swing.text.Highlighter;
 
 /**
  * Shows the full text of the opened book, with a button back to the search screen,
- * a search box for finding text inside the book, and a button to keep the selected text as a passage.
+ * a search box for finding text inside the book, and a button to keep the selected text as a
+ * passage.
  */
 public class ReaderView extends JPanel implements PropertyChangeListener {
     private static final Highlighter.HighlightPainter MATCH_PAINTER =
-            new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 235, 130));     // every match
+            // every match
+            new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 235, 130));
     private static final Highlighter.HighlightPainter CURRENT_PAINTER =
-            new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 160, 60));      // the match we are on
+            // the match we are on
+            new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 160, 60));
     private static final Highlighter.HighlightPainter PASSAGE_PAINTER =
-            new DefaultHighlighter.DefaultHighlightPainter(new Color(190, 130, 255));      // the match we are on
+            // the match we are on
+            new DefaultHighlighter.DefaultHighlightPainter(new Color(190, 130, 255));
 
     private final ViewModel<ReaderState> viewModel;
     private final JLabel titleLabel = new JLabel();
     private final JButton backButton = new JButton("Back to search");
     private final JTextArea textArea = new JTextArea();
 
-    private final SearchInBookController searchController;          // null if searching inside the book is not wired up
-    private final SelectPassageController selectPassageController;  // null if selecting passages is not wired up
+    // null if searching inside the book is not wired up
+    private final SearchInBookController searchController;
+    // null if selecting passages is not wired up
+    private final SelectPassageController selectPassageController;
     private final JTextField searchField = new JTextField(20);
     private final JButton searchButton = new JButton("Find");
     private final JButton previousButton = new JButton("Previous");
     private final JButton nextButton = new JButton("Next");
     private final JLabel matchCountLabel = new JLabel();               // for example "2 of 12"
     private final DefaultListModel<String> snippetModel = new DefaultListModel<>();
-    private final JList<String> snippetList = new JList<>(snippetModel);   // the top matches with surrounding text
+    // the top matches with surrounding text
+    private final JList<String> snippetList = new JList<>(snippetModel);
     private final JScrollPane snippetScroll = new JScrollPane(snippetList);
     private final JButton selectPassageButton = new JButton("Select passage");
-    private final JLabel messageLabel = new JLabel(" ");                // search and passage feedback
-    private int shownSavedStart = -1;   // the saved passage already painted purple, so it is painted only once
+    // search and passage feedback
+    private final JLabel messageLabel = new JLabel(" ");
+    // the saved passage already painted purple, so it is painted only once
+    private int shownSavedStart = -1;
     private int shownSavedEnd = -1;
-    private String shownText = "";        // the book text currently in textArea, so a search does not reload it
-    private int shownMatchStart = -1;     // the match the screen last scrolled to, so other updates do not scroll again
-    private boolean updatingSnippets = false;   // true while we fill snippetList ourselves, so it is not treated as a click
-    private final List<Object> searchHighlights = new ArrayList<>();   // tags of the search highlights, so passage highlights are left alone
+    // the book text currently in textArea, so a search does not reload it
+    private String shownText = "";
+    // the match the screen last scrolled to, so other updates do not scroll again
+    private int shownMatchStart = -1;
+    // true while we fill snippetList ourselves, so it is not treated as a click
+    private boolean updatingSnippets = false;
+    // tags of the search highlights, so passage highlights are left alone
+    private final List<Object> searchHighlights = new ArrayList<>();
 
+    /** Creates the reader screen. */
     public ReaderView(ViewModel<ReaderState> viewModel, ViewModel<String> viewManagerModel) {
         this(viewModel, viewManagerModel, null, null);
     }
 
     // Optional constructor: also lets the reader search inside the book and select passages.
+    /** Creates the reader screen. */
     public ReaderView(ViewModel<ReaderState> viewModel, ViewModel<String> viewManagerModel,
-                      SearchInBookController searchController, SelectPassageController selectPassageController) {
+                      SearchInBookController searchController,
+                          SelectPassageController selectPassageController) {
         this.viewModel = viewModel;
         this.searchController = searchController;
         this.selectPassageController = selectPassageController;
@@ -71,10 +102,13 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
         nextButton.addActionListener(event -> showNextMatch());
         previousButton.addActionListener(event -> showPreviousMatch());
         selectPassageButton.addActionListener(event -> selectPassage());
-        selectPassageButton.setFocusable(false);   // so clicking it does not hide the selection in the text
+        // so clicking it does not hide the selection in the text
+        selectPassageButton.setFocusable(false);
         snippetList.addListSelectionListener(event -> {
             int index = snippetList.getSelectedIndex();   // snippet number n is match number n
-            if (!updatingSnippets && !event.getValueIsAdjusting() && index >= 0) { showMatch(index); }
+            if (!updatingSnippets && !event.getValueIsAdjusting() && index >= 0) {
+                showMatch(index);
+            }
         });
         previousButton.setEnabled(false);
         nextButton.setEnabled(false);
@@ -130,46 +164,71 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
         add(south, BorderLayout.SOUTH);
     }
 
-    /** Asks for the text in the search box to be found in the open book (off the Swing thread, like the search screen). */
+    /**
+     * Asks for the text in the search box to be found in the open book (off the Swing thread, like
+     * the search screen).
+     */
     private void search() {
-        if (searchController == null) { return; }
+        if (searchController == null) {
+            return;
+        }
         String bookText = viewModel.getState().getText();
         String query = searchField.getText();
         new Thread(() -> searchController.execute(bookText, query)).start();
     }
 
-    /** Asks for the text selected on screen to be kept as a passage. */
+    /**
+     * Asks for the text selected on screen to be kept as a passage.
+     */
     private void selectPassage() {
-        if (selectPassageController == null) { return; }
+        if (selectPassageController == null) {
+            return;
+        }
         String bookId = viewModel.getState().getBookId();
         int start = textArea.getSelectionStart();
         int end = textArea.getSelectionEnd();
         new Thread(() -> selectPassageController.execute(bookId, start, end)).start();
     }
 
-    /** Moves to the next match, going back to the first after the last. */
+    /**
+     * Moves to the next match, going back to the first after the last.
+     */
     private void showNextMatch() {
         ReaderState state = viewModel.getState();
-        int count = state.getMatchStarts().size();
-        if (count > 0) { viewModel.setState(state.withCurrentMatch((state.getCurrentMatch() + 1) % count)); }
+        final int count = state.getMatchStarts().size();
+        if (count > 0) {
+            viewModel.setState(state.withCurrentMatch((state.getCurrentMatch() + 1) % count));
+        }
     }
 
-    /** Moves to the previous match, going to the last from the first. */
+    /**
+     * Moves to the previous match, going to the last from the first.
+     */
     private void showPreviousMatch() {
         ReaderState state = viewModel.getState();
-        int count = state.getMatchStarts().size();
-        if (count > 0) { viewModel.setState(state.withCurrentMatch((state.getCurrentMatch() - 1 + count) % count)); }
+        final int count = state.getMatchStarts().size();
+        if (count > 0) {
+            viewModel.setState(
+                state.withCurrentMatch((state.getCurrentMatch() - 1 + count) % count));
+        }
     }
 
-    /** Moves to the match with this number (for example when its snippet is clicked). */
+    /**
+     * Moves to the match with this number (for example when its snippet is clicked).
+     */
     private void showMatch(int index) {
         ReaderState state = viewModel.getState();
-        if (index < state.getMatchStarts().size()) { viewModel.setState(state.withCurrentMatch(index)); }
+        if (index < state.getMatchStarts().size()) {
+            viewModel.setState(state.withCurrentMatch(index));
+        }
     }
 
-    /** Shows the snippets, the "2 of 12" counter, the message, and enables Previous and Next when there is more than one match. */
+    /**
+     * Shows the snippets, the "2 of 12" counter, the message, and enables Previous and Next when
+     * there is more than one match.
+     */
     private void refreshSearchPanel(ReaderState state) {
-        int count = state.getMatchStarts().size();
+        final int count = state.getMatchStarts().size();
 
         updatingSnippets = true;
         snippetModel.clear();
@@ -177,24 +236,29 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
             snippetModel.addElement(snippet);
         }
         if (state.getCurrentMatch() >= 0 && state.getCurrentMatch() < snippetModel.size()) {
-            snippetList.setSelectedIndex(state.getCurrentMatch());   // the snippet of the match we are on
+            // the snippet of the match we are on
+            snippetList.setSelectedIndex(state.getCurrentMatch());
         } else {
             snippetList.clearSelection();
         }
         updatingSnippets = false;
 
         snippetScroll.setVisible(count > 0);
-        matchCountLabel.setText(count > 0 ? "  " + (state.getCurrentMatch() + 1) + " of " + count : "");
+        matchCountLabel.setText(count > 0 ? "  " + (state.getCurrentMatch() + 1) + " of " + count
+            : "");
         messageLabel.setText(state.getMessage().isEmpty() ? " " : state.getMessage());
         previousButton.setEnabled(count > 1);
         nextButton.setEnabled(count > 1);
         revalidate();
     }
 
-    /** Highlights every match, with the match we are on in a different colour. */
+    /**
+     * Highlights every match, with the match we are on in a different colour.
+     */
     private void highlightMatches(ReaderState state) {
         Highlighter highlighter = textArea.getHighlighter();
-        searchHighlights.forEach(highlighter::removeHighlight);   // only the search highlights, not the purple passage ones
+        // only the search highlights, not the purple passage ones
+        searchHighlights.forEach(highlighter::removeHighlight);
         searchHighlights.clear();
         List<Integer> starts = state.getMatchStarts();
         try {
@@ -204,13 +268,18 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
                         i == state.getCurrentMatch() ? CURRENT_PAINTER : MATCH_PAINTER));
             }
         } catch (BadLocationException e) {
-            // The positions were found in this same text, so this should not happen; show what was highlighted so far.
+            // The positions were found in this same text, so this should not happen; show what was
+            // highlighted so far.
         }
     }
 
-    /** Scrolls to the match we are on, but only when it is a different one, so saving a passage does not move the text. */
+    /**
+     * Scrolls to the match we are on, but only when it is a different one, so saving a passage does
+     * not move the text.
+     */
     private void scrollToCurrentMatch(ReaderState state) {
-        boolean hasCurrent = state.getCurrentMatch() >= 0 && state.getCurrentMatch() < state.getMatchStarts().size();
+        boolean hasCurrent = state.getCurrentMatch() >= 0
+            && state.getCurrentMatch() < state.getMatchStarts().size();
         int start = hasCurrent ? state.getMatchStarts().get(state.getCurrentMatch()) : -1;
         if (start >= 0 && start != shownMatchStart) {
             textArea.setCaretPosition(start);
@@ -218,11 +287,16 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
         shownMatchStart = start;
     }
 
-    /** Paints the passage purple, but only once the use case has saved it (a rejected selection is not painted). */
+    /**
+     * Paints the passage purple, but only once the use case has saved it (a rejected selection is
+     * not painted).
+     */
     private void highlightSavedPassage(ReaderState state) {
         int start = state.getSavedStart();
         int end = state.getSavedEnd();
-        if (end <= start || (start == shownSavedStart && end == shownSavedEnd)) { return; }
+        if (end <= start || (start == shownSavedStart && end == shownSavedEnd)) {
+            return;
+        }
         try {
             textArea.getHighlighter().addHighlight(start, end, PASSAGE_PAINTER);
             shownSavedStart = start;
@@ -238,9 +312,11 @@ public class ReaderView extends JPanel implements PropertyChangeListener {
         SwingUtilities.invokeLater(() -> {
             ReaderState state = viewModel.getState();
             titleLabel.setText("  " + state.getTitle());
-            if (!state.getText().equals(shownText)) {   // a search changes the state but not the book, so leave the text alone
+            // a search changes the state but not the book, so leave the text alone
+            if (!state.getText().equals(shownText)) {
                 textArea.setText(state.getText());
-                textArea.getHighlighter().removeAllHighlights();   // every highlight belongs to the previous book
+                // every highlight belongs to the previous book
+                textArea.getHighlighter().removeAllHighlights();
                 searchHighlights.clear();
                 shownSavedStart = -1;
                 shownSavedEnd = -1;

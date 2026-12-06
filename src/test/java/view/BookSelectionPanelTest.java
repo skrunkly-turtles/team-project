@@ -1,7 +1,10 @@
 package view;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
+import entity.Book;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
@@ -9,12 +12,19 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
-import javax.swing.*;
-import models.Book;
+import java.util.function.Consumer;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
+import use_case.lookup_book.LookUpBookDataAccessInterface;
+import use_case.pin_details.SelectedPassage;
 import use_case.select_location.SelectedLocation;
-import use_case.lookup.LookUpBookDataAccessInterface;
 
 /** Tests the library wrapper offline, including retained and discarded sessions. */
 class BookSelectionPanelTest {
@@ -78,21 +88,30 @@ class BookSelectionPanelTest {
     try {
       SwingUtilities.invokeAndWait(() -> {
         panel[0] = new BookSelectionPanel(() -> {
-          if (sessions.incrementAndGet() > 1) { return library(book); }
+          if (sessions.incrementAndGet() > 1) {
+            return library(book);
+          }
           return new LookUpBookDataAccessInterface() {
             /** Waits until the next draft has started before returning this response. */
             public List<Book> searchByTitle(String query) {
               started.countDown();
               try {
-                if (!release.await(5, TimeUnit.SECONDS)) { throw new IllegalStateException("Timed out"); }
+                if (!release.await(5, TimeUnit.SECONDS)) {
+                  throw new IllegalStateException("Timed out");
+                }
                 return List.of(book);
               } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException(exception);
-              } finally { finished.countDown(); }
+              } finally {
+                finished.countDown();
+              }
             }
+
             /** Returns this fixture's book. */
-            public Book getById(String id) { return book; }
+            public Book getById(String id) {
+              return book;
+            }
           };
         }, () -> {}, () -> {});
         panel[0].open(new SelectedLocation(1, 2));
@@ -110,15 +129,17 @@ class BookSelectionPanelTest {
         assertEquals(0, fields(panel[0], JList.class).get(0).getModel().getSize());
         assertEquals("", fields(panel[0], JTextField.class).get(0).getText());
       });
-    } finally { release.countDown(); }
+    } finally {
+      release.countDown();
+    }
   }
 
   /** Background completion is delivered on Swing's thread and cancelled sessions stay invalid. */
   @Test
   void passageResultIsDeliveredOnTheUiThread() throws Exception {
     BookSelectionPanel[] panel = new BookSelectionPanel[1];
-    java.util.concurrent.atomic.AtomicReference<java.util.function.Consumer<use_case.pin_details.SelectedPassage>>
-        handler = new java.util.concurrent.atomic.AtomicReference<>();
+    AtomicReference<Consumer<SelectedPassage>>
+        handler = new AtomicReference<>();
     int[] received = {0};
     SwingUtilities.invokeAndWait(() -> {
       panel[0] = new BookSelectionPanel(() -> library(new Book("Title", "Author", 0)),
@@ -129,7 +150,7 @@ class BookSelectionPanelTest {
       panel[0].open(new SelectedLocation(1, 2));
       handler.set(panel[0].passageSelectionHandler());
     });
-    var selected = new use_case.pin_details.SelectedPassage("Title", "Author", "Passage");
+    var selected = new SelectedPassage("Title", "Author", "Passage");
     handler.get().accept(selected);
     SwingUtilities.invokeAndWait(() -> {
       assertEquals(1, received[0]);
@@ -144,9 +165,14 @@ class BookSelectionPanelTest {
   private static LookUpBookDataAccessInterface library(Book book) {
     return new LookUpBookDataAccessInterface() {
       /** Returns a matching fixture without HTTP. */
-      public List<Book> searchByTitle(String query) { return List.of(book); }
+      public List<Book> searchByTitle(String query) {
+        return List.of(book);
+      }
+
       /** Returns the already-loaded fixture text. */
-      public Book getById(String id) { return book; }
+      public Book getById(String id) {
+        return book;
+      }
     };
   }
 
@@ -156,7 +182,9 @@ class BookSelectionPanelTest {
     boolean[] result = {false};
     do {
       SwingUtilities.invokeAndWait(() -> result[0] = ready.getAsBoolean());
-      if (result[0]) { return; }
+      if (result[0]) {
+        return;
+      }
       Thread.sleep(10);
     } while (System.nanoTime() < deadline);
     fail("Library UI did not reach the expected state");
@@ -172,8 +200,12 @@ class BookSelectionPanelTest {
   private static <T> List<T> fields(Container root, Class<T> type) {
     List<T> result = new ArrayList<>();
     for (Component component : root.getComponents()) {
-      if (type.isInstance(component)) { result.add(type.cast(component)); }
-      if (component instanceof Container) { result.addAll(fields((Container) component, type)); }
+      if (type.isInstance(component)) {
+        result.add(type.cast(component));
+      }
+      if (component instanceof Container) {
+        result.addAll(fields((Container) component, type));
+      }
     }
     return result;
   }
