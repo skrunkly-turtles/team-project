@@ -15,17 +15,19 @@ the world, or their friends whom they may add.
 
 ### User Stories
 
-1. I want to create an account where my pins are saved - Rohail (Logins)
-2. I want to have an account where I can follow friends and see what they have saved - Rohail (Logins)
-3. I want to be able to select passages from texts I have been reading - Taysen (Library)
-4. I want to easily search for the book I want - Taysen (Library)
-5. I want to be able to place the pin anywhere I wish - John (Maps)
-6. I want to set the pin as public, private, or to friends only - John (Maps)
-7. I want to be able to edit or delete my pins - John (Maps)
-8. I want to click on any pin available to me (friends' pins, my own pins, public pins) and
+1. I want to securely sign up and log in to access my profile and saved pins - Rohail (Logins)
+2. I want to edit my display name, biography, profile picture, and username to personalize my account - Rohail (Profile and Account Settings)
+3. I want to change or recover my password and securely log out to protect my account - Rohail (Account Security)
+4. I want to view friends' profiles and shared pins to discover their saved passages - Rohail (Friend Profiles)
+5. I want to be able to select passages from texts I have been reading - Taysen (Library)
+6. I want to easily search for the book I want - Taysen (Library)
+7. I want to be able to place the pin anywhere I wish - John (Maps)
+8. I want to set the pin as public, private, or to friends only - John (Maps)
+9. I want to be able to edit or delete my pins - John (Maps)
+10. I want to click on any pin available to me (friends' pins, my own pins, public pins) and
 read its passage, see the place, and read the users thoughts. - Katelyn (Profile)
-9. I want to be able to attach an excerpt, my thoughts, and a photo of the location to any given pin - John & Katelyn (Profile and Maps)
-10. I want to be able to edit my profile to add/remove friends and pins - Katelyn (Profile)
+11. I want to be able to attach an excerpt, my thoughts, and a photo of the location to any given pin - John & Katelyn (Profile and Maps)
+12. I want to be able to edit my profile to add/remove friends and pins - Katelyn (Profile)
 
 ### User Cases
 #### Add a new Friend
@@ -129,7 +131,224 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The system does not allow the User to view/edit a Pin they should have access to.
 4. The system opens the incorrect Pin.
 5. The incorrect information is displayed.
-   
+
+#### Sign Up
+
+**Primary Actor:** The User creating an account.
+
+**Preconditions:** The User is not logged in and does not already have an account with the provided credentials.
+
+**Trigger:** The User chooses to create a new account.
+
+**Success Outcome:** A new account is created and the User's information is saved.
+
+**Main Success Scenario:**
+
+1. The User selects Sign Up.
+2. The User enters the required account information.
+3. The User enters and confirms their password.
+4. The system validates the information and checks whether the account already exists.
+5. The system creates the account and saves the User's information.
+6. The User receives confirmation that the account was created.
+
+**Extensions:**
+
+1. The User enters invalid or incomplete information.
+2. The username or email is already registered.
+3. The passwords do not match.
+4. The system fails to create or save the account.
+
+#### Log In
+
+**Primary Actor:** The User logging into an existing account.
+
+**Preconditions:** The User has an existing account and is not currently logged in.
+
+**Trigger:** The User chooses to log into their account.
+
+**Success Outcome:** The User is authenticated and can access their profile and saved pins.
+
+**Main Success Scenario:**
+
+1. The User selects Log In.
+2. The User enters their login credentials.
+3. The system verifies the provided credentials.
+4. The system establishes an authenticated session for the User.
+5. The User is directed to the main application.
+6. The User can access their profile and saved information.
+
+**Extensions:**
+
+1. The User enters incorrect login credentials.
+2. The account does not exist.
+3. Required fields are missing.
+4. The system fails to authenticate the User.
+
+#### Edit Profile
+
+**Primary Actor:** The User editing their profile.
+
+**Preconditions:** The User must be logged into their account.
+
+**Trigger:** The User selects Edit Profile from Account Settings.
+
+**Success Outcome:** The User's profile information is updated and saved.
+
+**Main Success Scenario:**
+
+1. The User opens Account Settings.
+2. The User chooses to edit their profile.
+3. The system displays the User's current profile information.
+4. The User changes their display name, biography, or profile picture.
+5. The User saves their changes.
+6. The system validates and saves the updated information.
+7. The updated information is displayed on the User's profile.
+
+**Extensions:**
+
+1. The User enters invalid profile information.
+2. The selected profile picture cannot be processed or saved.
+3. The system fails to save the changes.
+4. The updated information is not displayed correctly.
+
+#### Change Username
+
+**Primary Actor:** The User changing their username.
+
+**Preconditions:** The User must be logged into their account.
+
+**Trigger:** The User selects Change Username from Account Settings.
+
+**Success Outcome:** The User's username is updated without losing their account information, friends, or pins.
+
+**Main Success Scenario:**
+
+1. The User opens Account Settings.
+2. The User selects Change Username.
+3. The User enters a new username.
+4. The system checks whether the username is valid and available.
+5. The system updates the User's username.
+6. The system preserves the User's existing friendships, friend requests, and pins.
+7. The updated username is displayed in the application.
+
+**Extensions:**
+
+1. The new username does not meet the required conditions.
+2. The username is already taken by another User.
+3. The system fails to update the username.
+4. The User's existing account information is not preserved correctly.
+
+#### Change Password
+
+**Primary Actor:** The User changing their account password.
+
+**Preconditions:** The User must be logged into their account.
+
+**Trigger:** The User selects Change Password from Account Settings.
+
+**Success Outcome:** The User's password is successfully updated.
+
+**Main Success Scenario:**
+
+1. The User opens Account Settings.
+2. The User selects Change Password.
+3. The User enters their current password.
+4. The User enters and confirms a new password.
+5. The system verifies the current password and validates the new password.
+6. The system updates the User's password.
+7. The User receives confirmation that their password was changed.
+
+**Extensions:**
+
+1. The User enters an incorrect current password.
+2. The new password does not meet the required conditions.
+3. The new password and confirmation do not match.
+4. The system fails to update the password.
+
+#### Recover Password
+
+**Primary Actor:** The User recovering their account password.
+
+**Preconditions:** The User has an existing account associated with an email address.
+
+**Trigger:** The User selects Forgot Password from the Login screen.
+
+**Success Outcome:** The User resets their password and can log in using the new password.
+
+**Main Success Scenario:**
+
+1. The User selects Forgot Password.
+2. The User enters their email address.
+3. The system requests a password recovery email through Supabase Authentication.
+4. The User receives an email containing a password recovery link.
+5. The User opens the link, which connects to the running application.
+6. The application displays a password reset popup.
+7. The User enters and confirms a new password.
+8. The system verifies the recovery credentials and updates the password.
+9. The User can log in using their new password.
+
+**Extensions:**
+
+1. The User enters an invalid email address.
+2. The recovery email cannot be delivered.
+3. The recovery link is invalid, expired, or has already been used.
+4. The new password does not meet the required conditions.
+5. The new password and confirmation do not match.
+6. The system fails to update the password.
+
+#### Log Out
+
+**Primary Actor:** The User logging out of their account.
+
+**Preconditions:** The User must be logged into their account.
+
+**Trigger:** The User selects Log Out from the account menu or Account Settings.
+
+**Success Outcome:** The User's active session is ended and the application returns to the Login screen.
+
+**Main Success Scenario:**
+
+1. The User opens the account menu or Account Settings.
+2. The User selects Log Out.
+3. If logout confirmation is enabled, the system asks the User to confirm.
+4. The User confirms that they want to log out, if required.
+5. The system ends the User's current session.
+6. The application returns to the Login screen.
+
+**Extensions:**
+
+1. The User cancels the logout confirmation.
+2. The system fails to end the session.
+3. The User remains logged in despite selecting Log Out.
+
+#### View Friend Profile
+
+**Primary Actor:** The User viewing a friend's profile.
+
+**Preconditions:** The User must be logged in and have an existing friendship with the other User.
+
+**Trigger:** The User selects a friend from their Friends list.
+
+**Success Outcome:** The selected friend's profile information and accessible shared pins are displayed.
+
+**Main Success Scenario:**
+
+1. The User opens their Friends list.
+2. The User selects a friend whose profile they want to view.
+3. The system checks whether the User has permission to access the friend's profile.
+4. The system retrieves the friend's profile information and shared pins.
+5. The system displays the friend's username, display name, biography, and profile picture.
+6. The system displays the pins that the User is permitted to view.
+7. The User can view the friend's profile and shared pins without modifying their information.
+
+**Extensions:**
+
+1. The selected friend no longer exists.
+2. The Users are no longer friends.
+3. The User does not have permission to view the selected profile.
+4. The system fails to retrieve the friend's information.
+5. The friend has no shared pins available to the User.
+
 ### Structure (Classes, Interfaces, and Methods)
 
 The following are folders, structured to their uses:
