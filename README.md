@@ -21,15 +21,14 @@ the world, or their friends whom they may add.
 4. I want to view friends' profiles and shared pins to discover their saved passages - Rohail (Friend Profiles)
 5. I want to be able to select passages from texts I have been reading - Taysen (Library)
 6. I want to easily search for the book I want - Taysen (Library)
-7. I want to be able to place the pin anywhere I wish - John (Maps)
-8. I want to set the pin as public or friends only - John (Maps)
-9. I want to be able to edit or delete my pins - John (Maps)
-10. I want to click on any pin available to me (friends' pins, my own pins, public pins) and
+7. As a reader, I want to explore passage pins on a map and filter them to my own, my friends', or public pins so that I can find passages shared at places that interest me. - John (Maps)
+8. As a reader, I want to choose whether a pin is public or visible only to my friends and me so that I can control who can see what I share. - John (Maps)
+9. I want to click on any pin available to me (friends' pins, my own pins, public pins) and
 read its passage, see the place, and read the users thoughts. - Katelyn (Profile)
-11. I want to create a pin by choosing a location and a passage from a book, and optionally add my thoughts and a photo, so I can share what the place means to me. - John & Katelyn (Profile and Maps)
-12. I want to be able to edit my profile to add/remove friends - Katelyn (Profile)
-13. I want to be able to accept or decline friend requests when someone requests to be a friend. - Katelyn (Profile)
-14. I want to be able to edit/remove pins from my profile- Katelyn (Profile)
+10. As a reader, I want to attach a book passage to a real-world location, with optional thoughts and a photo, so that I can share what that place means to me. - John & Katelyn (Profile and Maps)
+11. I want to be able to edit my profile to add/remove friends - Katelyn (Profile)
+12. I want to be able to accept or decline friend requests when someone requests to be a friend. - Katelyn (Profile)
+13. I want to be able to edit/remove pins from my profile- Katelyn (Profile)
 
 ### Use Cases
 #### Add a new Friend
@@ -113,28 +112,58 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The system cannot save the change, so the request stays pending.
 4. The two Users become friends even though the request was declined.
 
-#### Add a new Pin
-**Primary Actor:** The User adding a new Pin on their profile
+#### Explore and Filter Map Pins
 
-**Preconditions:** The User must be logged into their account, they must have filled out a viable location, picked a passage, and chosen a visibility.
+**Primary Actor:** A signed-in User.
 
-**Trigger:** The User clicks Create Pin. 
+**Preconditions:** The User is logged in.
 
-**Success Outcome:** A new Pin is saved onto the User's profile with all the inputted information correctly. 
+**Trigger:** The User opens the home map or changes its pin filter.
 
-**Main Success Scenario:** 
-1. The User clicks Create Pin
-2. The User inputs all the required fields to create a Pin.
-3. The User saves the Pin to their profile
-4. The system saves the Pin to correspond to the User and all its relevant information
-5. The Pin is visible to others depending on the privacy settings the User has set for the Pin
-   
+**Success Outcome:** The map displays the accessible pins matching the selected filter.
+
+**Main Success Scenario:**
+1. The system displays the map and pins the User is permitted to access.
+2. The User pans or zooms to explore a location.
+3. The User chooses All accessible pins, My pins, Friends' pins, or Public pins.
+4. The system updates the displayed markers to match that choice without granting access to additional pins.
+5. The User may select a marker to continue to the View a Pin use case.
+
 **Extensions:**
-1. Not all required fields were inputted to create the Pin.
-2. A Pin was created despite incorrectly inputted fields.
-3. The Pin was not saved to correspond to the (correct) User.
-4. Not all the information was correctly saved to the Pin.
-5. The Pin is not visible on the map or on the User's profile to the correct subset of people.
+1. No pins match the filter: the map remains available with no matching markers.
+2. Map tiles or saved pins cannot be loaded: the map cannot display the affected content until loading succeeds.
+3. A pin is no longer accessible: the system does not disclose its details.
+
+#### Add a new Pin
+
+**Primary Actor:** A signed-in User creating a Pin.
+
+**Preconditions:** The User is logged into an existing account.
+
+**Trigger:** The User chooses to add a Pin from the home map.
+
+**Success Outcome:** A Pin owned by the current User is saved with the chosen location, passage, optional thoughts/photo, and visibility. It appears on the map and in the owner's My Pins list; other Users can access it according to its visibility.
+
+**Main Success Scenario:**
+1. The User chooses a location on the map and confirms it.
+2. The User searches for a book and selects a passage of at most 250 words.
+3. The system shows the selected location and passage for review.
+4. The User optionally adds thoughts and a location photo, then chooses Public or Friends only.
+5. The User confirms creation.
+6. The system validates the information and saves the Pin under the signed-in User's account.
+7. The system confirms success and refreshes the map to include the saved Pin.
+
+**Extensions:**
+1. A required location, passage, or visibility is missing, or the coordinates or passage length are invalid: the system reports the problem without saving a Pin.
+2. The optional photo cannot be processed or stored: the system reports the problem and leaves the draft available for correction.
+3. Saving fails: the system reports an error without confirming creation and keeps the draft available for retry.
+4. The User goes back: their draft details are retained for further editing.
+5. The User cancels or logs out: the unsaved creation flow is reset.
+
+**Visibility Rules:**
+- Public: any signed-in User may view the Pin.
+- Friends only: only the owner and their friends may view the Pin.
+- Visibility is selected as part of creating the Pin, rather than a separate creation flow.
 
 #### Remove a Pin
 **Primary Actor:** The User removing the Pin.
@@ -395,6 +424,12 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 4. The system fails to retrieve the friend's information.
 5. The friend has no shared pins available to the User.
 
+### Minimal Viable Product (MVP)
+
+| Team Member | MVP Use Case |
+|-------------|--------------|
+| John Wu | Explore and filter accessible map pins; create and save a Pin at a selected location with a book passage, optional thoughts/photo, and a Public or Friends-only audience. |
+
 ### Structure (Classes, Interfaces, and Methods)
 
 The following are folders, structured to their uses:
@@ -407,7 +442,17 @@ Models:
 * User
 
 ### Resources & APIs
-* MapBox for map API
+#### Mapbox
+
+**API Name:** Mapbox Static Tiles API.
+
+**Documentation:** [Mapbox Static Tiles API](https://docs.mapbox.com/api/maps/static-tiles/)
+
+**How it is used in the program:** The home map requests street-map tiles for the displayed area and zoom level. JXMapViewer displays these tiles in Swing and supports panning and zooming. The application overlays accessible Pin markers at their saved coordinates and lets the User choose a location for a new Pin. Mapbox supplies the map imagery; Pin information is saved separately by the application's persistence layer.
+
+**Map setup:** Set `MAPBOX_ACCESS_TOKEN` in the `app.Main` run configuration. See [MAP_SETUP.md](MAP_SETUP.md) for map setup and interaction details, and [supabase/README.md](supabase/README.md) for online persistence configuration.
+
+
 * Project Gutenberg for book access. Note that this site only has opensource books, without copyright.
 We may supplement this with any access we may have with the UofT library - though this will require
 authentication.
