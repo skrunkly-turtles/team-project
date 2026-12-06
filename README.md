@@ -28,7 +28,8 @@ the world, or their friends whom they may add.
 read its passage, see the place, and read the users thoughts. - Katelyn (Profile)
 11. I want to create a pin by choosing a location and a passage from a book, and optionally add my thoughts and a photo, so I can share what the place means to me. - John & Katelyn (Profile and Maps)
 12. I want to be able to edit my profile to add/remove friends - Katelyn (Profile)
-13. I want to be able to edit/remove pins from my profile- Katelyn (Profile)
+13. I want to be able to accept or decline friend requests when someone requests to be a friend. - Katelyn (Profile)
+14. I want to be able to edit/remove pins from my profile- Katelyn (Profile)
 
 ### Use Cases
 #### Add a new Friend
@@ -66,6 +67,51 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 2. One (or both) of the Users can still see Friend-only information
 3. The system fails to record the removal of the other User
 4. The other User does not exist anymore
+
+#### Accept a Friend Request
+**Primary Actor:** The User accepting a Friend request they received
+
+**Preconditions:** The User must be logged in, the other User must have a pending Friend request to them, the two Users are not already friends, the other User's account still exists.
+
+**Trigger:** The User selects a request in their Friend requests list and clicks Accept.
+
+**Success Outcome:** The two Users are now friends, and the request is no longer pending.
+
+**Main Success Scenario:**
+1. The User selects a pending Friend request from their list.
+2. The User clicks Accept.
+3. The system removes the pending request and adds each User to the other's friends list.
+4. The system saves the change.
+5. The User's Friends list and Friend requests list are updated on their profile.
+
+**Extensions:**
+1. No request is selected when the User clicks Accept.
+2. There is no pending request from that User, for example because it was already handled.
+3. The two Users are already friends.
+4. The other User's account no longer exists.
+5. The system cannot save the change, so the Users are not made friends.
+
+#### Decline a Friend Request
+**Primary Actor:** The User declining a Friend request they received
+
+**Preconditions:** The User must be logged in, the other User must have a pending Friend request to them.
+
+**Trigger:** The User selects a request in their Friend requests list and clicks Decline.
+
+**Success Outcome:** The request is removed, and the two Users are not friends.
+
+**Main Success Scenario:**
+1. The User selects a pending Friend request from their list.
+2. The User clicks Decline.
+3. The system removes the pending request from the User's account.
+4. The system saves the change.
+5. The request no longer appears in the User's Friend requests list.
+
+**Extensions:**
+1. No request is selected when the User clicks Decline.
+2. There is no pending request from that User.
+3. The system cannot save the change, so the request stays pending.
+4. The two Users become friends even though the request was declined.
 
 #### Add a new Pin
 **Primary Actor:** The User adding a new Pin on their profile
