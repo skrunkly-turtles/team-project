@@ -25,7 +25,7 @@ the world, or their friends whom they may add.
 8. As a reader, I want to choose whether a pin is public or visible only to my friends and me so that I can control who can see what I share. - John (Maps)
 9. I want to click on any pin available to me (friends' pins, my own pins, public pins) and
 read its passage, see the place, and read the users thoughts. - Katelyn (Profile)
-10. As a reader, I want to attach a book passage to a real-world location, with optional thoughts and a photo, so that I can share what that place means to me. - John & Katelyn (Profile and Maps)
+10. As a reader, I want to attach a book passage to a real-world location, with optional thoughts and a photo, so that I can share what that place means to me. - John (Maps)
 11. I want to be able to edit my profile to add/remove friends - Katelyn (Profile)
 12. I want to be able to accept or decline friend requests when someone requests to be a friend. - Katelyn (Profile)
 13. I want to be able to edit/remove pins from my profile- Katelyn (Profile)
