@@ -23,9 +23,9 @@ the world, or their friends whom they may add.
 6. I want to easily search for the book I want - Taysen (Library)
 7. As a reader, I want to explore passage pins on a map and filter them to my own, my friends', or public pins so that I can find passages shared at places that interest me. - John (Maps)
 8. As a reader, I want to choose whether a pin is public or visible only to my friends and me so that I can control who can see what I share. - John (Maps)
-9. I want to click on any pin available to me (friends' pins, my own pins, public pins) and
+9. As a reader, I want to attach a book passage to a real-world location, with optional thoughts and a photo, so that I can share what that place means to me. - John (Maps)
+10. I want to click on any pin available to me (friends' pins, my own pins, public pins) and
 read its passage, see the place, and read the users thoughts. - Katelyn (Profile)
-10. As a reader, I want to attach a book passage to a real-world location, with optional thoughts and a photo, so that I can share what that place means to me. - John (Maps)
 11. I want to be able to edit my profile to add/remove friends - Katelyn (Profile)
 12. I want to be able to accept or decline friend requests when someone requests to be a friend. - Katelyn (Profile)
 13. I want to be able to edit/remove pins from my profile- Katelyn (Profile)
