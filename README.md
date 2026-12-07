@@ -2,18 +2,50 @@
 
 For all team members, ensure that you read Instructions.md before proceeding.
 
-### Summary
+## Table of Contents
+
+* [Summary](#summary)
+* [Tech Stack Requirements](#tech-stack-requirements)
+* [User Stories](#user-stories)
+* [Use Cases](#use-cases)
+   * [Add a new Friend](#add-a-new-friend)
+   * [Remove a Friend](#remove-a-friend)
+   * [Accept a Friend Request](#accept-a-friend-request)
+   * [Decline a Friend Request](#decline-a-friend-request)
+   * [Explore and Filter Map Pins](#explore-and-filter-map-pins)
+   * [Add a new Pin](#add-a-new-pin)
+   * [Remove a Pin](#remove-a-pin)
+   * [View a Pin](#view-a-pin)
+   * [Look Up a Book](#look-up-a-book)
+   * [Search Within a Book](#search-within-a-book)
+   * [Select a Passage](#select-a-passage)
+   * [Sign Up](#sign-up)
+   * [Log In](#log-in)
+   * [Edit Profile](#edit-profile)
+   * [Change Username](#change-username)
+   * [Change Password](#change-password)
+   * [Recover Password](#recover-password)
+   * [Log Out](#log-out)
+   * [View Friend Profile](#view-friend-profile)
+* [Minimal Viable Product (MVP)](#minimal-viable-product-mvp)
+* [Structure (Classes, Interfaces, and Methods)](#structure-classes-interfaces-and-methods)
+* [Resources & APIs](#resources--apis)
+   * [Mapbox](#mapbox)
+   * [Open Library](#open-library)
+   * [Internet Archive](#internet-archive)
+
+## Summary
 
 A visual map that allows users to pin passages into real-world locations. Users can pin a short
 excerpt from any opensource text they have seen to a real-world place. They can then share it with
 the world, or their friends whom they may add.
 
-### Tech Stack Requirements
+## Tech Stack Requirements
 * Java 17+
 * Java Swing
 * Git
 
-### User Stories
+## User Stories
 
 1. I want to securely sign up and log in to access my profile and saved pins - Rohail (Logins)
 2. I want to edit my display name, biography, profile picture, and username to personalize my account - Rohail (Profile and Account Settings)
@@ -30,8 +62,8 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 12. I want to be able to accept or decline friend requests when someone requests to be a friend. - Katelyn (Profile)
 13. I want to be able to edit/remove pins from my profile- Katelyn (Profile)
 
-### Use Cases
-#### Add a new Friend
+## Use Cases
+### Add a new Friend
 **Primary Actor:** The User adding a new User as a friend
 
 **Preconditions:** The User must be logged into their account, there is no pending Friend request between the two users, the other user exists.
@@ -48,7 +80,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 **Extensions:**
 1. The system can not record the Friend request
 
-#### Remove a Friend
+### Remove a Friend
 **Primary Actor:** The User removing another User
 
 **Preconditions:** The User must be logged in, there must be an existing connection between the two Users
@@ -67,7 +99,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The system fails to record the removal of the other User
 4. The other User does not exist anymore
 
-#### Accept a Friend Request
+### Accept a Friend Request
 **Primary Actor:** The User accepting a Friend request they received
 
 **Preconditions:** The User must be logged in, the other User must have a pending Friend request to them, the two Users are not already friends, the other User's account still exists.
@@ -90,7 +122,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 4. The other User's account no longer exists.
 5. The system cannot save the change, so the Users are not made friends.
 
-#### Decline a Friend Request
+### Decline a Friend Request
 **Primary Actor:** The User declining a Friend request they received
 
 **Preconditions:** The User must be logged in, the other User must have a pending Friend request to them.
@@ -112,7 +144,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The system cannot save the change, so the request stays pending.
 4. The two Users become friends even though the request was declined.
 
-#### Explore and Filter Map Pins
+### Explore and Filter Map Pins
 
 **Primary Actor:** A signed-in User.
 
@@ -134,7 +166,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 2. Map tiles or saved pins cannot be loaded: the map cannot display the affected content until loading succeeds.
 3. A pin is no longer accessible: the system does not disclose its details.
 
-#### Add a new Pin
+### Add a new Pin
 
 **Primary Actor:** A signed-in User creating a Pin.
 
@@ -165,7 +197,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 - Friends only: only the owner and their friends may view the Pin.
 - Visibility is selected as part of creating the Pin, rather than a separate creation flow.
 
-#### Remove a Pin
+### Remove a Pin
 **Primary Actor:** The User removing the Pin.
 
 **Preconditions:** The User must be logged in, the Pin must exist, the Pin they are removing is owned by that User.
@@ -186,7 +218,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The information and object still exist within the database afterwards.
 4. Other Users are still able to view the deleted Pin. 
 
-#### View a Pin
+### View a Pin
 **Primary Actor:** The User trying to view the Pin.
 
 **Precondition:** The User is logged in, the Pin exists, and the User has permissions to view the Pin they are accessing.
@@ -207,7 +239,74 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 4. The system opens the incorrect Pin.
 5. The incorrect information is displayed.
 
-#### Sign Up
+### Look For a Book
+**Primary Actor:** The User searching for a Book to select a Passage from.
+
+**Preconditions:** The User is logged in, they have selected a Pin location, and are connected to the internet
+
+**Trigger:** The User enters a title and clicks Search, then picks a result and clicks Open.
+
+**Success Outcome:** A list of matching books is shown, and the chosen book's text opens in the reader.
+
+**Main Success Scenario:**
+1. The User enters part of a book title and clicks Search.
+2. The system searches the library for freely readable books that match the title.
+3. The system shows the matching books (title, author, and first publication year).
+4. The User selects a book and clicks Open.
+5. The system loads the full text of the book.
+6. The book opens in the reader, ready to be searched and selected from.
+
+**Extensions:**
+1. The User searches with an empty title, so the system asks them to enter a book title.
+2. The library can not be reached, so the system asks the User to try again.
+3. No books match the search, so the system reports that none were found.
+4. The User clicks Open without choosing a book, so the system asks them to select one first.
+5. The chosen book has no available text, or its text can not be loaded, so it does not open.
+
+### Search Within a Book
+**Primary Actor:** The User looking for a Passage in a Book.
+
+**Preconditions:** The User has opened a Book in the reader.
+
+**Trigger:** The User types a word or phrase into "Find in book" and clicks Find.
+
+**Success Outcome:** Every match is highlighted in the book's text, and the User can step through them.
+
+**Main Success Scenario:**
+1. The User types a word or phrase and clicks Find.
+2. The system searches the book's text, ignoring upper and lower case, and also matching part of a word.
+3. The system highlights each match and shows how many there are (for example "2 of 12").
+4. The system shows the first few matches with the text around them.
+5. The User clicks Next or Previous to move between matches, and the reader scrolls to each one.
+
+**Extensions:**
+1. The User searches with an empty term, so the system asks them to enter a search term.
+2. The book does not contain the term, so the system reports that no matches were found.
+3. The term is so common that matches reach the system's limit, so only the first matches are shown.
+
+### Select a Passage
+**Primary Actor:** The User choosing the a Passage for a new Pin.
+
+**Preconditions:** The User is logged in, is adding a Pin, and has opened a book in the reader.
+
+**Trigger:** The User highlights text in the reader and clicks Select passage.
+
+**Success Outcome:** The passage is saved with its book, and is attached to the Pin the User is creating.
+
+**Main Success Scenario:**
+1. The User highlights some text in the book.
+2. The User clicks Select passage.
+3. The system checks that the passage is between 1 and 250 words.
+4. The system saves the passage together with its book, title, and author.
+5. The passage is highlighted in the reader and passed back to the add a new Pin flow.
+
+**Extensions:**
+1. No text is highlighted, so the system asks the User to select some text first.
+2. The passage is longer than 250 words, so the system reports its length and the limit.
+3. The highlighted range is outside the book's text, so the system asks the User to select again.
+4. The book's text can not be loaded, so the User is asked to open the book again.
+
+### Sign Up
 
 **Primary Actor:** The User creating an account.
 
@@ -233,8 +332,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The passwords do not match.
 4. The system fails to create or save the account.
 
-#### Log In
-
+### Log In
 **Primary Actor:** The User logging into an existing account.
 
 **Preconditions:** The User has an existing account and is not currently logged in.
@@ -259,8 +357,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. Required fields are missing.
 4. The system fails to authenticate the User.
 
-#### Edit Profile
-
+### Edit Profile
 **Primary Actor:** The User editing their profile.
 
 **Preconditions:** The User must be logged into their account.
@@ -286,8 +383,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The system fails to save the changes.
 4. The updated information is not displayed correctly.
 
-#### Change Username
-
+### Change Username
 **Primary Actor:** The User changing their username.
 
 **Preconditions:** The User must be logged into their account.
@@ -313,8 +409,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The system fails to update the username.
 4. The User's existing account information is not preserved correctly.
 
-#### Change Password
-
+### Change Password
 **Primary Actor:** The User changing their account password.
 
 **Preconditions:** The User must be logged into their account.
@@ -340,8 +435,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 3. The new password and confirmation do not match.
 4. The system fails to update the password.
 
-#### Recover Password
-
+### Recover Password
 **Primary Actor:** The User recovering their account password.
 
 **Preconditions:** The User has an existing account associated with an email address.
@@ -371,8 +465,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 5. The new password and confirmation do not match.
 6. The system fails to update the password.
 
-#### Log Out
-
+### Log Out
 **Primary Actor:** The User logging out of their account.
 
 **Preconditions:** The User must be logged into their account.
@@ -396,8 +489,7 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 2. The system fails to end the session.
 3. The User remains logged in despite selecting Log Out.
 
-#### View Friend Profile
-
+### View Friend Profile
 **Primary Actor:** The User viewing a friend's profile.
 
 **Preconditions:** The User must be logged in and have an existing friendship with the other User.
@@ -424,13 +516,14 @@ read its passage, see the place, and read the users thoughts. - Katelyn (Profile
 4. The system fails to retrieve the friend's information.
 5. The friend has no shared pins available to the User.
 
-### Minimal Viable Product (MVP)
+## Minimal Viable Product (MVP)
 
 | Team Member | MVP Use Case |
 |-------------|--------------|
 | John Wu | Explore and filter accessible map pins; create and save a Pin at a selected location with a book passage, optional thoughts/photo, and a Public or Friends-only audience. |
+| Taysen Victory | Look up a book by title, search within its text, and select a passage of at most 250 words to attach to a Pin. |
 
-### Structure (Classes, Interfaces, and Methods)
+## Structure (Classes, Interfaces, and Methods)
 
 The following are folders, structured to their uses:
 
@@ -441,9 +534,15 @@ Models:
 * Pin
 * User
 
-### Resources & APIs
-#### Mapbox
+[//]: # (Library &#40;Taysen&#41;: book search, the reader, and passage selection)
+[//]: # (* `use_case/lookup`: `LookUpBook` &#40;search by title, open a book&#41; and `SearchInBook` &#40;find text in a book&#41;)
+[//]: # (* `use_case/select_passage`: `SelectPassage` &#40;cut, check, and save a passage&#41;)
+[//]: # (* `interface_adapter/reader`: controllers, presenters, and states for the three use cases above)
+[//]: # (* `data_access/LibraryApiDataAccessObject`: calls the library APIs below)
+[//]: # (* `view`: `LookUpBookView`, `ReaderView`, `BookSelectionPanel`, and the shared `Theme` for fonts, colours, and buttons)
 
+## Resources & APIs
+### Mapbox
 **API Name:** Mapbox Static Tiles API.
 
 **Documentation:** [Mapbox Static Tiles API](https://docs.mapbox.com/api/maps/static-tiles/)
@@ -452,7 +551,16 @@ Models:
 
 **Map setup:** Set `MAPBOX_ACCESS_TOKEN` in the `app.Main` run configuration. See [MAP_SETUP.md](MAP_SETUP.md) for map setup and interaction details, and [supabase/README.md](supabase/README.md) for online persistence configuration.
 
+### Open Library
+**API Name:** Open Library Search API.
 
-* Project Gutenberg for book access. Note that this site only has opensource books, without copyright.
-We may supplement this with any access we may have with the UofT library - though this will require
-authentication.
+**Documentation:** [Open Library Search API](https://openlibrary.org/dev/docs/api/search)
+
+**How it is used in the program:** When the User searches for a book, the application sends the title to `openlibrary.org/search.json`, asking only for books that can be read freely. Each result gives the title, author, first publication year, and the Internet Archive id that is used to open the book. The first 15 results are shown in the Look Up a Book screen. The program is limited to 3 requests per second, and subject to API availability. 
+
+### Internet Archive
+**API Name:** Internet Archive download service.
+
+**Documentation:** [Internet Archive developer documentation](https://archive.org/developers/)
+
+**How it is used in the program:** When the User opens a book, the application downloads its scanned (OCR) text from `archive.org/download` using the id from Open Library. The text is shown in the reader, where the User can search it and select a passage. Scanned text may contain errors or missing pages, so the reader says so.
